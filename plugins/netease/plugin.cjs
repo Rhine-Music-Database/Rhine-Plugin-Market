@@ -81,6 +81,28 @@ var require_romanization = __commonJS({
   }
 });
 
+// sources/netease/playlist-preview.cjs
+var require_playlist_preview = __commonJS({
+  "sources/netease/playlist-preview.cjs"(exports2, module2) {
+    "use strict";
+    async function readCollectionDetail(item, request) {
+      const album = item.kind === "album";
+      const limit = item.archiveTrackLimit;
+      const params = { id: item.id };
+      const route = album ? "/album" : "/playlist/detail";
+      if (item.kind === "playlist" && Number.isSafeInteger(limit) && limit > 0 && limit <= 100) {
+        const page = await request(route, { ...params, n: limit });
+        const { tracks, trackIds, trackCount } = page.playlist || {};
+        if (Number.isSafeInteger(trackCount) && trackCount >= 0 && Array.isArray(trackIds) && trackIds.length === trackCount && Array.isArray(tracks) && tracks.length === Math.min(limit, trackCount) && trackIds.every((track) => Number.isSafeInteger(track?.id) && track.id > 0) && tracks.every((track, index) => track?.id === trackIds[index].id)) {
+          return page;
+        }
+      }
+      return request(route, params);
+    }
+    module2.exports = { readCollectionDetail };
+  }
+});
+
 // sources/netease/system-proxy.cjs
 var require_system_proxy = __commonJS({
   "sources/netease/system-proxy.cjs"(exports2, module2) {
@@ -214656,7 +214678,7 @@ dialog {
         module22.exports = (query, request) => {
           const data = {
             id: query.id,
-            n: 1e5,
+            n: Number.isSafeInteger(query.n) && query.n > 0 && query.n <= 100 ? query.n : 1e5,
             s: query.s || 8
           };
           return request(`/api/v6/playlist/detail`, data, createOption(query));
@@ -244190,14 +244212,7 @@ unblockmusic-utils - \u89E3\u9501\u7F51\u6613\u4E91\u97F3\u4E50\u5185\u5BB9\u768
           return [parse(b.artist || {}, "artist") || value, parsed(b.hotSongs, "song"), []];
         }
         const album = value.kind === "album";
-        const responseBody = await this.request(
-          album ? "/album" : "/playlist/detail",
-          {
-            id: value.id
-          },
-          [200],
-          valid
-        );
+        const responseBody = await require_playlist_preview().readCollectionDetail(value, (route, params) => this.request(route, params, [200], valid));
         const info = responseBody[album ? "album" : "playlist"] || {};
         return [
           parse(info, value.kind) || value,
@@ -244588,9 +244603,9 @@ unblockmusic-utils - \u89E3\u9501\u7F51\u6613\u4E91\u97F3\u4E50\u5185\u5BB9\u768
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js
+// ../../netease-fix/RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js
 var require_option = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js"(exports2, module2) {
+  "../../netease-fix/RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js"(exports2, module2) {
     var createOption = (query, crypto2 = "", checkToken = false) => {
       return {
         crypto: query.crypto || crypto2 || "",
@@ -244610,9 +244625,9 @@ var require_option = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js
+// ../../netease-fix/RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js
 var require_artist_songs = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js"(exports2, module2) {
+  "../../netease-fix/RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js"(exports2, module2) {
     var createOption = require_option();
     module2.exports = (query, request) => {
       const data = {

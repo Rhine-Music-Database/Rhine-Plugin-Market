@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 const panelRoot = path.resolve(process.env.RHINE_PANEL_ROOT || path.join(root, '..', 'RhineMusicPanel'));
 const { validate } = require(path.join(panelRoot, 'MusicBridge', 'plugins', 'sdk', 'models.cjs'));
 
-function plugin(id, artistSongs, artistRequest, artistFetcher) {
+function plugin(id, artistSongs, artistRequest, artistFetcher, transportDispatch) {
     const manifest = require(path.join(root, 'plugins', id, 'manifest.json'));
     const entry = require(path.join(root, 'plugins', id, 'plugin.cjs'));
     const cookies = [];
@@ -21,9 +21,9 @@ function plugin(id, artistSongs, artistRequest, artistFetcher) {
     };
     const transport = {
         configure() {},
-        async dispatch() {
+        dispatch: transportDispatch || (async () => {
             return { body: { code: 200 }, cookies: [] };
-        },
+        }),
     };
     return { instance: entry.create(host, { artistSongs, artistRequest, artistFetcher, transport }), cookies };
 }
@@ -144,5 +144,60 @@ test('原有详情操作仍由兼容基底处理', async () => {
         const detail = await source.instance.dispatchNative('detail', [ref]);
         assert.equal(validate('detail', detail), true);
         assert.equal(detail[0].id, '8');
+    }
+});
+
+test('网易云歌单首屏保留完整有序 ID 并沿用普通详情默认值', async () => {
+    const requests = [];
+    const tracks = Array.from({ length: 60 }, (_, index) => ({ id: index + 1, name: '歌曲', ar: [] }));
+    const ref = { provider: 'netease', kind: 'playlist', id: '123', key: 'netease:playlist:123', title: '歌单' };
+    const { instance } = plugin('netease', undefined, undefined, undefined, async ({ route, params }) => {
+        assert.equal(route, '/playlist/detail');
+        requests.push(params.n);
+        return {
+            body: {
+                code: 200,
+                playlist: {
+                    id: 123, name: '歌单', trackCount: tracks.length,
+                    tracks: tracks.slice(0, params.n),
+                    trackIds: tracks.map(({ id }) => ({ id })),
+                },
+            },
+            cookies: [],
+        };
+    });
+    const first = await instance.dispatchNative('detail', [{ ...ref, archiveTrackLimit: 48 }]);
+    const normal = await instance.dispatchNative('detail', [ref]);
+    assert.equal(validate('detail', first), true);
+    assert.deepEqual(requests, [48, undefined]);
+    assert.deepEqual(first[1], normal[1].slice(0, 48));
+    assert.deepEqual(first[2], normal[2]);
+    assert.equal(normal[1].length, 60);
+    assert.equal(first[2].length, 60);
+});
+
+test('网易云歌单首屏遇到缺失或乱序索引时回退普通详情', async () => {
+    const tracks = [{ id: 1, name: '甲' }, { id: 2, name: '乙' }, { id: 3, name: '丙' }];
+    const ref = { provider: 'netease', kind: 'playlist', id: '123', key: 'netease:playlist:123', title: '歌单' };
+    for (const invalidIds of [[{ id: 1 }], [null, { id: 2 }, { id: 3 }], [{ id: 2 }, { id: 1 }, { id: 3 }]]) {
+        const requests = [];
+        const { instance } = plugin('netease', undefined, undefined, undefined, async ({ params }) => {
+            requests.push(params.n);
+            return {
+                body: {
+                    code: 200,
+                    playlist: {
+                        id: 123, name: '歌单', trackCount: tracks.length,
+                        tracks: tracks.slice(0, params.n),
+                        trackIds: params.n ? invalidIds : tracks.map(({ id }) => ({ id })),
+                    },
+                },
+                cookies: [],
+            };
+        });
+        const result = await instance.dispatchNative('detail', [{ ...ref, archiveTrackLimit: 2 }]);
+        assert.deepEqual(requests, [2, undefined]);
+        assert.equal(validate('detail', result), true);
+        assert.deepEqual(result[2], ['1', '2', '3']);
     }
 });

@@ -18,10 +18,10 @@
 plugins/<id>/
   manifest.json          # 必需，运行时与展示元数据
   plugin.cjs             # 必需，manifest.entry.file
-  LICENSE                # 建议必需
-  THIRD-PARTY-NOTICES.md # 建议
-  sbom.cdx.json          # 建议
-  ...                    # 上游运行所需的额外文件
+  LICENSE                # 必需，插件自身许可
+  THIRD-PARTY-NOTICES.md # 必需，如实列出打包/引用的第三方组件与许可
+  sbom.cdx.json          # 建议，CycloneDX 组件与许可清单
+  ...                    # 上游运行所需的额外文件及上游许可原文（如 MPL/LGPL）
 ```
 
 新 `.rhineplugin` 使用标准 ZIP。包根目录为 `manifest.json` 和上述运行文件，路径与插件目录一致。

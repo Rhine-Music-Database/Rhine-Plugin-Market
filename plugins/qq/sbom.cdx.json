@@ -6,8 +6,50 @@
         {
             "type": "application",
             "name": "@rhine/plugin-qq",
-            "version": "1.0.0",
-            "licenses": [{ "license": { "id": "MIT" } }]
+            "version": "2.0.2",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ]
+        },
+        {
+            "type": "library",
+            "name": "@yakult-green-tea/qq-music-api",
+            "version": "3.3.5",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ],
+            "externalReferences": [
+                {
+                    "type": "vcs",
+                    "url": "https://github.com/yakult-green-tea/qq-music-api/tree/3c182fa6544ddcdc907755ec35b7e394d28f9b82"
+                }
+            ]
+        },
+        {
+            "type": "library",
+            "name": "LyricsKit",
+            "version": "bb255842eb8fe48880e15c23c0a7704599dd3504",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MPL-2.0"
+                    }
+                }
+            ],
+            "externalReferences": [
+                {
+                    "type": "vcs",
+                    "url": "https://github.com/MxIris-LyricsX-Project/LyricsKit/tree/bb255842eb8fe48880e15c23c0a7704599dd3504"
+                }
+            ]
         }
     ]
 }

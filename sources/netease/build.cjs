@@ -3,6 +3,31 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+function withPlaylistPreview(source) {
+    const defaultCount = 'n: 1e5,\n        s: query.s || 8';
+    const collectionRequest = `const responseBody = await this.request(
+      album ? "/album" : "/playlist/detail",
+      {
+        id: value.id
+      },
+      [200],
+      valid
+    );`;
+    if (source.split(defaultCount).length !== 2 || source.split(collectionRequest).length !== 2) {
+        throw new Error('网易云歌单首屏接入点与锁定基底不一致');
+    }
+    return source
+        .replace(
+            defaultCount,
+            'n: Number.isSafeInteger(query.n) && query.n > 0 && query.n <= 100 ? query.n : 1e5,\n        s: query.s || 8',
+        )
+        .replace(
+            collectionRequest,
+            'const responseBody = await require("./playlist-preview.cjs").readCollectionDetail(value, ' +
+                '(route, params) => this.request(route, params, [200], valid));',
+        );
+}
+
 // The pinned compatibility bundle already contains both tunnel agents. Keep its original bytes verifiable.
 function withPlaybackProxy(source) {
     const replaceOnce = (from, to) => {
@@ -61,7 +86,11 @@ const exposeLegacy = {
             );
             const exports = '\nmodule.exports = { ...module.exports, __rhine: {' +
                 ' Api: API, request: (...args) => require_request()(...args), songItem: parse } };\n';
-            return { contents: withPlaybackProxy(withRomanization) + exports, loader: 'js', resolveDir: path.dirname(args.path) };
+            return {
+                contents: withPlaylistPreview(withPlaybackProxy(withRomanization)) + exports,
+                loader: 'js',
+                resolveDir: path.dirname(args.path),
+            };
         });
         build.onResolve({ filter: /^@neteasecloudmusicapienhanced\/api\/module\/artist_songs\.js$/ }, () => {
             const root = process.env.RHINE_PANEL_ROOT || process.cwd();

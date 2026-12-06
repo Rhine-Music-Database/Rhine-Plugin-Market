@@ -7,10 +7,15 @@
 ## 目录
 
 ```text
-index.json
+LICENSE                    # 本仓库自维护代码与文档的 MIT 许可
+NOTICES.md                 # 仓库级第三方开源组件、许可边界与免责声明
+index.json                 # 插件市场索引
 docs/                      # 插件要求与适配文档
 plugins/<id>/manifest.json
 plugins/<id>/plugin.cjs
+plugins/<id>/LICENSE
+plugins/<id>/THIRD-PARTY-NOTICES.md
+plugins/<id>/sbom.cdx.json
 plugins/<id>/...
 ```
 
@@ -20,7 +25,7 @@ plugins/<id>/...
 - [适配器开发指南](docs/ADAPTER-GUIDE.md)：从上游 API 包到 `plugin.cjs` 的完整流程、transport、
   归一化、登录、评论、测试与常见错误。
 - [插件市场约定](docs/MARKETPLACE.md)：索引格式、安装流程、数据目录、启用/禁用/卸载。
-- [案例：NetEase 插件](docs/CASE-NETEASE.md)：当前 `2.1.3` 插件的实际目录、manifest、transport、
+- [案例：NetEase 插件](docs/CASE-NETEASE.md)：当前 `2.1.6` 插件的实际目录、manifest、transport、
   条目映射、评论和发布检查。
 
 完整 Port/模型契约以主仓库 `MusicBridge/plugins/sdk/README.md`、`port.d.ts` 和
@@ -101,14 +106,23 @@ node --test scripts/test-artist-plugins.cjs scripts/test-netease-lyrics.cjs
 客户端默认读取：
 
 ```text
-https://raw.githubusercontent.com/MikeQu223/Rhine-Plugin-Market/main/index.json
+https://raw.githubusercontent.com/Rhine-Music-Database/Rhine-Plugin-Market/main/index.json
 ```
 
 也可用 `RHINE_PLUGIN_MARKETPLACE_URL` 覆盖。
 
+## 许可与第三方声明
+
+- 本仓库自维护的适配代码、构建脚本与文档采用 [MIT License](LICENSE)。
+- 各插件实际打包或引用的第三方开源组件（包括 **MPL-2.0** 的 `LyricsKit` 改编歌词解析模块与网易云插件中 **LGPL-3.0-only** 的 `@unblockneteasemusic/server` 等）、锁定版本/提交、许可边界及平台免责声明，统一汇总于 [NOTICES.md](NOTICES.md)。
+- 每个插件目录（`plugins/<id>/`）均随包分发独立的 `LICENSE`、`THIRD-PARTY-NOTICES.md`、`sbom.cdx.json` 及对应上游许可原文。
+
 ## 参考项目
 
-- **[NeteaseCloudMusicApiEnhanced](https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced)**: 网易云接入
-- **[MakcRe/KuGouMusicApi](https://github.com/MakcRe/KuGouMusicApi)**: 酷狗音乐标准版及概念版接入
-- **[yakult-green-tea/qq-music-api](https://github.com/yakult-green-tea/qq-music-api)**: QQ 音乐接入
-- **[amqsy/mygo-music-bodian](https://github.com/amqsy/mygo-music-bodian)**: 波点音乐接入
+- **[NeteaseCloudMusicApiEnhanced/api-enhanced](https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced)**（MIT）：网易云音乐接入
+- **[qier222/YesPlayMusic](https://github.com/qier222/YesPlayMusic)**（MIT）：网易云插件保留的登录/用户请求脚本
+- **[UnblockNeteaseMusic/server](https://github.com/UnblockNeteaseMusic/server)**（LGPL-3.0-only）：网易云插件可选替代音源匹配依赖
+- **[yakult-green-tea/qq-music-api](https://github.com/yakult-green-tea/qq-music-api)**（MIT，基于 [Rain120/qq-music-api](https://github.com/Rain120/qq-music-api)）：QQ 音乐接入
+- **[MakcRe/KuGouMusicApi](https://github.com/MakcRe/KuGouMusicApi)**（MIT）：酷狗音乐标准版及概念版接入
+- **[amqsy/mygo-music-bodian](https://github.com/amqsy/mygo-music-bodian)**（MIT）：波点音乐接入参考
+- **[MxIris-LyricsX-Project/LyricsKit](https://github.com/MxIris-LyricsX-Project/LyricsKit)**（MPL-2.0）：歌词格式归一化模块（`lyrics-format.cjs`）改编来源

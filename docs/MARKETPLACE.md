@@ -44,7 +44,7 @@ plugins/<id>/...
 ## 2. 客户端配置
 
 - 干净安装默认 core-only，不预装任何第三方平台插件；首次启动只有内置 local/siren。
-- 默认市场地址：`https://raw.githubusercontent.com/MikeQu223/Rhine-Plugin-Market/main/index.json`。
+- 默认市场地址：`https://raw.githubusercontent.com/Rhine-Music-Database/Rhine-Plugin-Market/main/index.json`。
 - 环境变量 `RHINE_PLUGIN_MARKETPLACE_URL` 可覆盖默认地址（本地联调可用 `file://.../index.json`）。
 - 地址不可用时插件管理面板显示读取失败，不影响已安装插件。
 - 市场安装显示文件进度、总字节速度和进度条；安装中重复点击会被拒绝。
@@ -79,7 +79,7 @@ plugins/<id>/...
 需要在本地复核附件时，保存该 Release 的 API JSON，并执行以下命令。索引候选写到包目录内的 `index.json`，原市场索引由发布者按上述流程更新。
 
 ```bash
-node scripts/release-plugins.cjs index /tmp/rhine-release.json plugins MikeQu223/Rhine-Plugin-Market
+node scripts/release-plugins.cjs index /tmp/rhine-release.json plugins Rhine-Music-Database/Rhine-Plugin-Market
 ```
 
 ## 7. 本地联调

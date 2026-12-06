@@ -15,8 +15,8 @@
     "files": [
         {
             "path": "LICENSE",
-            "sha256": "b42f104f4b3687773c76efbf990c1ab7b306a8c59035958c0b886dfbbcf2cd91",
-            "size": 1063
+            "sha256": "32bfe4ce40739c8665cd198bed643cbef02a848ca6ec0799b50cc9df6fd2420b",
+            "size": 1470
         },
         {
             "path": "LyricsKit-LICENSE",
@@ -25,13 +25,13 @@
         },
         {
             "path": "THIRD-PARTY-NOTICES.md",
-            "sha256": "a3389e0da395a9cc467b99208072dbd887cf9cbc19cea99a09bcf2ee0f9d3e43",
-            "size": 402
+            "sha256": "c6481a0936b4c251550397fa0d39dad680c8b57449ece6f17c28ab9b965f67b1",
+            "size": 1952
         },
         {
             "path": "sbom.cdx.json",
-            "sha256": "ef856324c7d2270cd8bafae651e713eb88fbeef84f2b4f6f9fef9305c9941ba4",
-            "size": 927
+            "sha256": "8f13babf2bf2106e29eeab8d27e540ac538296ee7a051323c100dc3bb7c06d16",
+            "size": 3169
         },
         {
             "path": "assets/quality/sq.png",
@@ -129,7 +129,13 @@
         {
             "repository": "https://github.com/MakcRe/KuGouMusicApi",
             "commit": "795b67b58a050c4411bc12dd746118f5031ebf4c",
-            "version": "1.6.3"
+            "version": "1.6.3",
+            "license": "MIT"
+        },
+        {
+            "repository": "https://github.com/MxIris-LyricsX-Project/LyricsKit",
+            "commit": "bb255842eb8fe48880e15c23c0a7704599dd3504",
+            "license": "MPL-2.0"
         }
     ],
     "display": {
