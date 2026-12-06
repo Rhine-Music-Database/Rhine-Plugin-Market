@@ -1,0 +1,363 @@
+{
+    "schemaVersion": 2,
+    "apiVersion": "2.0",
+    "id": "bilibili",
+    "version": "1.7.0",
+    "kind": "third-party",
+    "publisher": "kaichengyuan24-bit",
+    "requiresHost": ">=2.0 <3.0",
+    "requiresClient": ">=1.4.0",
+    "entry": {
+        "file": "plugin.cjs",
+        "sha256": "6f46c9d2c86218e45db07e97bb2aa096d585a22c1314d7bf8aa3e82770a86f4a",
+        "size": 61142
+    },
+    "runtime": {
+        "hosting": [
+            "module"
+        ],
+        "platforms": [
+            "windows",
+            "macos",
+            "linux"
+        ],
+        "mobileBundled": false,
+        "diagnosticsOrdinal": 8,
+        "env": {
+            "RHINE_BILI_ORDER": "$variant",
+            "RHINE_BILI_UP_PATH": "$dataDir/up-list.json"
+        }
+    },
+    "credentials": {
+        "namespace": "bilibili",
+        "shape": "opaque",
+        "variants": [
+            {
+                "id": "totalrank",
+                "label": "默认排序"
+            },
+            {
+                "id": "pubdate",
+                "label": "最新发布"
+            },
+            {
+                "id": "click",
+                "label": "播放最多"
+            },
+            {
+                "id": "dm",
+                "label": "弹幕最多"
+            }
+        ],
+        "variantPreference": "provider-variant-bilibili",
+        "auth": {
+            "anyOf": [
+                {
+                    "cookie": "SESSDATA"
+                }
+            ]
+        }
+    },
+    "operations": {
+        "search": true,
+        "songs": true,
+        "detail": true,
+        "playback": true,
+        "lyrics": true,
+        "discover": true,
+        "account": true,
+        "vip": true,
+        "loginBegin": true,
+        "loginPoll": true,
+        "loginCancel": true,
+        "resolveLink": true,
+        "capabilities": true,
+        "trackPage": true,
+        "wiki": true,
+        "categories": true,
+        "likedSongs": true,
+        "userPlaylists": true,
+        "mutate": true
+    },
+    "capabilities": {
+        "search": true,
+        "suggest": false,
+        "resolveLink": true,
+        "detail": true,
+        "playback": true,
+        "preview": false,
+        "lyrics": true,
+        "account": true,
+        "login": true,
+        "vip": true,
+        "discover": true,
+        "categories": true,
+        "userPlaylists": true,
+        "likedSongs": true,
+        "likedAlbums": false,
+        "mv": false,
+        "officialPlayback": true,
+        "alternativeSource": false,
+        "mutations": {
+            "subscribeArtist": true
+        },
+        "playlistManagement": {}
+    },
+    "display": {
+        "name": "哔哩哔哩音乐",
+        "label": "BILIBILI",
+        "detail": "B 站音乐 · 视频音轨 · 大会员无损",
+        "sessionLabel": "BILIBILI SESSION",
+        "archiveIdPrefix": "BILI AV / ",
+        "order": 6
+    },
+    "library": {
+        "columns": [
+            "搜索结果",
+            "音乐专区",
+            "我的收藏夹"
+        ],
+        "lanes": 3,
+        "visibleLanes": [
+            0,
+            1,
+            2
+        ],
+        "sourceOrder": [
+            0,
+            1,
+            2
+        ],
+        "identityProviders": [],
+        "likedModel": "likedSongs",
+        "playlistNameMaxLength": 40,
+        "playlistEditableRule": "none"
+    },
+    "search": {
+        "enabled": true,
+        "maxQueryLength": 80,
+        "suggest": false,
+        "parseLinks": true,
+        "linkPatterns": [
+            "bilibili.com",
+            "b23.tv",
+            "bilibili.tv"
+        ]
+    },
+    "quality": {
+        "default": "auto",
+        "options": [
+            {
+                "id": "auto",
+                "label": "自动（会员优先无损）",
+                "tier": "lossless"
+            },
+            {
+                "id": "64",
+                "label": "流畅 64K",
+                "tier": "standard"
+            },
+            {
+                "id": "132",
+                "label": "标准 132K",
+                "tier": "standard"
+            },
+            {
+                "id": "192",
+                "label": "高品 192K",
+                "tier": "hq"
+            },
+            {
+                "id": "dolby",
+                "label": "杜比全景声",
+                "tier": "hires"
+            },
+            {
+                "id": "flac",
+                "label": "Hi-Res 无损",
+                "tier": "lossless"
+            }
+        ],
+        "labels": {
+            "64": "流畅",
+            "132": "标准",
+            "192": "高品 192K",
+            "auto": "自动",
+            "dolby": "杜比全景声",
+            "flac": "Hi-Res 无损"
+        },
+        "descriptions": {
+            "64": {
+                "title": "流畅 64K",
+                "caption": "64K",
+                "detail": "极小流量，适合快速预览",
+                "badge": ""
+            },
+            "132": {
+                "title": "标准 132K",
+                "caption": "132K",
+                "detail": "日常聆听，兼顾音质与流量",
+                "badge": ""
+            },
+            "192": {
+                "title": "高品 192K",
+                "caption": "HIGH QUALITY",
+                "detail": "B 站最高普通音质，无需大会员",
+                "badge": "hq"
+            },
+            "auto": {
+                "title": "自动",
+                "caption": "AUTO",
+                "detail": "会员登录后优先无损，否则使用最高可用普通音质",
+                "badge": ""
+            },
+            "dolby": {
+                "title": "杜比全景声",
+                "caption": "DOLBY ATMOS",
+                "detail": "沉浸式空间音频，需大会员且视频支持",
+                "badge": ""
+            },
+            "flac": {
+                "title": "Hi-Res 无损",
+                "caption": "LOSSLESS",
+                "detail": "FLAC 无损音质，需大会员且视频支持",
+                "badge": "sq"
+            }
+        },
+        "featured": [
+            "auto",
+            "flac"
+        ]
+    },
+    "login": {
+        "required": false,
+        "methods": [
+            {
+                "id": "qr",
+                "type": "qr",
+                "label": "哔哩哔哩 App 扫码",
+                "channel": "bilibili"
+            }
+        ],
+        "pollIntervalMs": 2000,
+        "pollTimeoutMs": 180000,
+        "failureMessages": {}
+    },
+    "discover": {
+        "enabled": true,
+        "defaultTab": "playlists",
+        "tabs": [
+            {
+                "id": "playlists",
+                "label": "音乐热门"
+            },
+            {
+                "id": "categories",
+                "label": "音乐分区"
+            },
+            {
+                "id": "artists",
+                "label": "我的音乐UP主"
+            },
+            {
+                "id": "uploads",
+                "label": "UP主更新"
+            }
+        ]
+    },
+    "lyrics": {
+        "sources": [
+            "bilibili"
+        ],
+        "matchMode": "strict",
+        "rateLimitMs": 0
+    },
+    "media": {
+        "hosts": [
+            "127.0.0.1",
+            "*.bilivideo.com",
+            "*.bilivideo.cn",
+            "*.akamaized.net",
+            "*.szbdyd.com"
+        ],
+        "alternativeHosts": [],
+        "coverHosts": [
+            "*.hdslb.com",
+            "*.biliimg.com"
+        ],
+        "allowHttp": true,
+        "schemePolicy": "http-or-https",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    },
+    "externalPlayback": {
+        "type": "url-scheme",
+        "scheme": "https",
+        "payload": "www.bilibili.com/video/av{id}",
+        "encoding": "none",
+        "application": {
+            "name": "哔哩哔哩",
+            "missingMessage": "无法打开 B 站视频"
+        },
+        "successMessage": "已在浏览器打开 B 站视频",
+        "failureMessage": "无法打开 B 站视频"
+    },
+    "cache": {
+        "namespace": "bilibili",
+        "version": "1.7.0-1",
+        "ttlByOperation": {
+            "search": 300,
+            "songs": 86400,
+            "detail": 21600,
+            "lyrics": 3600,
+            "discover": 600,
+            "wiki": 86400,
+            "categories": 900,
+            "userPlaylists": 60
+        },
+        "diskOperations": [
+            "search",
+            "detail",
+            "songs",
+            "discover",
+            "wiki"
+        ],
+        "disk": "guest",
+        "maxEntries": 256,
+        "invalidateOn": [
+            "login",
+            "logout",
+            "variant"
+        ]
+    },
+    "strings": {
+        "officialEntry": "哔哩哔哩 ↗",
+        "loginHint": "无需登录即可搜索和 192K 播放；扫码登录后自动启用大会员无损音质",
+        "scanHint": "请用哔哩哔哩 App 扫描并确认登录",
+        "accountNote": "登录后可播放大会员无损音质",
+        "vipFree": "普通用户",
+        "vipGreen": "大会员",
+        "vipSuper": "年度大会员",
+        "vipUnknown": "会员状态未知"
+    },
+    "links": {
+        "parse": true,
+        "patterns": [
+            "bilibili.com",
+            "b23.tv",
+            "bilibili.tv"
+        ],
+        "webTemplates": {
+            "song": "https://www.bilibili.com/video/av{id}"
+        },
+        "officialAppUrl": "https://www.bilibili.com",
+        "officialLabel": "哔哩哔哩"
+    },
+    "license": "MIT",
+    "files": [
+        {
+            "path": "LICENSE",
+            "sha256": "076b9b1ab45f97dd01034cc0152600fba82892c5e0ccf00833c2a06913eddd75",
+            "size": 1075
+        }
+    ]
+}
