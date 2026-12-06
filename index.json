@@ -18,6 +18,9 @@
                 "LyricsKit-LICENSE",
                 "THIRD-PARTY-NOTICES.md",
                 "sbom.cdx.json",
+                "UnblockNeteaseMusic-COPYING.LESSER",
+                "UnblockNeteaseMusic-COPYING",
+                "NeteaseCloudMusicApiEnhanced-LICENSE",
                 "modules/byfuns.js",
                 "modules/ddyr.js",
                 "modules/gdmusic.js",
@@ -55,6 +58,8 @@
                 "LyricsKit-LICENSE",
                 "THIRD-PARTY-NOTICES.md",
                 "sbom.cdx.json",
+                "qq-music-api-ATTRIBUTION.md",
+                "qq-music-api-LICENSE",
                 "assets/quality/sq.png",
                 "assets/quality/hq.png"
             ]
@@ -96,7 +101,9 @@
             "files": [
                 "plugin.cjs",
                 "LICENSE",
-                "THIRD-PARTY-NOTICES.md"
+                "THIRD-PARTY-NOTICES.md",
+                "sbom.cdx.json",
+                "LyricsKit-LICENSE"
             ]
         }
     ]

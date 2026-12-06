@@ -1,0 +1,54 @@
+{
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.5",
+    "version": 1,
+    "components": [
+        {
+            "type": "application",
+            "name": "@rhine/plugin-bodian",
+            "version": "0.1.8",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ]
+        },
+        {
+            "type": "library",
+            "name": "mygo-music-bodian",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ],
+            "externalReferences": [
+                {
+                    "type": "vcs",
+                    "url": "https://github.com/amqsy/mygo-music-bodian"
+                }
+            ]
+        },
+        {
+            "type": "library",
+            "name": "LyricsKit",
+            "version": "bb255842eb8fe48880e15c23c0a7704599dd3504",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MPL-2.0"
+                    }
+                }
+            ],
+            "externalReferences": [
+                {
+                    "type": "vcs",
+                    "url": "https://github.com/MxIris-LyricsX-Project/LyricsKit/tree/bb255842eb8fe48880e15c23c0a7704599dd3504"
+                }
+            ]
+        }
+    ]
+}

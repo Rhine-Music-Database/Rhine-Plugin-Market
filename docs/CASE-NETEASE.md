@@ -31,13 +31,15 @@ Qt /native/netease/<operation>
 
 ## 2. 上游仓库盘点
 
-| 上游 | 作用 | 打包方式 |
-| --- | --- | --- |
-| `@neteasecloudmusicapienhanced/api` | 搜索、详情、播放、歌词、登录、写操作 | esbuild 打进 `plugin.cjs` |
-| `@neteasecloudmusicapienhanced/unblockmusic-utils` | 替代音源模块 | 传递依赖，构建时打入 |
-| `upstream/auth.js` / `upstream/user.js` | 登录/用户 VM 脚本 | 作为运行时文件发布 |
-| `jsdom` 的 `xhr-sync-worker.js` | 上游同步 XHR 依赖 | 单独 esbuild 发布 |
-| `data/china_ip_ranges.txt` | 上游网络分流数据 | 作为运行时资产发布 |
+| 上游 | 许可证 | 作用 | 打包方式 |
+| --- | --- | --- | --- |
+| `@neteasecloudmusicapienhanced/api` `4.41.1` | MIT | 搜索、详情、播放、歌词、登录、写操作 | esbuild 打进 `plugin.cjs` |
+| `@neteasecloudmusicapienhanced/unblockmusic-utils` `0.4.5` | MIT | 替代音源模块 | 传递依赖，构建时打入 |
+| `@unblockneteasemusic/server` `0.28.0` | LGPL-3.0-only | 可选替代音源匹配 | 传递依赖，构建时打入；随包保留 `COPYING` / `COPYING.LESSER` |
+| `qier222/YesPlayMusic`（`upstream/auth.js` / `user.js`） | MIT | 登录/用户 VM 脚本 | 作为运行时文件发布；随包保留 `upstream/LICENSE` |
+| `MxIris-LyricsX-Project/LyricsKit`（`lyrics-format.cjs`） | MPL-2.0 | 歌词格式归一化 | 构建时打入；随包保留 `LyricsKit-LICENSE` |
+| `jsdom` `24.1.3`（`xhr-sync-worker.js`） | MIT | 上游同步 XHR 依赖 | 单独 esbuild 发布 |
+| `data/china_ip_ranges.txt` | MIT | 上游网络分流数据 | 作为运行时资产发布 |
 
 关键原则：不要把上游 HTTP 服务原样跑起来。优先直接 require 上游 module，把 cookie、请求函数和参数显式传入。
 这样插件能控制类型、错误和凭据边界，也不会额外暴露本地端口。
@@ -60,6 +62,9 @@ plugins/netease/              # 市场运行时文件
   xhr-sync-worker.js
   assets/quality/*.png
   LICENSE / LyricsKit-LICENSE
+  NeteaseCloudMusicApiEnhanced-LICENSE
+  UnblockNeteaseMusic-COPYING
+  UnblockNeteaseMusic-COPYING.LESSER
   THIRD-PARTY-NOTICES.md
   sbom.cdx.json
 ```

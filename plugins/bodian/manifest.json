@@ -15,13 +15,23 @@
     "files": [
         {
             "path": "LICENSE",
-            "sha256": "72552cc3d59ad4f9b4d8f71f7ba3d53dd468c8afa79addb30e2a2950dd88a997",
-            "size": 1138
+            "sha256": "c27b6ff176e3d18edd38bb3afa755b78a73757b0da67c6cbbcc333298eeaccd8",
+            "size": 1520
         },
         {
             "path": "THIRD-PARTY-NOTICES.md",
-            "sha256": "433548244a73edf82156ddb39c6e6e85170a9bc2a3f2823efc15d831cd671e1e",
-            "size": 890
+            "sha256": "ac8868d51fd2f1575ade397e915226f85691ee7985b794cb6e26a657b464c0f5",
+            "size": 1589
+        },
+        {
+            "path": "sbom.cdx.json",
+            "sha256": "27f837a7bbe4b967b6f2edb6cf0b574a6c91e6918e806ac83b8a01790a618aa8",
+            "size": 1428
+        },
+        {
+            "path": "LyricsKit-LICENSE",
+            "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+            "size": 16725
         }
     ],
     "license": "MIT",
@@ -337,5 +347,17 @@
             "logout",
             "mutation"
         ]
-    }
+    },
+    "sbom": "sbom.cdx.json",
+    "upstream": [
+        {
+            "repository": "https://github.com/amqsy/mygo-music-bodian",
+            "license": "MIT"
+        },
+        {
+            "repository": "https://github.com/MxIris-LyricsX-Project/LyricsKit",
+            "commit": "bb255842eb8fe48880e15c23c0a7704599dd3504",
+            "license": "MPL-2.0"
+        }
+    ]
 }

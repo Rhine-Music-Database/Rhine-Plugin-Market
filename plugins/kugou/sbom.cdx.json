@@ -32,6 +32,94 @@
                     "url": "https://github.com/MakcRe/KuGouMusicApi/tree/795b67b58a050c4411bc12dd746118f5031ebf4c"
                 }
             ]
+        },
+        {
+            "type": "library",
+            "name": "LyricsKit",
+            "version": "bb255842eb8fe48880e15c23c0a7704599dd3504",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MPL-2.0"
+                    }
+                }
+            ],
+            "externalReferences": [
+                {
+                    "type": "vcs",
+                    "url": "https://github.com/MxIris-LyricsX-Project/LyricsKit/tree/bb255842eb8fe48880e15c23c0a7704599dd3504"
+                }
+            ]
+        },
+        {
+            "type": "library",
+            "name": "axios",
+            "version": "1.21.0",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ]
+        },
+        {
+            "type": "library",
+            "name": "big-integer",
+            "version": "1.6.52",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "Unlicense"
+                    }
+                }
+            ]
+        },
+        {
+            "type": "library",
+            "name": "crypto-js",
+            "version": "4.2.0",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ]
+        },
+        {
+            "type": "library",
+            "name": "node-forge",
+            "version": "1.4.4",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "BSD-3-Clause"
+                    }
+                }
+            ]
+        },
+        {
+            "type": "library",
+            "name": "pako",
+            "version": "2.2.0",
+            "licenses": [
+                {
+                    "expression": "MIT AND Zlib"
+                }
+            ]
+        },
+        {
+            "type": "library",
+            "name": "qrcode",
+            "version": "1.5.4",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ]
         }
     ]
 }
