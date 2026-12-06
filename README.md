@@ -59,6 +59,22 @@ RHINE_RELEASE_CLIENT_VERSION=v1.3.26 node scripts/release-plugins.cjs build
 GitHub Actions 中的 **Rhine plugin packages** 自动检出主仓 `main` 的最新提交。手动运行只需填写 `vMAJOR.MINOR.PATCH` 格式的 `release_tag` 和 `client_version`。必须从 `main` 运行并启用发布选项，工作流才会生成正式附件和市场索引候选；其他分支勾选发布会直接失败。发布者从 Actions 下载并核对候选后更新 `index.json`。
 完整流程见[插件市场约定](docs/MARKETPLACE.md#6-打包与发布)。
 
+## 酷狗插件
+
+`sources/kugou/upstream.json` 锁定 KuGouMusicApi 版本和 Git 提交。构建脚本只打包插件实际使用的上游模块。
+准备对应提交的干净工作树，保持上游工作树未安装依赖，并在市场仓库执行以下命令。
+
+```bash
+npm ci --prefix sources/kugou --ignore-scripts
+node scripts/build-kugou.cjs /path/to/KuGouMusicApi
+RHINE_TEST_LOOPBACK=1 node --test scripts/test-kugou.cjs
+```
+
+歌曲评论使用 `mixsongid`，楼层使用评论响应返回的 `special_child_id` 和评论 ID。
+「热门」使用上游歌曲评论推荐流，「最新」使用歌曲首个上游评论分类的倒序。上游没有公开全量评论的实时排序参数。
+“喜欢的歌曲”读取账号中 `is_def=2` 的官方“我喜欢”歌单，收藏和取消收藏也使用该歌单。取消时传入歌单内的 `fileid`。它只在“喜欢的歌曲”入口展示。歌单收藏使用源歌单信息，取消使用当前账号的副本 `listid`。创建歌单后回读个人歌单。云端列表尚未同步时，如果回执提供歌单 ID，插件会用该 ID 返回新条目供客户端显示。
+收藏写入、每日推荐、个人歌单和扫码成功态需要实际账号验证。发布前分别在标准版与概念版验证，写入测试使用可清理的测试数据。
+
 ## 本地测试
 
 ```bash

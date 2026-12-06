@@ -62,8 +62,8 @@
         {
             "id": "kugou",
             "name": "酷狗音乐",
-            "description": "标准版 / 概念版 · 个人歌单 · 推荐与榜单 · 播放",
-            "version": "2.0.4",
+            "description": "标准版 / 概念版 · 搜索 · 收藏 · 评论 · 播放",
+            "version": "2.0.10",
             "publisher": "local-p1",
             "license": "MIT",
             "path": "plugins/kugou",
@@ -78,7 +78,8 @@
                 "sbom.cdx.json",
                 "assets/quality/sq.png",
                 "assets/quality/hq.png",
-                "assets/quality/hires.png"
+                "assets/quality/hires.png",
+                "KuGouMusicApi-LICENSE"
             ]
         },
         {

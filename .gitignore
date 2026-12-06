@@ -1,2 +1,5 @@
 .DS_Store
 /plugins/*.rhineplugin
+
+/sources/kugou/node_modules/
+/sources/kugou/upstream/

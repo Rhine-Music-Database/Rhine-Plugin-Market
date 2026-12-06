@@ -6,8 +6,32 @@
         {
             "type": "application",
             "name": "@rhine/plugin-kugou",
-            "version": "1.0.0",
-            "licenses": [{ "license": { "id": "MIT" } }]
+            "version": "2.0.10",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ]
+        },
+        {
+            "type": "library",
+            "name": "kugoumusicapi",
+            "version": "1.6.3",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ],
+            "externalReferences": [
+                {
+                    "type": "vcs",
+                    "url": "https://github.com/MakcRe/KuGouMusicApi/tree/795b67b58a050c4411bc12dd746118f5031ebf4c"
+                }
+            ]
         }
     ]
 }

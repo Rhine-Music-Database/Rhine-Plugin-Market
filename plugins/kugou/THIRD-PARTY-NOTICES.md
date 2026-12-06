@@ -1,8 +1,7 @@
 # Third-party notices
 
-P1 pilot package. Native operations are normalized inside this plugin; raw-route
-transport is still provided by the host during P1. No direct npm dependencies are
-declared by this package yet.
-
-Upstream transport and its notices remain with the host until P2 moves raw routes
-into the plugin package.
+This plugin bundles the documented API modules of
+[MakcRe/KuGouMusicApi](https://github.com/MakcRe/KuGouMusicApi/tree/795b67b58a050c4411bc12dd746118f5031ebf4c)
+(1.6.3, MIT). See KuGouMusicApi-LICENSE for the upstream license.
+The static module list and Rhine adapter are maintained under sources/kugou.
+Bundled runtime dependencies are pinned in sources/kugou/package-lock.json.
