@@ -98,6 +98,22 @@
                 "LICENSE",
                 "THIRD-PARTY-NOTICES.md"
             ]
+        },
+        {
+            "id": "bilibili",
+            "name": "哔哩哔哩音乐",
+            "description": "B 站音乐 · 会员无损 · 收藏夹 · 虚拟 UP 主专区",
+            "version": "1.7.0",
+            "publisher": "kaichengyuan24-bit",
+            "license": "MIT",
+            "path": "plugins/bilibili",
+            "entry": {
+                "file": "plugin.cjs"
+            },
+            "files": [
+                "plugin.cjs",
+                "LICENSE"
+            ]
         }
     ]
 }
