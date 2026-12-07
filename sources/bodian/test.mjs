@@ -362,6 +362,50 @@ test('我喜欢的卡片复用账号收藏歌曲', async () => {
     assert.equal(fake.calls[1].query.source, 5);
 });
 
+test('个人歌单按账号喜欢歌单 ID 标记原生收藏', async () => {
+    const fake = transport(
+        {
+            'service/playlist/userCreate': () => ({
+                playLists: [
+                    { id: 77, name: '同名歌单' },
+                    { id: 88, name: '同名歌单' },
+                ],
+            }),
+            'service/playlist/fond': () => ({ id: 88 }),
+            'service/collect/4/list': () => ({ playLists: [], total: 0 }),
+            'service/collect/6/list': () => ({ albumList: [], total: 0 }),
+        },
+        { session: { uid: '88', token: 'test-favorites' } },
+    );
+    const api = new BodianApi(host(), fake);
+    const page = await api.userPlaylists('88');
+    assert.deepEqual(
+        page.items.map(({ id, special }) => ({ id, special })),
+        [
+            { id: 'pl-5-77', special: undefined },
+            { id: 'pl-5-88', special: true },
+        ],
+    );
+});
+
+test('喜欢歌单查询失败时仍返回个人歌单', async () => {
+    const fake = transport(
+        {
+            'service/playlist/userCreate': () => ({ playLists: [{ id: 77, name: '普通歌单' }] }),
+            'service/playlist/fond': () => {
+                throw new Error('upstream unavailable');
+            },
+            'service/collect/4/list': () => ({ playLists: [], total: 0 }),
+            'service/collect/6/list': () => ({ albumList: [], total: 0 }),
+        },
+        { session: { uid: '89', token: 'test-favorites' } },
+    );
+    const api = new BodianApi(host(), fake);
+    const page = await api.userPlaylists('89');
+    assert.equal(page.items[0].id, 'pl-5-77');
+    assert.equal(page.items[0].special, undefined);
+});
+
 test('未登录打开我喜欢的卡片时提示登录', async () => {
     const api = new BodianApi(host(), transport({}));
     await assert.rejects(
