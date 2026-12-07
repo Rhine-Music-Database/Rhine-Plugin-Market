@@ -1554,8 +1554,14 @@ var BodianApi = class {
     if (!current.uid || !current.token || !target) {
       return emptyPage();
     }
-    const collections = await this.loadCollections(target);
-    const items = [...collections.mine, ...collections.saved];
+    const [collections, likedID] = await Promise.all([
+      this.loadCollections(target),
+      target === String(current.uid) ? this.likedPlaylistId(target).catch(() => "") : ""
+    ]);
+    const mine = collections.mine.map(
+      (playlist) => likedID && playlist.id === "pl-5-" + likedID ? { ...playlist, special: true } : playlist
+    );
+    const items = [...mine, ...collections.saved];
     return pageOf(items, false, items.length);
   }
   async loadCollections(uid) {
