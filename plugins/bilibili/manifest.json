@@ -2,15 +2,15 @@
     "schemaVersion": 2,
     "apiVersion": "2.0",
     "id": "bilibili",
-    "version": "1.7.0",
+    "version": "1.9.1",
     "kind": "third-party",
-    "publisher": "kaichengyuan24-bit",
+    "publisher": "Qoder local",
     "requiresHost": ">=2.0 <3.0",
     "requiresClient": ">=1.4.0",
     "entry": {
         "file": "plugin.cjs",
-        "sha256": "6f46c9d2c86218e45db07e97bb2aa096d585a22c1314d7bf8aa3e82770a86f4a",
-        "size": 61142
+        "sha256": "24d6334ff809383d197abee12b46bb4c09006c7386353c9c0d5bd2ac90a1c4aa",
+        "size": 105247
     },
     "runtime": {
         "hosting": [
@@ -19,42 +19,27 @@
         "platforms": [
             "windows",
             "macos",
-            "linux"
+            "linux",
+            "ios",
+            "android"
         ],
-        "mobileBundled": false,
+        "mobileBundled": true,
         "diagnosticsOrdinal": 8,
         "env": {
-            "RHINE_BILI_ORDER": "$variant",
             "RHINE_BILI_UP_PATH": "$dataDir/up-list.json"
         }
     },
     "credentials": {
         "namespace": "bilibili",
         "shape": "opaque",
-        "variants": [
-            {
-                "id": "totalrank",
-                "label": "默认排序"
-            },
-            {
-                "id": "pubdate",
-                "label": "最新发布"
-            },
-            {
-                "id": "click",
-                "label": "播放最多"
-            },
-            {
-                "id": "dm",
-                "label": "弹幕最多"
-            }
-        ],
-        "variantPreference": "provider-variant-bilibili",
         "auth": {
             "anyOf": [
                 {
                     "cookie": "SESSDATA"
                 }
+            ],
+            "expiredCodes": [
+                401
             ]
         }
     },
@@ -77,7 +62,10 @@
         "categories": true,
         "likedSongs": true,
         "userPlaylists": true,
-        "mutate": true
+        "mutate": true,
+        "likedState": true,
+        "mv": true,
+        "mvVersions": true
     },
     "capabilities": {
         "search": true,
@@ -95,13 +83,19 @@
         "userPlaylists": true,
         "likedSongs": true,
         "likedAlbums": false,
-        "mv": false,
+        "mv": true,
         "officialPlayback": true,
         "alternativeSource": false,
         "mutations": {
+            "likeSong": true,
+            "updatePlaylistTracks": true,
             "subscribeArtist": true
         },
-        "playlistManagement": {}
+        "playlistManagement": {
+            "createPlaylist": true,
+            "renamePlaylist": true,
+            "deletePlaylist": true
+        }
     },
     "display": {
         "name": "哔哩哔哩音乐",
@@ -114,7 +108,7 @@
     "library": {
         "columns": [
             "搜索结果",
-            "音乐专区",
+            "喜欢的歌曲",
             "我的收藏夹"
         ],
         "lanes": 3,
@@ -131,7 +125,7 @@
         "identityProviders": [],
         "likedModel": "likedSongs",
         "playlistNameMaxLength": 40,
-        "playlistEditableRule": "none"
+        "playlistEditableRule": "all"
     },
     "search": {
         "enabled": true,
@@ -150,7 +144,7 @@
             {
                 "id": "auto",
                 "label": "自动（会员优先无损）",
-                "tier": "lossless"
+                "tier": "auto"
             },
             {
                 "id": "64",
@@ -241,7 +235,24 @@
         ],
         "pollIntervalMs": 2000,
         "pollTimeoutMs": 180000,
-        "failureMessages": {}
+        "failureMessages": {
+            "bilibili.login-expired": "二维码会话已失效，请重新生成二维码",
+            "bilibili.login-incomplete": "登录成功但凭据未生效，请重新扫码",
+            "bilibili.auth-expired": "登录状态已失效，请重新扫码",
+            "bilibili.rate-limited": "B 站风控拦截，请等待约 2 分钟后再试",
+            "bilibili.timeout": "连接 B 站超时，请检查网络后重试",
+            "bilibili.network": "无法连接 B 站，请检查网络后重试",
+            "bilibili.invalid-response": "B 站返回异常，请稍后重试",
+            "bilibili.forbidden": "B 站拒绝访问，请稍后重试",
+            "bilibili.wbi-unavailable": "无法取得 B 站签名密钥，请稍后重试",
+            "bilibili.internal": "插件内部错误，请稍后重试",
+            "code:400": "登录请求无效，请重新生成二维码",
+            "code:401": "登录状态已失效，请重新扫码",
+            "code:429": "请求过于频繁，请等待约 2 分钟后再试",
+            "code:502": "登录成功但凭据未生效，请重新扫码",
+            "code:503": "无法连接 B 站，请检查网络后重试",
+            "code:504": "连接 B 站超时，请检查网络后重试"
+        }
     },
     "discover": {
         "enabled": true,
@@ -303,7 +314,7 @@
     },
     "cache": {
         "namespace": "bilibili",
-        "version": "1.7.0-1",
+        "version": "1.9.1-1",
         "ttlByOperation": {
             "search": 300,
             "songs": 86400,
@@ -312,7 +323,8 @@
             "discover": 600,
             "wiki": 86400,
             "categories": 900,
-            "userPlaylists": 60
+            "userPlaylists": 60,
+            "likedSongs": 30
         },
         "diskOperations": [
             "search",
@@ -325,8 +337,7 @@
         "maxEntries": 256,
         "invalidateOn": [
             "login",
-            "logout",
-            "variant"
+            "logout"
         ]
     },
     "strings": {
@@ -351,13 +362,5 @@
         },
         "officialAppUrl": "https://www.bilibili.com",
         "officialLabel": "哔哩哔哩"
-    },
-    "license": "MIT",
-    "files": [
-        {
-            "path": "LICENSE",
-            "sha256": "076b9b1ab45f97dd01034cc0152600fba82892c5e0ccf00833c2a06913eddd75",
-            "size": 1075
-        }
-    ]
+    }
 }
