@@ -28,34 +28,88 @@ const MIXIN_TABLE = [
 
 const ERROR_MESSAGES = {
     '-101': 'B 站账号未登录或登录已过期',
+    '-400': 'B 站接口拒绝了该请求',
+    '-403': 'B 站拒绝访问该内容',
     '-404': '视频不存在或已失效',
     '-352': 'B 站风控校验未通过，请稍后重试',
-    '-412': '请求被 B 站拦截，请稍后重试或扫码登录',
+    '-412': '请求过于频繁，已被 B 站拦截，请稍后重试',
     '-10403': '当前账号无权访问该内容（地区或会员限制）',
+    62002: '该视频不可见或已失效',
+    62003: '该视频不可见或已失效',
+    62004: '该视频正在审核中',
     87007: '该视频为充电专属内容，暂不可播放',
     87008: '该视频为付费内容，暂不可播放',
-    62002: '该视频不可见或已失效',
-    62004: '该视频正在审核中',
+    '-111': '登录凭据校验失败，请重新扫码登录',
+    10003: '视频不存在或已被删除',
+    11201: '已经收藏过了',
+    11202: '已经取消收藏了',
+    11203: '收藏夹已达上限，请清理后再试',
+};
+
+// 上游业务码 → 宿主可识别的结构化错误。429 会让宿主按 retryAfterMs 退避，避免继续触发风控。
+const UPSTREAM_FAILURES = {
+    '-101': { code: 401, errorKey: 'bilibili.auth-expired', authExpired: true },
+    '-352': { code: 429, errorKey: 'bilibili.rate-limited', retryable: true, retryAfterMs: 120000 },
+    '-412': { code: 429, errorKey: 'bilibili.rate-limited', retryable: true, retryAfterMs: 120000 },
+    '-404': { code: 404, errorKey: 'bilibili.not-found' },
+    '-111': { code: 403, errorKey: 'bilibili.csrf-invalid' },
+    10003: { code: 404, errorKey: 'bilibili.not-found' },
+    11201: { code: 400, errorKey: 'bilibili.fav-duplicate' },
+    11202: { code: 400, errorKey: 'bilibili.fav-missing' },
+    11203: { code: 403, errorKey: 'bilibili.fav-limit' },
+    62002: { code: 404, errorKey: 'bilibili.not-found' },
+    62003: { code: 404, errorKey: 'bilibili.not-found' },
+    62004: { code: 404, errorKey: 'bilibili.not-found' },
+    '-10403': { code: 403, errorKey: 'bilibili.forbidden' },
+    87007: { code: 403, errorKey: 'bilibili.forbidden' },
+    87008: { code: 403, errorKey: 'bilibili.forbidden' },
 };
 
 class BiliError extends Error {
-    constructor(message, { code = 400, authExpired = false, retryable = false } = {}) {
+    constructor(message, options = {}) {
         super(message);
-        this.code = code;
-        if (authExpired) this.authExpired = true;
-        if (retryable) this.retryable = true;
+        this.name = 'BiliError';
+        this.code = Number.isFinite(options.code) ? options.code : 400;
+        this.errorKey = options.errorKey || 'bilibili.upstream';
+        this.failureStage = 'provider';
+        // 宿主按 failureReason 查 manifest.login.failureMessages，缺省会退化成笼统文案。
+        this.failureReason = options.failureReason || this.errorKey;
+        if (Number.isFinite(options.retryAfterMs)) this.retryAfterMs = options.retryAfterMs;
+        if (options.authExpired) this.authExpired = true;
+        if (options.retryable) this.retryable = true;
+        // transient 只用于插件内部立即重试，不会传给宿主。
+        if (options.transient) this.transient = true;
     }
+}
+
+/** 上游报文里的文案可能夹带链接或标识，只保留可展示的短摘要。 */
+function upstreamSummary(json) {
+    return String(json?.message || json?.msg || '')
+        .replace(/https?:\/\/\S+/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 120);
 }
 
 function apiError(json) {
     const code = json && typeof json.code === 'number' ? json.code : 0;
-    const upstream = String(json?.message || json?.msg || '').slice(0, 120);
-    const message = ERROR_MESSAGES[String(code)] || (upstream ? `B 站接口错误：${upstream}` : `B 站接口错误（${code}）`);
-    return new BiliError(message, {
-        code: 400,
-        authExpired: code === -101,
-        retryable: code === -352 || code === -412,
-    });
+    const upstream = upstreamSummary(json);
+    const message =
+        ERROR_MESSAGES[String(code)] || (upstream ? `B 站接口错误：${upstream}` : `B 站接口错误（${code}）`);
+    return new BiliError(message, UPSTREAM_FAILURES[String(code)] || { code: 400 });
+}
+
+/** 兜底成结构化错误：绝不把 URL、Cookie 或堆栈透给宿主。 */
+function toProviderError(error, fallback = 'B 站插件内部错误') {
+    if (error instanceof BiliError) return error;
+    const raw = typeof error?.message === 'string' ? error.message : '';
+    const safe = raw && !/https?:\/\//i.test(raw) && raw.length <= 200 ? raw : fallback;
+    return new BiliError(safe, { code: 500, errorKey: 'bilibili.internal' });
+}
+
+/** 只有确定需要用户处理（重新登录、稍后重试）的失败才值得打断界面。 */
+function shouldSurface(error) {
+    return Boolean(error?.authExpired || error?.retryable);
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -96,42 +150,138 @@ function captureCookies(host, response) {
     }
 }
 
+async function requestOnce(
+    url,
+    {
+        host,
+        acceptCodes,
+        userAgent,
+        referer,
+        cookie,
+        capture,
+        method = 'GET',
+        body = '',
+        contentType = '',
+    },
+) {
+    let response;
+    try {
+        response = await fetch(url, {
+            method,
+            headers: {
+                'User-Agent': userAgent,
+                Referer: referer,
+                Cookie: cookie || cookieHeader(host),
+                Accept: 'application/json, text/plain, */*',
+                'Accept-Language': 'zh-CN,zh;q=0.9',
+                ...(contentType ? { 'Content-Type': contentType, Origin: 'https://www.bilibili.com' } : {}),
+            },
+            ...(method === 'GET' ? {} : { body }),
+            signal: AbortSignal.timeout(15000),
+        });
+    } catch (error) {
+        const timeout = error?.name === 'TimeoutError' || error?.name === 'AbortError';
+        throw new BiliError(timeout ? '连接 B 站接口超时，请检查网络后重试' : '无法连接 B 站接口，请检查网络后重试', {
+            code: timeout ? 504 : 503,
+            errorKey: timeout ? 'bilibili.timeout' : 'bilibili.network',
+            retryable: true,
+            transient: true,
+        });
+    }
+    if (capture) captureCookies(host, response);
+    if (response.status === 412) {
+        throw new BiliError(ERROR_MESSAGES['-412'], {
+            code: 429,
+            errorKey: 'bilibili.rate-limited',
+            retryable: true,
+            retryAfterMs: 120000,
+        });
+    }
+    if (response.status === 403) {
+        throw new BiliError(ERROR_MESSAGES['-403'], { code: 403, errorKey: 'bilibili.forbidden' });
+    }
+    if (response.status >= 500) {
+        throw new BiliError('B 站接口暂时不可用，请稍后重试', {
+            code: 503,
+            errorKey: 'bilibili.upstream-unavailable',
+            retryable: true,
+            transient: true,
+        });
+    }
+    const text = await response.text();
+    let json;
+    try {
+        json = JSON.parse(text);
+    } catch {
+        throw new BiliError('B 站接口返回异常（可能触发风控），请稍后重试', {
+            code: 502,
+            errorKey: 'bilibili.invalid-response',
+            retryable: true,
+            transient: true,
+        });
+    }
+    if (json && typeof json.code === 'number' && json.code !== 0 && !acceptCodes.includes(json.code)) {
+        throw apiError(json);
+    }
+    return json;
+}
+
+/** 只对瞬时网络/解析失败立即重试；风控与鉴权失败交给宿主退避，避免加重封禁。 */
 async function requestJson(
     url,
-    { host, acceptCodes = [0], userAgent = UA, referer = REFERER, cookie = '', capture = true } = {},
+    { host, acceptCodes = [0], userAgent = UA, referer = REFERER, cookie = '', capture = true, retries = 1 } = {},
 ) {
     return limited(async () => {
-        let response;
-        try {
-            response = await fetch(url, {
-                headers: {
-                    'User-Agent': userAgent,
-                    Referer: referer,
-                    Cookie: cookie || cookieHeader(host),
-                    Accept: 'application/json, text/plain, */*',
-                    'Accept-Language': 'zh-CN,zh;q=0.9',
-                },
-                signal: AbortSignal.timeout(15000),
-            });
-        } catch {
-            throw new BiliError('无法连接 B 站接口，请检查网络后重试', { code: 400, retryable: true });
+        let lastError = null;
+        for (let attempt = 0; attempt <= retries; attempt += 1) {
+            if (attempt) await sleep(800 * attempt);
+            try {
+                return await requestOnce(url, { host, acceptCodes, userAgent, referer, cookie, capture });
+            } catch (error) {
+                lastError = toProviderError(error);
+                if (!lastError.transient || attempt === retries) throw lastError;
+            }
         }
-        if (capture) captureCookies(host, response);
-        const text = await response.text();
-        let json;
-        try {
-            json = JSON.parse(text);
-        } catch {
-            throw new BiliError('B 站接口返回异常（可能触发风控），请稍后重试', {
-                code: 400,
-                retryable: true,
-            });
-        }
-        if (json && typeof json.code === 'number' && json.code !== 0 && !acceptCodes.includes(json.code)) {
-            throw apiError(json);
-        }
-        return json;
+        throw lastError;
     });
+}
+
+/** 写接口需要 csrf token；没有直接返回未登录，避免发出必然失败的请求。 */
+function requireCsrf(host) {
+    let csrf = '';
+    try {
+        csrf = String(host.cookies()?.bili_jct || '');
+    } catch {
+        csrf = '';
+    }
+    if (!csrf) {
+        throw new BiliError('请先扫码登录 B 站后再收藏或编辑收藏夹', {
+            code: 401,
+            errorKey: 'bilibili.auth-required',
+        });
+    }
+    return csrf;
+}
+
+/** 收藏类写接口：表单 POST，不自动重试，避免重复写入。 */
+async function postForm(host, endpoint, params = {}, acceptCodes = [0]) {
+    const form = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+        if (value !== undefined && value !== null && value !== '') form.set(key, String(value));
+    }
+    form.set('csrf', requireCsrf(host));
+    const cookie = await requestCookie(host);
+    return limited(() =>
+        requestOnce(`${API}${endpoint}`, {
+            host,
+            acceptCodes,
+            cookie,
+            referer: 'https://www.bilibili.com/',
+            method: 'POST',
+            body: form.toString(),
+            contentType: 'application/x-www-form-urlencoded',
+        }),
+    );
 }
 
 let wbi = { key: '', at: 0 };
@@ -139,7 +289,11 @@ let navCache = { at: 0, data: null };
 
 async function navInfo(host) {
     if (navCache.data && Date.now() - navCache.at < 60 * 1000) return navCache.data;
-    const json = await requestJson(`${API}/x/web-interface/nav`, { host, acceptCodes: [0, -101] });
+    const json = await requestJson(`${API}/x/web-interface/nav`, {
+        host,
+        acceptCodes: [0, -101],
+        cookie: await requestCookie(host),
+    });
     navCache = { at: Date.now(), data: json };
     return json;
 }
@@ -159,7 +313,7 @@ async function ensureWbi(host) {
     const json = await navInfo(host);
     const img = json?.data?.wbi_img?.img_url || '';
     const sub = json?.data?.wbi_img?.sub_url || '';
-    if (!img || !sub) throw new BiliError('无法取得 B 站请求签名密钥，请稍后重试', { code: 400 });
+    if (!img || !sub) throw new BiliError('无法取得 B 站请求签名密钥，请稍后重试', { code: 502, errorKey: 'bilibili.wbi-unavailable' });
     const basename = (url) => url.split('/').pop().split('.')[0];
     wbi = { key: mixinKey(basename(img) + basename(sub)), at: Date.now() };
     return wbi.key;
@@ -179,17 +333,39 @@ function signedQuery(params) {
     return `${query}&w_rid=${md5(query + wbi.key)}`;
 }
 
-async function api(host, endpoint, params = {}, { wbi: useWbi = true, acceptCodes = [0] } = {}) {
-    let query;
-    if (useWbi) {
-        await ensureWbi(host);
-        query = signedQuery(params);
-    } else {
-        query = Object.keys(params)
-            .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(String(params[key]))}`)
-            .join('&');
+function plainQuery(params) {
+    return Object.keys(params)
+        .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(String(params[key]))}`)
+        .join('&');
+}
+
+async function api(host, endpoint, params = {}, { wbi: useWbi = true, acceptCodes = [0], retries = 1, cookie = '' } = {}) {
+    const attempt = async () => {
+        let query;
+        if (useWbi) {
+            await ensureWbi(host);
+            query = signedQuery(params);
+        } else {
+            query = plainQuery(params);
+        }
+        return requestJson(`${API}${endpoint}${query ? '?' + query : ''}`, {
+            host,
+            acceptCodes,
+            retries,
+            cookie: cookie || (await requestCookie(host)),
+        });
+    };
+    try {
+        return await attempt();
+    } catch (error) {
+        // 签名密钥过期时 B 站会返回非 JSON 页面；刷新一次密钥再试。
+        if (useWbi && error?.errorKey === 'bilibili.invalid-response') {
+            wbi = { key: '', at: 0 };
+            navCache = { at: 0, data: null };
+            return attempt();
+        }
+        throw error;
     }
-    return requestJson(`${API}${endpoint}${query ? '?' + query : ''}`, { host, acceptCodes });
 }
 
 function clean(text) {
@@ -299,7 +475,7 @@ function trackFromRanking(item) {
 function trackFromView(data) {
     const aid = data?.aid;
     const bvid = data?.bvid;
-    if (!aid || !bvid) throw new BiliError('视频信息不完整', { code: 400 });
+    if (!aid || !bvid) throw new BiliError('视频信息不完整', { code: 502, errorKey: 'bilibili.invalid-response' });
     const owner = data?.owner || {};
     const artistName = clean(owner.name || '');
     const artistID = String(owner.mid || '');
@@ -368,6 +544,33 @@ function emptyPage(offset = 0, notice = '') {
     return { items: [], rawCount: 0, total: 0, more: false, ...(notice ? { notice } : {}) };
 }
 
+// 宿主按 rawCount 推进 offset，而上游按页取数；两者不一定对齐（过滤、上游返回不足一页）。
+// 记录“下一个 offset 对应上游第几页”，避免重复页或跳页。
+const pageCursors = new Map();
+
+function resolveCursor(key, offset, size) {
+    const start = Math.max(0, Math.floor(Number(offset) || 0));
+    const saved = pageCursors.get(key);
+    if (saved && saved.offset === start) return { start, page: saved.page };
+    return { start, page: Math.floor(start / size) + 1 };
+}
+
+function advanceCursor(key, start, page, rawCount, more) {
+    if (more && rawCount > 0) {
+        if (pageCursors.size > 200) pageCursors.clear();
+        pageCursors.set(key, { offset: start + rawCount, page: page + 1 });
+    } else {
+        pageCursors.delete(key);
+    }
+}
+
+/** 上游还有内容才允许继续翻页；空页必须终止，否则宿主会空转。 */
+function hasMore(rawCount, consumed, total, pageSize) {
+    if (rawCount <= 0) return false;
+    if (total > 0) return consumed < total;
+    return rawCount >= pageSize;
+}
+
 // 音乐内容优先：音乐分区、无损/纯享/合集等关键词加权；教程、录屏、直播回放等降权。
 const AUTHOR_MUSIC_HINTS = [/音乐/i, /电台/i, /唱片/i, /歌单/i, /records?/i, /music/i, /歌曲?/i, /乐台/i];
 const LOSSLESS_HINTS = [/无损/i, /hi[-_\s]?res/i, /hifi/i, /高音质/i, /flac/i, /dsd/i, /母带/i, /黑胶/i, /全景声/i, /dolby/i];
@@ -425,10 +628,8 @@ function rankByScore(items, scorer) {
 }
 
 async function search(host, text, kind, offset = 0) {
-    const keyword = String(text || '').trim();
-    if (!keyword) return emptyPage(offset);
-    const start = Math.max(0, Number(offset) || 0);
-    const page = Math.floor(start / PAGE_SIZE) + 1;
+    const keyword = String(text || '').trim().slice(0, 80);
+    if (!keyword) return emptyPage(offset, '请输入搜索关键词');
 
     if (kind === 'album' || kind === 'playlist') {
         return emptyPage(
@@ -439,6 +640,9 @@ async function search(host, text, kind, offset = 0) {
         );
     }
 
+    const key = `search:${kind === 'artist' ? 'artist' : 'song'}:${keyword}`;
+    const { start, page } = resolveCursor(key, offset, PAGE_SIZE);
+
     if (kind === 'artist') {
         const json = await api(host, '/x/web-interface/wbi/search/type', {
             search_type: 'bili_user',
@@ -446,43 +650,43 @@ async function search(host, text, kind, offset = 0) {
             page,
             page_size: PAGE_SIZE,
         });
-        const results = json?.data?.result || [];
-        const items = rankByScore(results, musicUserScore).map(artistFromUser).filter(Boolean);
-        const total = Number(json?.data?.numResults || 0);
-        const totalPages = Number(json?.data?.numPages || 0);
+        const raw = Array.isArray(json?.data?.result) ? json.data.result : [];
+        const items = rankByScore(raw, musicUserScore).map(artistFromUser).filter(Boolean);
+        const total = Math.max(0, Number(json?.data?.numResults || 0));
+        const more = hasMore(raw.length, start + raw.length, total, PAGE_SIZE);
+        advanceCursor(key, start, page, raw.length, more);
         return {
             items,
-            rawCount: results.length,
+            rawCount: raw.length,
             total,
-            more: totalPages ? page < totalPages : results.length === PAGE_SIZE,
+            more,
             ...(items.length ? {} : { notice: '没有找到相关 UP 主' }),
         };
     }
 
-    const order = String(host.env()['RHINE_BILI_ORDER'] || 'totalrank');
-    const allowedOrders = ['totalrank', 'pubdate', 'click', 'dm'];
     const params = {
         search_type: 'video',
         keyword,
         page,
         page_size: PAGE_SIZE,
-        order: allowedOrders.includes(order) ? order : 'totalrank',
+        order: 'totalrank',
     };
     // 默认限定 B 站音乐分区，排除日常、游戏等无关分区；结果过少时退回全站检索。
     let json = await api(host, '/x/web-interface/wbi/search/type', { ...params, tids: 3 });
-    let results = json?.data?.result || [];
-    if (!results.length) {
+    let raw = Array.isArray(json?.data?.result) ? json.data.result : [];
+    if (!raw.length) {
         json = await api(host, '/x/web-interface/wbi/search/type', params);
-        results = json?.data?.result || [];
+        raw = Array.isArray(json?.data?.result) ? json.data.result : [];
     }
-    const items = rankByScore(results, musicVideoScore).map(trackFromSearch).filter(Boolean);
-    const total = Number(json?.data?.numResults || 0);
-    const totalPages = Number(json?.data?.numPages || 0);
+    const items = rankByScore(raw, musicVideoScore).map(trackFromSearch).filter(Boolean);
+    const total = Math.max(0, Number(json?.data?.numResults || 0));
+    const more = hasMore(raw.length, start + raw.length, total, PAGE_SIZE);
+    advanceCursor(key, start, page, raw.length, more);
     return {
         items,
-        rawCount: results.length,
+        rawCount: raw.length,
         total,
-        more: totalPages ? page < totalPages : results.length === PAGE_SIZE,
+        more,
         ...(items.length ? {} : { notice: '没有找到相关视频，试试其他关键词' }),
     };
 }
@@ -491,13 +695,13 @@ const viewCache = new Map();
 
 async function videoInfo(host, id) {
     const key = String(id || '').trim();
-    if (!key) throw new BiliError('请先选择一首歌曲', { code: 400 });
+    if (!key) throw new BiliError('请先选择一首歌曲', { code: 400, errorKey: 'bilibili.invalid-request' });
     const hit = viewCache.get(key);
     if (hit && Date.now() - hit.at < 10 * 60 * 1000) return hit.data;
     const numeric = /^\d+$/.test(key);
     const json = await api(host, '/x/web-interface/view', numeric ? { aid: key } : { bvid: key }, { wbi: false });
     const data = json?.data;
-    if (!data || !data.bvid) throw new BiliError('视频不存在或已失效', { code: 400 });
+    if (!data || !data.bvid) throw new BiliError('视频不存在或已失效', { code: 404, errorKey: 'bilibili.not-found' });
     const entry = { at: Date.now(), data };
     viewCache.set(key, entry);
     viewCache.set(data.bvid, entry);
@@ -509,11 +713,13 @@ const favTrackCache = new Map();
 const MAX_FAV_TRACKS = 300;
 
 async function songs(host, ids) {
-    const list = Array.isArray(ids) ? ids.slice(0, 100) : [];
+    const list = Array.isArray(ids) ? ids.map((id) => String(id || '')).filter(Boolean).slice(0, 100) : [];
+    if (!list.length) return [];
     const tracks = [];
+    const failures = [];
     let fetched = 0;
     for (const id of list) {
-        const cached = favTrackCache.get(String(id));
+        const cached = favTrackCache.get(id);
         if (cached) {
             tracks.push(cached.track);
             continue;
@@ -522,9 +728,14 @@ async function songs(host, ids) {
         try {
             tracks.push(trackFromView(await videoInfo(host, id)));
             fetched += 1;
-        } catch {
-            // Skip unavailable videos instead of failing the whole batch.
+        } catch (error) {
+            failures.push(toProviderError(error));
         }
+    }
+    // 全部失败且原因是登录/风控/网络时才上报；单个视频失效只跳过，不影响整批。
+    if (!tracks.length) {
+        const fatal = failures.find((error) => shouldSurface(error));
+        if (fatal) throw fatal;
     }
     return tracks;
 }
@@ -595,46 +806,46 @@ function trackFromFav(media) {
 async function userPlaylists(host, uid) {
     let mid = String(uid || '').trim();
     if (!mid) {
-        try {
-            const nav = await navInfo(host);
-            mid = String(nav?.data?.mid || '');
-        } catch {
-            mid = '';
-        }
+        const nav = await navInfo(host);
+        mid = String(nav?.data?.mid || '');
     }
     if (!mid) return emptyPage(0, '请先扫码登录 B 站后查看收藏夹');
     let folders = [];
-    try {
-        const json = await zoneRequest(host, '/x/v3/fav/folder/created/list-all', { up_mid: mid });
-        folders = json?.data?.list || [];
-        if (!folders.length) {
-            const paged = await zoneRequest(host, '/x/v3/fav/folder/created/list', {
-                up_mid: mid,
-                pn: 1,
-                ps: 50,
-            });
-            folders = paged?.data?.list || [];
-        }
-    } catch (error) {
-        throw error;
+    let incomplete = false;
+    const all = await zoneRequest(host, '/x/v3/fav/folder/created/list-all', { up_mid: mid });
+    folders = Array.isArray(all?.data?.list) ? all.data.list : [];
+    if (!folders.length) {
+        const paged = await zoneRequest(host, '/x/v3/fav/folder/created/list', {
+            up_mid: mid,
+            pn: 1,
+            ps: 50,
+        });
+        folders = Array.isArray(paged?.data?.list) ? paged.data.list : [];
+        incomplete = Boolean(paged?.data?.has_more);
     }
     const items = folders
         .map((folder) => playlistFromFolder(folder, mid))
         .filter(Boolean)
         .sort((left, right) => musicFolderRank(right.title) - musicFolderRank(left.title));
+    const notice = incomplete
+        ? '收藏夹较多，仅显示前 50 个'
+        : items.length
+          ? ''
+          : '没有读取到收藏夹；若 B 站登录已过期，请重新扫码登录';
     return {
         items,
-        rawCount: items.length,
-        total: items.length,
+        rawCount: folders.length,
+        total: folders.length,
         more: false,
-        ...(items.length ? {} : { notice: '没有读取到收藏夹；若 B 站登录已过期，请重新扫码登录' }),
+        ...(incomplete ? { incomplete: true } : {}),
+        ...(notice ? { notice } : {}),
     };
 }
 
 /** 打开收藏夹：读取全部视频（最多 300 条），供目录分页直接复用。 */
 async function favoriteDetail(host, ref) {
     const folderId = String(ref?.id || '').trim();
-    if (!/^\d+$/.test(folderId)) throw new BiliError('收藏夹 ID 无效', { code: 400 });
+    if (!/^\d+$/.test(folderId)) throw new BiliError('收藏夹 ID 无效', { code: 400, errorKey: 'bilibili.invalid-request' });
     let info = null;
     const tracks = [];
     const seen = new Set();
@@ -667,7 +878,7 @@ async function favoriteDetail(host, ref) {
         page += 1;
     }
     if (!tracks.length && !info) {
-        throw new BiliError('收藏夹读取失败，请确认 B 站登录有效后重试', { code: 400, authExpired: true });
+        throw new BiliError('收藏夹读取失败，请确认 B 站登录有效后重试', { code: 401, errorKey: 'bilibili.auth-expired', authExpired: true });
     }
     const entity = playlistFromFolder(
         {
@@ -679,10 +890,112 @@ async function favoriteDetail(host, ref) {
         },
         String(ref?.creatorID || ''),
     );
-    if (!entity) throw new BiliError('收藏夹信息无效', { code: 400 });
+    if (!entity) throw new BiliError('收藏夹信息无效', { code: 502, errorKey: 'bilibili.invalid-response' });
     if (!entity.cover && tracks[0]?.cover) entity.cover = tracks[0].cover;
     entity.trackCount = Number(info?.media_count ?? tracks.length);
     return [entity, tracks, tracks.map((track) => track.id)];
+}
+
+/** 当前登录账号的 mid；未登录时返回空串。 */
+async function currentMid(host) {
+    const nav = await navInfo(host);
+    return String(nav?.data?.mid || '');
+}
+
+const favFolderCache = new Map();
+const likedStateCache = new Map();
+
+/** 默认收藏夹：attr 最低位为 1；兼容标题与最早创建的收藏夹。 */
+function pickDefaultFolder(folders) {
+    const list = Array.isArray(folders) ? folders : [];
+    return (
+        list.find((folder) => Number(folder?.attr || 0) & 1) ||
+        list.find((folder) => /默认收藏/.test(String(folder?.title || ''))) ||
+        list.slice().sort((left, right) => Number(left?.id || 0) - Number(right?.id || 0))[0] ||
+        null
+    );
+}
+
+async function favoriteFolders(host, mid, { fresh = false, rid = '' } = {}) {
+    if (!rid && !fresh) {
+        const hit = favFolderCache.get(mid);
+        if (hit && Date.now() - hit.at < 30 * 1000) return hit.list;
+    }
+    const params = { up_mid: mid };
+    if (rid) {
+        params.type = 2;
+        params.rid = rid;
+    }
+    const json = await zoneRequest(host, '/x/v3/fav/folder/created/list-all', params);
+    const list = Array.isArray(json?.data?.list) ? json.data.list : [];
+    if (!rid && list.length) favFolderCache.set(mid, { at: Date.now(), list });
+    return list;
+}
+
+/** 歌曲收藏状态：任一收藏夹包含即视为已收藏。 */
+async function likedState(host, ids) {
+    const list = (Array.isArray(ids) ? ids : []).map((id) => String(id ?? '').trim()).filter(Boolean);
+    const result = {};
+    if (!list.length) return result;
+    const mid = await currentMid(host);
+    if (!mid) return result;
+    for (const id of list.slice(0, 20)) {
+        if (!/^\d+$/.test(id)) {
+            result[id] = 'unknown';
+            continue;
+        }
+        const cacheKey = `${mid}:${id}`;
+        const hit = likedStateCache.get(cacheKey);
+        if (hit && Date.now() - hit.at < 60 * 1000) {
+            result[id] = hit.state;
+            continue;
+        }
+        try {
+            const folders = await favoriteFolders(host, mid, { rid: id });
+            const state = folders.some((folder) => Number(folder?.fav_state) === 1)
+                ? 'subscribed'
+                : 'not-subscribed';
+            likedStateCache.set(cacheKey, { at: Date.now(), state });
+            result[id] = state;
+        } catch (error) {
+            const failure = toProviderError(error);
+            if (shouldSurface(failure)) throw failure;
+            result[id] = 'unknown';
+        }
+    }
+    return result;
+}
+
+/** “我喜欢的音乐”= 默认收藏夹内容，按收藏时间倒序。 */
+async function likedSongs(host, offset = 0) {
+    const start = Math.max(0, Number(offset) || 0);
+    const mid = await currentMid(host);
+    if (!mid) return emptyPage(start, '请先扫码登录 B 站后查看“我喜欢的音乐”');
+    const folders = await favoriteFolders(host, mid);
+    const folder = pickDefaultFolder(folders);
+    if (!folder) return emptyPage(start, '还没有收藏夹，收藏歌曲后会自动创建');
+    const pageNo = Math.floor(start / PAGE_SIZE) + 1;
+    const json = await zoneRequest(host, '/x/v3/fav/resource/list', {
+        media_id: String(folder.id),
+        pn: pageNo,
+        ps: PAGE_SIZE,
+        platform: 'web',
+        keyword: '',
+        order: 'mtime',
+        type: 0,
+        tid: 0,
+    });
+    const data = json?.data || {};
+    const medias = Array.isArray(data.medias) ? data.medias : [];
+    const items = medias.map(trackFromFav).filter(Boolean);
+    const total = Number(data.info?.media_count ?? folder.media_count ?? 0);
+    return {
+        items,
+        rawCount: medias.length,
+        total,
+        more: Boolean(data.has_more) && medias.length > 0,
+        ...(items.length ? {} : { notice: '默认收藏夹还没有歌曲' }),
+    };
 }
 
 let guestCookies = { value: '', at: 0 };
@@ -691,12 +1004,25 @@ async function guestBuvidCookie() {
     if (guestCookies.value && Date.now() - guestCookies.at < 30 * 60 * 1000) return guestCookies.value;
     const json = await requestJson(`${API}/x/frontend/finger/spi`, { host: null, capture: false });
     const data = json?.data || {};
-    if (!data.b_3 || !data.b_4) throw new BiliError('无法取得 B 站设备标识', { code: 400 });
+    if (!data.b_3 || !data.b_4) {
+        throw new BiliError('无法取得 B 站设备标识', { code: 502, errorKey: 'bilibili.invalid-response', retryable: true });
+    }
     guestCookies = {
         value: `buvid3=${data.b_3}; buvid4=${data.b_4}; b_nut=${Math.floor(Date.now() / 1000)}`,
         at: Date.now(),
     };
     return guestCookies.value;
+}
+
+/** 未登录时也要带上设备标识，否则多数接口会直接触发风控。 */
+async function requestCookie(host) {
+    let guest = '';
+    try {
+        guest = await guestBuvidCookie();
+    } catch {
+        guest = '';
+    }
+    return [cookieHeader(host), guest].filter(Boolean).join('; ');
 }
 
 let lastSpaceAt = 0;
@@ -738,13 +1064,14 @@ async function spaceVideoPage(host, mid, pageNo) {
         try {
             return await attempt();
         } catch (error) {
-            lastError = error;
-            if (!error?.retryable) throw error;
+            const failure = toProviderError(error);
+            lastError = failure;
+            if (!failure.retryable && !failure.transient) throw failure;
             wbi = { key: '', at: 0 };
             lastSpaceAt = Date.now();
         }
     }
-    throw lastError;
+    throw lastError || new BiliError('B 站空间接口暂时不可用，请稍后重试', { code: 503, errorKey: 'bilibili.upstream-unavailable', retryable: true });
 }
 
 function trackFromSpace(item, ref) {
@@ -860,28 +1187,35 @@ async function spaceFallback(host, mid, name) {
 /** 歌手页曲目：读取 UP 主空间全部投稿，按发布时间分页。 */
 async function trackPage(host, ref, offset = 0) {
     const mid = String(ref?.id || ref?.creatorID || '').trim();
-    if (!mid) throw new BiliError('无法确定该 UP 主', { code: 400 });
+    if (!mid) throw new BiliError('无法确定该 UP 主', { code: 400, errorKey: 'bilibili.invalid-request' });
     const name = clean(ref?.title || ref?.artist || '');
-    const start = Math.max(0, Number(offset) || 0);
-    const page = Math.floor(start / PAGE_SIZE) + 1;
+    const key = `trackPage:${mid}`;
+    const { start, page } = resolveCursor(key, offset, PAGE_SIZE);
     try {
         const { vlist, count } = await spaceVideoPage(host, mid, page);
-        const items = vlist.map((item) => trackFromSpace(item, ref)).filter(Boolean);
+        const raw = Array.isArray(vlist) ? vlist : [];
+        const items = raw.map((item) => trackFromSpace(item, ref)).filter(Boolean);
+        const total = Math.max(0, Number(count || 0));
+        const more = hasMore(raw.length, start + raw.length, total, PAGE_SIZE);
+        advanceCursor(key, start, page, raw.length, more);
         return {
             items,
-            rawCount: vlist.length,
-            total: count,
-            more: page * PAGE_SIZE < count,
+            rawCount: raw.length,
+            total,
+            more,
             ...(items.length ? {} : { notice: '该 UP 主暂无可读取的投稿' }),
         };
     } catch (error) {
+        // 续页失败不能悄悄换成别的数据源，否则列表会出现无法解释的跳变。
         if (start > 0) throw error;
         const fallback = await spaceFallback(host, mid, name);
+        pageCursors.delete(key);
         return {
             items: fallback.items,
             rawCount: fallback.items.length,
             total: fallback.items.length,
             more: false,
+            incomplete: true,
             notice: fallback.notice,
         };
     }
@@ -916,7 +1250,7 @@ async function detail(host, ref) {
             [],
         ];
     }
-    throw new BiliError('B 站不支持该条目类型', { code: 400 });
+    throw new BiliError('B 站不支持该条目类型', { code: 400, errorKey: 'bilibili.unsupported' });
 }
 
 let proxyState = null;
@@ -932,7 +1266,7 @@ async function ensureProxy() {
         const server = http.createServer((request, response) => handleProxy(token, request, response));
         server.once('error', (error) => {
             proxyPromise = null;
-            reject(new BiliError(`无法启动本机音频代理：${error.message}`, { code: 400 }));
+            reject(new BiliError('无法启动本机音频代理', { code: 500, errorKey: 'bilibili.internal' }));
         });
         server.listen(0, '127.0.0.1', () => {
             server.unref();
@@ -1043,31 +1377,102 @@ async function proxyUrl(targetUrl, kind) {
     }
     const id = `${(++proxySeq).toString(36)}${crypto.randomBytes(4).toString('hex')}`;
     proxyEntries.set(id, { url: targetUrl, at: Date.now() });
-    const extension = kind === 'flac' ? 'flac' : kind === 'dolby' ? 'ec3' : 'm4a';
+    const extension = ['flac', 'ec3', 'm4a', 'mp4'].includes(kind) ? kind : 'm4a';
     return `http://127.0.0.1:${proxy.port}/stream/${proxy.token}/${id}.${extension}`;
 }
 
-function pickBestAudio(audios) {
-    let best = null;
-    for (const audio of audios) {
-        if (!best || Number(audio.bandwidth || 0) > Number(best.bandwidth || 0)) best = audio;
+// B 站 DASH 音频流 id 与 manifest 音质档位一一对应；id 缺失时按码率推断。
+const AUDIO_STREAMS = new Map([
+    [30216, { option: '64', tier: 'standard', format: 'm4a', label: '流畅 64K' }],
+    [30232, { option: '132', tier: 'standard', format: 'm4a', label: '标准 132K' }],
+    [30280, { option: '192', tier: 'hq', format: 'm4a', label: '高品 192K' }],
+    [30250, { option: 'dolby', tier: 'hires', format: 'ec3', label: '杜比全景声' }],
+    [30251, { option: 'flac', tier: 'lossless', format: 'flac', label: 'Hi-Res 无损' }],
+]);
+const OPTION_ORDER = ['64', '132', '192', 'dolby', 'flac'];
+const OPTION_STREAM_IDS = { 64: 30216, 132: 30232, 192: 30280, dolby: 30250, flac: 30251 };
+const QUALITY_LABELS = {
+    auto: '自动',
+    64: '流畅 64K',
+    132: '标准 132K',
+    192: '高品 192K',
+    dolby: '杜比全景声',
+    flac: 'Hi-Res 无损',
+};
+
+function qualityLabel(host, option) {
+    try {
+        const label = host?.manifest?.quality?.labels?.[option];
+        if (typeof label === 'string' && label) return label;
+    } catch {
+        // 清单不可读时使用内置文案。
     }
-    return best;
+    return QUALITY_LABELS[option] || String(option);
+}
+
+function describeStream(stream) {
+    const id = Number(stream?.id || 0);
+    const known = AUDIO_STREAMS.get(id);
+    if (known) return { ...known, id };
+    const bandwidth = Number(stream?.bandwidth || 0);
+    const option = bandwidth >= 170000 ? '192' : bandwidth >= 110000 ? '132' : '64';
+    return { ...AUDIO_STREAMS.get(OPTION_STREAM_IDS[option]), id: id || OPTION_STREAM_IDS[option] };
+}
+
+function collectStreams(dash) {
+    const streams = [];
+    const push = (stream) => {
+        if (stream && (stream.baseUrl || stream.base_url)) streams.push(stream);
+    };
+    for (const audio of Array.isArray(dash?.audio) ? dash.audio : []) push(audio);
+    push(dash?.flac?.audio);
+    const dolby = dash?.dolby?.audio;
+    for (const audio of Array.isArray(dolby) ? dolby : dolby ? [dolby] : []) push(audio);
+    const seen = new Set();
+    return streams.filter((stream) => {
+        const key = `${Number(stream.id || 0)}|${stream.baseUrl || stream.base_url}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
+}
+
+/** 选中流：精确命中优先；否则向下取最接近的可用档位，再不行取最低档。 */
+function pickStream(streams, requested) {
+    const ranked = streams
+        .map((stream) => ({ stream, info: describeStream(stream) }))
+        .sort((left, right) => OPTION_ORDER.indexOf(right.info.option) - OPTION_ORDER.indexOf(left.info.option));
+    if (!ranked.length) return null;
+    if (requested === 'auto') return ranked[0];
+    const exact = ranked.find((entry) => entry.info.option === requested);
+    if (exact) return exact;
+    const wanted = OPTION_ORDER.indexOf(requested);
+    return ranked.find((entry) => OPTION_ORDER.indexOf(entry.info.option) < wanted) || ranked[ranked.length - 1];
 }
 
 function normalizeQuality(qualityId) {
-    const value = String(qualityId || '');
-    if (value === 'auto' || value === 'flac' || value === 'dolby') return value;
-    const numeric = Number(value);
-    if (numeric === 64 || numeric === 132 || numeric === 192) return String(numeric);
-    return 'auto';
+    const value = String(qualityId || '').trim();
+    if (value === 'auto' || Object.hasOwn(OPTION_STREAM_IDS, value)) return value;
+    const upstream = AUDIO_STREAMS.get(Number(value));
+    return upstream ? upstream.option : 'auto';
 }
 
-async function playback(host, ref, qualityId) {
-    const data = await videoInfo(host, ref?.id || ref?.mediaId || ref?.extensions?.bvid);
-    const cid = data?.pages?.[0]?.cid;
-    if (!cid) throw new BiliError('该视频没有可用的播放分片', { code: 400 });
-    const requested = normalizeQuality(qualityId);
+function fallbackReason(requested, delivered) {
+    const wanted = QUALITY_LABELS[requested] || requested;
+    const got = QUALITY_LABELS[delivered] || delivered;
+    if (requested === 'flac' || requested === 'dolby') {
+        return `该视频未提供${wanted}，或当前账号没有大会员权限，已自动回退到${got}`;
+    }
+    return `该视频不提供${wanted}，已自动回退到${got}`;
+}
+
+const playurlCache = new Map();
+const PLAYURL_TTL = 60 * 1000;
+
+async function playurlPayload(host, data, cid) {
+    const key = `${data.bvid}:${cid}`;
+    const hit = playurlCache.get(key);
+    if (hit && Date.now() - hit.at < PLAYURL_TTL) return hit.payload;
     const json = await api(host, '/x/player/wbi/playurl', {
         bvid: data.bvid,
         cid,
@@ -1077,96 +1482,581 @@ async function playback(host, ref, qualityId) {
         qn: 127,
         platform: 'pc',
     });
-    const dash = json?.data?.dash;
-    if (!dash) throw new BiliError('该视频没有可播放的音频流', { code: 400 });
-    const audios = Array.isArray(dash.audio) ? dash.audio : [];
-    const flac = dash.flac?.audio || null;
-    const dolby = Array.isArray(dash.dolby?.audio) ? dash.dolby.audio[0] : dash.dolby?.audio || null;
+    const payload = json?.data;
+    if (!payload) throw new BiliError('B 站没有返回播放信息', { code: 502, errorKey: 'bilibili.invalid-response' });
+    if (playurlCache.size > 50) playurlCache.clear();
+    playurlCache.set(key, { at: Date.now(), payload });
+    return payload;
+}
 
-    let stream = null;
-    let kind = 'aac';
-    let fallback = false;
-    let restriction = '';
+async function playback(host, ref, qualityId) {
+    const data = await videoInfo(host, ref?.id || ref?.mediaId || ref?.extensions?.bvid);
+    const cid = data?.pages?.[0]?.cid;
+    if (!cid) throw new BiliError('该视频没有可用的播放分片', { code: 404, errorKey: 'bilibili.not-found' });
+    const requested = normalizeQuality(qualityId);
+    // 连续切换音质复用同一份播放信息，避免触发 B 站风控。
+    const payload = await playurlPayload(host, data, cid);
 
-    if (requested === 'auto') {
-        // 会员登录后自动优先无损；无权限或视频不支持时静默使用最高可用 AAC。
-        if (flac) {
-            stream = flac;
-            kind = 'flac';
-        } else if (dolby) {
-            stream = dolby;
-            kind = 'dolby';
-        } else {
-            stream = pickBestAudio(audios);
-        }
-    } else if (requested === 'flac') {
-        if (flac) {
-            stream = flac;
-            kind = 'flac';
-        } else {
-            stream = pickBestAudio(audios);
-            fallback = true;
-            restriction = '该视频未提供 Hi-Res 无损音质，或当前账号没有大会员权限，已自动回退';
-        }
-    } else if (requested === 'dolby') {
-        if (dolby) {
-            stream = dolby;
-            kind = 'dolby';
-        } else {
-            stream = pickBestAudio(audios);
-            fallback = true;
-            restriction = '该视频未提供杜比全景声，已自动回退';
-        }
-    } else {
-        stream = audios.find((audio) => Number(audio.id) === Number(requested)) || pickBestAudio(audios);
-        if (!audios.some((audio) => Number(audio.id) === Number(requested))) {
-            fallback = true;
-            restriction = '该视频不提供所选音质，已自动回退到可用音质';
-        }
+    const picked = pickStream(collectStreams(payload.dash), requested);
+    if (!picked) {
+        // 少数老视频只有 MP4 音视频流，没有 DASH 音频。
+        const entry = Array.isArray(payload.durl) ? payload.durl[0] : null;
+        const direct = entry?.url || (Array.isArray(entry?.backup_url) ? entry.backup_url[0] : '');
+        if (!direct) throw new BiliError('该视频没有可播放的音频流', { code: 404, errorKey: 'bilibili.not-found' });
+        const url = await proxyUrl(direct, 'mp4');
+        return {
+            url,
+            format: 'mp4',
+            tier: 'standard',
+            providerTier: '132',
+            qualityId: '132',
+            restriction: '该视频只提供 MP4 音视频流，已按标准音质播放',
+            ...(requested !== 'auto' && requested !== '132'
+                ? { qualityFallback: qualityLabel(host, '132') }
+                : {}),
+        };
     }
-    const sourceUrl = stream?.baseUrl || stream?.base_url;
-    if (!stream || !sourceUrl) throw new BiliError('未能取得可播放的音频地址', { code: 400 });
 
-    const url = await proxyUrl(sourceUrl, kind);
-    const tier = kind === 'flac' ? 'lossless' : kind === 'dolby' ? 'hires' : 'hq';
+    const { stream, info } = picked;
+    const sourceUrl = stream.baseUrl || stream.base_url;
+    const url = await proxyUrl(sourceUrl, info.format);
+    const delivered = info.option;
+    const fallback = requested !== 'auto' && delivered !== requested;
     return {
         url,
-        format: kind === 'flac' ? 'flac' : kind === 'dolby' ? 'ec3' : 'm4a',
-        tier,
-        providerTier: String(stream.id || kind),
-        bitrate: Number(stream.bandwidth || 0),
-        qualityId: requested,
-        ...(fallback ? { qualityFallback: String(stream.id || '') } : {}),
-        ...(restriction ? { restriction } : {}),
+        format: info.format,
+        tier: info.tier,
+        // 宿主用 providerTier 查 manifest 的标签与徽章，必须是实际交付的档位 id。
+        providerTier: delivered,
+        qualityId: delivered,
+        bitrate: Math.max(0, Number(stream.bandwidth || 0)),
+        ...(fallback ? { qualityFallback: qualityLabel(host, delivered), restriction: fallbackReason(requested, delivered) } : {}),
     };
 }
 
-async function lyrics(host, ref) {
+const VIDEO_HEIGHTS = {
+    6: 240,
+    16: 360,
+    32: 480,
+    64: 720,
+    74: 720,
+    80: 1080,
+    112: 1080,
+    116: 1080,
+    120: 2160,
+    125: 1080,
+    126: 2160,
+    127: 4320,
+};
+
+function videoHeight(stream) {
+    const height = Number(stream?.height);
+    if (Number.isFinite(height) && height > 0) return height;
+    return VIDEO_HEIGHTS[Number(stream?.id)] || 0;
+}
+
+/** QMediaPlayer 对 AVC 支持最稳，优先 avc，其次 hevc，最后其他编码。 */
+function videoCodecRank(stream) {
+    const codecs = String(stream?.codecs || '').toLowerCase();
+    if (codecs.startsWith('avc')) return 0;
+    if (codecs.startsWith('hvc') || codecs.startsWith('hev')) return 1;
+    return 2;
+}
+
+function pickVideoStream(streams, wanted) {
+    const ranked = (Array.isArray(streams) ? streams : [])
+        .filter((stream) => stream && (stream.baseUrl || stream.base_url))
+        .map((stream) => ({ stream, height: videoHeight(stream), rank: videoCodecRank(stream) }))
+        .sort((left, right) => right.height - left.height || left.rank - right.rank);
+    if (!ranked.length) return null;
+    const limit = Number(wanted) > 0 ? Number(wanted) : 1080;
+    const eligible = ranked.filter((entry) => entry.height > 0 && entry.height <= limit);
+    return eligible[0] || ranked[0];
+}
+
+/** 通过 MV 播放 B 站画面：返回静音视频流，音频仍由音乐播放器负责。 */
+async function mv(host, track) {
+    const ref = track && typeof track === 'object' ? track : {};
+    const target = String(ref.videoID || ref.id || ref.mediaId || '').trim();
+    if (!target) return null;
+    const data = await videoInfo(host, target);
+    const bvid = data?.bvid;
+    const cid = data?.pages?.[0]?.cid;
+    if (!bvid || !cid) throw new BiliError('该视频没有可播放的画面', { code: 404, errorKey: 'bilibili.not-found' });
+    const payload = await playurlPayload(host, data, cid);
+    const streams = Array.isArray(payload?.dash?.video) ? payload.dash.video : [];
+    const chosen = pickVideoStream(streams, ref.videoResolution);
+    if (!chosen) return null;
+    const url = await proxyUrl(chosen.stream.baseUrl || chosen.stream.base_url, 'mp4');
+    const heights = [...new Set(streams.map(videoHeight).filter((height) => height > 0))].sort(
+        (left, right) => right - left,
+    );
+    return {
+        url,
+        id: String(bvid),
+        title: clean(data.title) || clean(ref.title) || 'MV',
+        ...(chosen.height ? { resolution: chosen.height } : {}),
+        ...(heights.length ? { availableResolutions: heights } : {}),
+    };
+}
+
+/** 相关视频作为可切换版本；当前视频排第一并标记 associated，避免宿主自动切换。 */
+async function mvVersions(host, track) {
+    const ref = track && typeof track === 'object' ? track : {};
+    const target = String(ref.videoID || ref.id || ref.mediaId || '').trim();
+    if (!target) return { versions: [] };
+    const data = await videoInfo(host, target);
+    const bvid = String(data?.bvid || '');
+    const versions = [];
+    if (bvid) versions.push({ id: bvid, title: clean(data.title) || '当前视频', associated: true });
     try {
-        const data = await videoInfo(host, ref?.id || ref?.mediaId);
+        const json = await api(host, '/x/web-interface/archive/relation', { bvid }, { wbi: false });
+        const related = Array.isArray(json?.data) ? json.data : [];
+        for (const item of related.slice(0, 12)) {
+            const id = String(item?.bvid || '');
+            const title = clean(item?.title);
+            if (!/^BV/.test(id) || !title || versions.some((version) => version.id === id)) continue;
+            versions.push({ id, title, associated: false });
+        }
+    } catch {
+        // 相关视频不可用时仍保留当前视频。
+    }
+    return { versions };
+}
+
+async function playerSubtitleEntries(host, data, cid) {
+    const guest = await guestBuvidCookie();
+    const cookie = [cookieHeader(host), guest].filter(Boolean).join('; ');
+    const attempts = [];
+    try {
+        await ensureWbi(host);
+        attempts.push(`${API}/x/player/wbi/v2?${signedQuery({ aid: data.aid, bvid: data.bvid, cid })}`);
+    } catch {
+        // Fall through to the legacy endpoint.
+    }
+    attempts.push(`${API}/x/player/v2?aid=${encodeURIComponent(String(data.aid))}&bvid=${encodeURIComponent(
+        data.bvid,
+    )}&cid=${encodeURIComponent(String(cid))}`);
+    for (const url of attempts) {
+        try {
+            const json = await requestJson(url, {
+                host,
+                userAgent: UA,
+                referer: REFERER,
+                cookie,
+                capture: false,
+            });
+            const subtitles = json?.data?.subtitle?.subtitles;
+            if (Array.isArray(subtitles) && subtitles.length) return subtitles;
+        } catch {
+            // Try the next endpoint.
+        }
+    }
+    return [];
+}
+
+function pickSubtitle(entries) {
+    const rank = (entry) => {
+        const lan = String(entry?.lan || '').toLowerCase();
+        if (lan === 'zh-cn' || lan === 'zh-hans' || lan === 'zh') return 0;
+        if (lan.startsWith('ai')) return 1;
+        if (lan.startsWith('zh')) return 2;
+        return 3;
+    };
+    return (
+        entries
+            .filter((entry) => entry?.subtitle_url)
+            .sort((left, right) => rank(left) - rank(right))[0] || null
+    );
+}
+
+async function subtitleBody(url) {
+    const target = normalizeUrl(url);
+    for (const headers of [
+        { 'User-Agent': UA, Referer: REFERER },
+        { 'User-Agent': UA },
+    ]) {
+        try {
+            const response = await fetch(target, { headers, signal: AbortSignal.timeout(15000) });
+            if (!response.ok) continue;
+            const document = await response.json();
+            if (Array.isArray(document?.body)) return document.body;
+            if (Array.isArray(document?.lines)) return document.lines;
+        } catch {
+            // Try without Referer once.
+        }
+    }
+    return null;
+}
+
+const lyricLookupCache = new Map();
+
+function normalizeForMatch(text) {
+    return String(text || '')
+        .normalize('NFKC')
+        .toLowerCase()
+        .replace(/[\s\u3000]+/g, '')
+        .replace(/[《》【】\[\]（）()「」『』“”"'‘’·,，.。!！?？:：;；\-–—_~～]/g, '');
+}
+
+function cleanSongSegment(text) {
+    return String(text || '')
+        .replace(/[\u200b-\u200d\ufeff]/g, '')
+        .replace(/【[^】]*】|\[[^\]]*\]|（[^）]*）|\([^)]*\)/g, ' ')
+        .replace(
+            /(hi[-\s_]?res|hires|无损音质|无损|高解析|高音质|hifi|2160p|1440p|1080p\d*|720p|4k|8k|60fps|修复版?|高清版?|画质|典藏|经典|收藏级|动态歌词|歌词版|歌词|纯享版|纯享|完整版|试听|百万级|豪华装备|录音棚|耳机|沉浸式?|官方mv|官方|中英字幕|中文字幕|字幕|现场版|live|翻唱|cover|翻自|纯音乐|伴奏|mv)/gi,
+            ' ',
+        )
+        .replace(/[|｜/]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function looksLikeCompilation(title, durationMs) {
+    return (
+        durationMs > 15 * 60 * 1000 ||
+        /(合集|歌单|循环|串烧|精选|小时版|小时|full\s*album|playlist|百首|\d{2,}首)/i.test(title) ||
+        /(纯音乐|纯享音乐|伴奏|instrumental|钢琴曲|吉他曲|bgm)/i.test(title)
+    );
+}
+
+function buildLyricQueries(title, artist, durationMs) {
+    const raw = String(title || '').replace(/[\u200b-\u200d\ufeff]/g, '');
+    if (looksLikeCompilation(raw, durationMs)) return [];
+    const queries = [];
+    const angle = raw.match(/《([^》]{1,80})》/);
+    if (angle) {
+        const song = cleanSongSegment(angle[1]);
+        if (song) {
+            const after = cleanSongSegment(raw.replace(angle[0], ' '));
+            const parts = after
+                .split(/\s*[-–—]\s*/)
+                .map((part) => part.trim())
+                .filter(Boolean);
+            const noise =
+                /(试听|装备|录音棚|耳机|沉浸|百万|官方|频道|音乐台|推荐|合集|歌单|循环|字幕|赛事|主题曲|mv)/i;
+            const artistPart =
+                parts.find(
+                    (part) =>
+                        part.length >= 2 &&
+                        part.length <= 24 &&
+                        !noise.test(part) &&
+                        !/^(用|在|听|看|和|与)$/.test(part),
+                ) || '';
+            if (artistPart) {
+                queries.push({ song, artist: artistPart, strictArtist: true });
+            }
+            queries.push({ song, artist: '', strictArtist: false });
+        }
+    }
+    if (!queries.length) {
+        const cleaned = cleanSongSegment(raw);
+        if (cleaned) {
+            const parts = cleaned
+                .split(/\s*[-–—]\s*/)
+                .map((part) => part.trim())
+                .filter(Boolean);
+            if (parts.length >= 2) {
+                queries.push({ song: parts[0], artist: parts.slice(1).join(' '), strictArtist: true });
+                queries.push({ song: parts[1], artist: parts[0], strictArtist: true });
+            } else {
+                queries.push({ song: cleaned, artist: '', strictArtist: false });
+            }
+        }
+    }
+    return queries.filter((query) => query.song && query.song.length >= 1).slice(0, 3);
+}
+
+function scoreLyricCandidate(candidate, query, videoDurationMs) {
+    const title = normalizeForMatch(candidate.trackName);
+    const wanted = normalizeForMatch(query.song);
+    if (!title || !wanted) return -1;
+    let score = title === wanted ? 40 : wanted.length >= 2 && (title.includes(wanted) || wanted.includes(title)) ? 25 : 0;
+    if (!score) return -1;
+    const artist = normalizeForMatch(candidate.artistName);
+    const wantedArtist = normalizeForMatch(query.artist);
+    if (wantedArtist) {
+        const artistMatches = Boolean(artist) && (artist.includes(wantedArtist) || wantedArtist.includes(artist));
+        if (query.strictArtist && !artistMatches) return -1;
+        if (artistMatches) score += 20;
+    }
+    if (videoDurationMs > 0 && candidate.durationMs > 0) {
+        const diff = Math.abs(candidate.durationMs - videoDurationMs);
+        if (diff > 25000) return -1;
+        score += Math.max(0, 10 - diff / 2500);
+    }
+    return score;
+}
+
+function pickLyricCandidate(candidates, query, videoDurationMs) {
+    let best = null;
+    let bestScore = 0;
+    for (const candidate of candidates) {
+        const score = scoreLyricCandidate(candidate, query, videoDurationMs);
+        if (score > bestScore) {
+            best = candidate;
+            bestScore = score;
+        }
+    }
+    return bestScore >= 25 ? best : null;
+}
+
+async function externalJson(url, headers) {
+    const response = await fetch(url, {
+        headers,
+        signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return null;
+    return response.json();
+}
+
+async function lrclibCandidates(query) {
+    const q = encodeURIComponent([query.song, query.artist].filter(Boolean).join(' '));
+    const json = await externalJson(`https://lrclib.net/api/search?q=${q}`, {
+        'User-Agent': 'RhineMusicDatabase/1.8.0 (bilibili lyrics fallback)',
+    });
+    return (Array.isArray(json) ? json : [])?.map((entry) => ({
+        source: 'lrclib',
+        trackName: entry.trackName,
+        artistName: entry.artistName,
+        durationMs: Number(entry.duration || 0) * 1000,
+        synced: entry.syncedLyrics || '',
+        instrumental: Boolean(entry.instrumental),
+    }));
+}
+
+async function neteaseCandidates(query) {
+    const q = encodeURIComponent([query.song, query.artist].filter(Boolean).join(' '));
+    const json = await externalJson(
+        `https://music.163.com/api/search/get/web?s=${q}&type=1&limit=10&offset=0`,
+        { 'User-Agent': UA, Referer: 'https://music.163.com/' },
+    );
+    return (json?.result?.songs || []).map((song) => ({
+        source: 'netease',
+        id: song.id,
+        trackName: song.name,
+        artistName: (song.artists || []).map((item) => item.name).filter(Boolean).join('/'),
+        durationMs: Number(song.duration || 0),
+    }));
+}
+
+async function neteaseLyric(id) {
+    const json = await externalJson(`https://music.163.com/api/song/lyric?id=${id}&lv=-1&kv=-1&tv=-1`, {
+        'User-Agent': UA,
+        Referer: 'https://music.163.com/',
+    });
+    return json?.lrc?.lyric || '';
+}
+
+function parseLrc(text) {
+    if (!text) return null;
+    const rawLines = String(text).split(/\r?\n/);
+    let offsetMs = 0;
+    const collected = [];
+    const tagPattern = /\[(\d{1,2}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g;
+    for (const raw of rawLines) {
+        const offset = raw.match(/^\[offset:([+-]?\d+)\]/i);
+        if (offset) {
+            offsetMs = Number(offset[1]);
+            continue;
+        }
+        const tags = [...raw.matchAll(tagPattern)];
+        if (!tags.length) continue;
+        const content = raw
+            .replace(tagPattern, '')
+            .replace(/<\d{1,2}:\d{1,2}(?:[.:]\d{1,3})?>/g, '')
+            .trim();
+        if (!content) continue;
+        if (/^(作词|作曲|编曲|制作人|吉他|和声|混音|母带|录音|监制|出品|统筹|发行|词|曲)\s*[:：]/.test(content)) continue;
+        for (const tag of tags) {
+            const minutes = Number(tag[1]);
+            const seconds = Number(tag[2]);
+            const fraction = tag[3] ? Number(tag[3]) / (tag[3].length === 3 ? 1000 : tag[3].length === 2 ? 100 : 10) : 0;
+            const startMs = Math.round((minutes * 60 + seconds + fraction) * 1000);
+            collected.push({ startMs, text: content });
+        }
+    }
+    if (!collected.length) return null;
+    collected.sort((left, right) => left.startMs - right.startMs);
+    const lines = [];
+    for (const line of collected) {
+        const previous = lines[lines.length - 1];
+        if (previous && previous.startMs === line.startMs && previous.text === line.text) continue;
+        lines.push(line);
+    }
+    for (let index = 0; index < lines.length; index += 1) {
+        const next = lines[index + 1];
+        if (next && next.startMs > lines[index].startMs) lines[index].endMs = next.startMs;
+    }
+    return {
+        version: 1,
+        source: 'bilibili',
+        timing: 'line',
+        offsetMs: Number.isFinite(offsetMs) ? offsetMs : 0,
+        plainText: lines.map((line) => line.text).join('\n'),
+        lines,
+    };
+}
+
+const videoTagCache = new Map();
+const GENERIC_TAG =
+    /^(音乐|歌曲|mv|无损|hi[-\s_]?res|hifi|高音质|4k|8k|1080p|动态歌词|歌词|纯享|完整版|现场|live|翻唱|cover|原创|合集|歌单|循环|推荐|热歌|华语|流行|经典|怀旧|宝藏|耳机|试听|好听|神仙|每日推荐|私藏|二次元|动漫|游戏|纯音乐|伴奏|演奏|钢琴|吉他|dj|remix|音乐推荐|我的日推歌单安利|flac)$/i;
+
+async function videoTags(host, data) {
+    const bvid = String(data?.bvid || '');
+    if (!bvid) return [];
+    const cached = videoTagCache.get(bvid);
+    if (cached && Date.now() - cached.at < 24 * 60 * 60 * 1000) return cached.tags;
+    try {
+        const json = await api(host, '/x/tag/archive/tags', { bvid }, { wbi: false });
+        const tags = (json?.data || []).map((tag) => clean(tag?.tag_name)).filter(Boolean);
+        if (videoTagCache.size > 200) videoTagCache.clear();
+        videoTagCache.set(bvid, { at: Date.now(), tags });
+        return tags;
+    } catch {
+        return [];
+    }
+}
+
+function addLyricCandidate(list, value) {
+    const text = clean(value)
+        .replace(/^[《》“”"'‘’\s]+|[》\s]+$/g, '')
+        .trim();
+    if (
+        text.length >= 2 &&
+        text.length <= 40 &&
+        !GENERIC_TAG.test(text) &&
+        !/^\d+$/.test(text) &&
+        !list.includes(text)
+    ) {
+        list.push(text);
+    }
+}
+
+/** 标题看不出歌名时，从视频简介和标签里提取候选歌名。 */
+async function lyricCandidatesFromVideo(host, data) {
+    const list = [];
+    const description = clean(data?.desc || '').slice(0, 2000);
+    for (const match of description.matchAll(/《([^》]{1,40})》/g)) addLyricCandidate(list, match[1]);
+    for (const match of description.matchAll(
+        /(?:歌名|歌曲|曲名|原曲|BGM|背景音乐)[:：]\s*([^\n，,。；;]{2,40})/gi,
+    )) {
+        addLyricCandidate(list, match[1]);
+    }
+    for (const tag of await videoTags(host, data)) addLyricCandidate(list, tag);
+    return list.slice(0, 4);
+}
+
+async function externalLyrics(ref, data, { songCandidates = null, budgetMs = 18000 } = {}) {
+    const title = String(ref?.title || data?.title || '');
+    const artist = String(ref?.artist || data?.owner?.name || '');
+    const durationMs = Number(ref?.duration || Number(data?.duration || 0) * 1000) || 0;
+    const queries = Array.isArray(songCandidates) && songCandidates.length
+        ? songCandidates.map((song) => ({ song, artist: '', strictArtist: false }))
+        : buildLyricQueries(title, artist, durationMs);
+    if (!queries.length) return null;
+    const cacheKey = `${normalizeForMatch(title)}|${normalizeForMatch(artist)}|${Math.round(
+        durationMs / 1000,
+    )}|${normalizeForMatch(queries.map((query) => query.song).join('|'))}`;
+    const cached = lyricLookupCache.get(cacheKey);
+    if (cached) {
+        // 命中结果长期缓存；未命中只短暂缓存，避免一次网络抖动让歌词空白六小时。
+        const ttl = cached.document ? 6 * 60 * 60 * 1000 : 5 * 60 * 1000;
+        if (Date.now() - cached.at < ttl) return cached.document;
+    }
+    let document = null;
+    const preferNetease = /[\u3400-\u9fff]/.test(`${title} ${queries.map((query) => query.song).join('')}`);
+    const order = preferNetease ? ['netease', 'lrclib'] : ['lrclib', 'netease'];
+    const deadline = Date.now() + budgetMs;
+    for (const query of queries) {
+        if (Date.now() >= deadline) break;
+        for (const source of order) {
+            if (Date.now() >= deadline) break;
+            try {
+                if (source === 'netease') {
+                    const candidates = await neteaseCandidates(query);
+                    const best = pickLyricCandidate(candidates, query, durationMs);
+                    if (best) document = parseLrc(await neteaseLyric(best.id));
+                } else {
+                    const candidates = (await lrclibCandidates(query)).filter(
+                        (candidate) => candidate.synced && !candidate.instrumental,
+                    );
+                    const best = pickLyricCandidate(candidates, query, durationMs);
+                    if (best) document = parseLrc(best.synced);
+                }
+                if (document) break;
+            } catch {
+                // Try the next source.
+            }
+        }
+        if (document) break;
+    }
+    if (lyricLookupCache.size > 100) lyricLookupCache.clear();
+    lyricLookupCache.set(cacheKey, { at: Date.now(), document });
+    return document;
+}
+
+/** 歌词：先按歌曲元数据查歌词库，再看简介/标签候选，最后用视频 CC/AI 字幕兜底。 */
+async function lyrics(host, ref) {
+    // 第三方歌词库不可达不算失败：继续走 B 站自身的字幕兜底。
+    try {
+        const found = await externalLyrics(ref, null, { budgetMs: 12000 });
+        if (found) return found;
+    } catch {
+        // Fall through.
+    }
+    let data = null;
+    try {
+        data = await videoInfo(host, ref?.id || ref?.mediaId);
+    } catch (error) {
+        // 视频已失效视为“没有歌词”；登录/风控/网络问题要让宿主显示原因并稍后重试。
+        if (shouldSurface(toProviderError(error))) throw toProviderError(error);
+        return null;
+    }
+    // 标题看不出歌名时，用简介和标签里的候选歌名再查一次。
+    try {
+        const candidates = await lyricCandidatesFromVideo(host, data);
+        if (candidates.length) {
+            const found = await externalLyrics(ref, data, { songCandidates: candidates, budgetMs: 8000 });
+            if (found) return found;
+        }
+    } catch {
+        // Continue to the subtitle fallback.
+    }
+    // 歌词库没有时，再把视频的 CC/AI 字幕作为最后兜底。
+    try {
         const cid = data?.pages?.[0]?.cid;
         if (!cid) return null;
-        const json = await api(host, '/x/player/wbi/v2', { bvid: data.bvid, cid });
-        const subtitles = json?.data?.subtitle?.subtitles || [];
-        const picked =
-            subtitles.find((item) => /^zh/i.test(String(item.lan || ''))) || subtitles[0] || null;
-        if (!picked || !picked.subtitle_url) return null;
-        const target = normalizeUrl(picked.subtitle_url);
-        const response = await fetch(target, {
-            headers: { 'User-Agent': UA, Referer: REFERER },
-            signal: AbortSignal.timeout(15000),
-        });
-        const document = await response.json();
-        const lines = (document?.body || [])
-            .map((line) => ({
-                startMs: Math.max(0, Math.round(Number(line.from || 0) * 1000)),
-                endMs: Math.max(0, Math.round(Number(line.to || 0) * 1000)),
-                text: String(line.content || '').trim(),
-            }))
-            .filter((line) => line.text);
+        const subtitles = await playerSubtitleEntries(host, data, cid);
+        const picked = pickSubtitle(subtitles);
+        if (!picked) return null;
+        const body = await subtitleBody(picked.subtitle_url);
+        if (!body) return null;
+        const lines = body
+            .map((line) => {
+                const text = String(line?.content ?? line?.text ?? '').trim();
+                if (!text) return null;
+                const startMs = Math.max(0, Math.round(Number(line?.from ?? line?.startMs ?? 0) * 1000));
+                const endMs = Math.max(0, Math.round(Number(line?.to ?? line?.endMs ?? 0) * 1000));
+                return {
+                    startMs,
+                    ...(endMs > startMs ? { endMs } : {}),
+                    text,
+                };
+            })
+            .filter(Boolean)
+            .sort((left, right) => left.startMs - right.startMs);
         if (!lines.length) return null;
-        return { version: 1, source: PROVIDER, timing: 'line', offsetMs: 0, lines };
-    } catch {
+        return {
+            version: 1,
+            source: PROVIDER,
+            timing: 'line',
+            offsetMs: 0,
+            plainText: lines.map((line) => line.text).join('\n'),
+            lines,
+        };
+    } catch (error) {
+        if (shouldSurface(toProviderError(error))) throw toProviderError(error);
         return null;
     }
 }
@@ -1199,12 +2089,8 @@ function partitionName(data) {
 
 /** 歌曲百科：B 站视频简介与投稿信息，对应应用详情页的“歌曲百科”。 */
 async function wiki(host, id) {
-    let data;
-    try {
-        data = await videoInfo(host, id);
-    } catch {
-        return '暂无视频简介';
-    }
+    // 读取失败直接抛给宿主，由界面显示“百科暂不可读取：<原因>”。
+    const data = await videoInfo(host, id);
     let tags = [];
     try {
         const json = await api(host, '/x/tag/archive/tags', { bvid: data.bvid }, { wbi: false });
@@ -1304,9 +2190,89 @@ async function artistCard(host, mid) {
 
 async function mutate(host, route, values) {
     const value = values && typeof values === 'object' ? values : {};
+    if (route === '/like') {
+        const id = String(value.id || '').trim();
+        if (!/^\d+$/.test(id)) throw new BiliError('歌曲 ID 无效', { code: 400, errorKey: 'bilibili.invalid-request' });
+        const like = value.like !== false;
+        const mid = await currentMid(host);
+        if (!mid) throw new BiliError('请先扫码登录 B 站后再收藏', { code: 401, errorKey: 'bilibili.auth-required' });
+        const folder = pickDefaultFolder(await favoriteFolders(host, mid, { fresh: true }));
+        if (!folder) throw new BiliError('没有可用的收藏夹，请先在 B 站创建收藏夹', { code: 404, errorKey: 'bilibili.not-found' });
+        // 11201/11202：已经处于目标状态，按成功处理。
+        await postForm(
+            host,
+            '/x/v3/fav/resource/deal',
+            { rid: id, type: 2, ...(like ? { add_media_ids: folder.id } : { del_media_ids: folder.id }) },
+            [0, 11201, 11202],
+        );
+        likedStateCache.delete(`${mid}:${id}`);
+        favFolderCache.delete(mid);
+        return { applied: true, state: like ? 'subscribed' : 'not-subscribed' };
+    }
+    if (route === '/playlist/tracks') {
+        const pid = String(value.pid || '').trim();
+        const trackId = String(value.tracks || '').trim();
+        if (!/^\d+$/.test(pid) || !/^\d+$/.test(trackId)) {
+            throw new BiliError('收藏夹或歌曲 ID 无效', { code: 400, errorKey: 'bilibili.invalid-request' });
+        }
+        const remove = value.op === 'del';
+        await postForm(
+            host,
+            '/x/v3/fav/resource/deal',
+            {
+                rid: trackId,
+                type: 2,
+                ...(remove ? { del_media_ids: pid } : { add_media_ids: pid }),
+            },
+            [0, 11201, 11202],
+        );
+        const mid = await currentMid(host);
+        if (mid) {
+            likedStateCache.delete(`${mid}:${trackId}`);
+            favFolderCache.delete(mid);
+        }
+        return { applied: true, countDelta: remove ? -1 : 1 };
+    }
+    if (route === '/playlist/create') {
+        const name = String(value.name || '').trim().slice(0, 40);
+        if (!name) throw new BiliError('收藏夹名称不能为空', { code: 400, errorKey: 'bilibili.invalid-request' });
+        const json = await postForm(host, '/x/v3/fav/folder/add', { title: name, privacy: 0 });
+        const mid = await currentMid(host);
+        if (!mid) throw new BiliError('请先扫码登录 B 站', { code: 401, errorKey: 'bilibili.auth-required' });
+        favFolderCache.delete(mid);
+        let folderId = String(json?.data?.id ?? json?.data?.mlid ?? '');
+        if (!folderId) {
+            // 部分账号的创建接口不回 id，回读列表按标题定位。
+            const folders = await favoriteFolders(host, mid, { fresh: true });
+            const created =
+                folders.find((folder) => String(folder?.title || '') === name) ||
+                folders[folders.length - 1];
+            folderId = String(created?.id || '');
+        }
+        const entity = playlistFromFolder({ id: folderId, mid, title: name, media_count: 0 }, mid);
+        if (!entity) throw new BiliError('收藏夹已创建，但未能读取新建收藏夹', { code: 502, errorKey: 'bilibili.invalid-response' });
+        return { applied: true, item: entity, name };
+    }
+    if (route === '/playlist/name/update') {
+        const id = String(value.id || '').trim();
+        const name = String(value.name || '').trim().slice(0, 40);
+        if (!/^\d+$/.test(id) || !name) throw new BiliError('收藏夹参数无效', { code: 400, errorKey: 'bilibili.invalid-request' });
+        await postForm(host, '/x/v3/fav/folder/edit', { media_id: id, title: name, privacy: 0 });
+        const mid = await currentMid(host);
+        if (mid) favFolderCache.delete(mid);
+        return { applied: true, name };
+    }
+    if (route === '/playlist/delete') {
+        const id = String(value.id || '').trim();
+        if (!/^\d+$/.test(id)) throw new BiliError('收藏夹 ID 无效', { code: 400, errorKey: 'bilibili.invalid-request' });
+        await postForm(host, '/x/v3/fav/folder/del', { media_ids: id });
+        const mid = await currentMid(host);
+        if (mid) favFolderCache.delete(mid);
+        return { applied: true };
+    }
     if (route === '/artist/sub') {
         const id = String(value.id || '').trim();
-        if (!/^\d+$/.test(id)) throw new BiliError('UP 主 ID 无效', { code: 400 });
+        if (!/^\d+$/.test(id)) throw new BiliError('UP 主 ID 无效', { code: 400, errorKey: 'bilibili.invalid-request' });
         const remove = Number(value.t) === 2;
         let items = loadUpList(host).slice();
         const exists = items.some((item) => String(item.id) === id);
@@ -1334,7 +2300,7 @@ async function mutate(host, route, values) {
         }
         return { applied: true, state: 'subscribed' };
     }
-    throw new BiliError(`暂不支持的操作：${route}`, { code: 400 });
+    throw new BiliError(`暂不支持的操作：${route}`, { code: 400, errorKey: 'bilibili.unsupported' });
 }
 
 async function uploadsFeed(host, start) {
@@ -1345,13 +2311,18 @@ async function uploadsFeed(host, start) {
     const key = saved.map((item) => String(item.id)).join(',');
     if (uploadsCache.key !== key || Date.now() - uploadsCache.at > 5 * 60 * 1000) {
         const merged = [];
+        const failures = [];
         for (const up of saved.slice(0, 8)) {
             try {
                 const { vlist } = await spaceVideoPage(host, String(up.id), 1);
                 for (const video of vlist) merged.push({ video, up });
-            } catch {
-                // Skip a UP when the space API is rate limited.
+            } catch (error) {
+                failures.push(toProviderError(error));
             }
+        }
+        if (!merged.length) {
+            const fatal = failures.find((error) => shouldSurface(error));
+            if (fatal) throw fatal;
         }
         merged.sort(
             (left, right) =>
@@ -1417,22 +2388,21 @@ async function rankingList(host, rid) {
         const json = await zoneRequest(host, '/x/web-interface/ranking', { rid: 3, day: 3 });
         return json?.data?.list || [];
     };
-    try {
-        const list = await attempt();
+    const remember = (list) => {
         rankingCache.set(String(rid), { at: Date.now(), list });
         return list;
+    };
+    try {
+        return remember(await attempt());
     } catch (error) {
-        if (!error?.retryable) throw error;
+        const failure = toProviderError(error);
+        if (!failure.retryable) throw failure;
         await sleep(2500);
         try {
-            const list = await attempt();
-            rankingCache.set(String(rid), { at: Date.now(), list });
-            return list;
-        } catch {
-            if (rid !== 3) throw error;
-            const list = await legacy();
-            rankingCache.set(String(rid), { at: Date.now(), list });
-            return list;
+            return remember(await attempt());
+        } catch (retryError) {
+            if (rid !== 3) throw toProviderError(retryError);
+            return remember(await legacy());
         }
     }
 }
@@ -1455,8 +2425,7 @@ async function categories() {
 }
 
 async function discover(host, tab, offset = 0, category) {
-    const start = Math.max(0, Number(offset) || 0);
-    const page = Math.floor(start / PAGE_SIZE) + 1;
+    const start = Math.max(0, Math.floor(Number(offset) || 0));
     if (tab === 'artists') {
         const saved = loadUpList(host);
         const slice = saved.slice(start, start + PAGE_SIZE);
@@ -1478,8 +2447,13 @@ async function discover(host, tab, offset = 0, category) {
 
     // 分区榜接口不支持子分区，分区内容直接取音乐总榜并按分区筛选。
     if (rid !== 3) {
+        let main = null;
         try {
-            const main = await rankingList(host, 3);
+            main = await rankingList(host, 3);
+        } catch {
+            main = null;
+        }
+        if (main) {
             const filtered = main.filter((item) => Number(item?.tid) === rid);
             const slice = filtered.slice(start, start + PAGE_SIZE);
             return {
@@ -1490,29 +2464,28 @@ async function discover(host, tab, offset = 0, category) {
                 ...withCategory,
                 ...(slice.length ? {} : { notice: '该分区暂无热门内容' }),
             };
-        } catch {
-            try {
-                const latest = await newlistPage(host, 3, page);
-                const archives = latest.archives.filter((item) => Number(item?.tid) === rid);
-                const items = archives.map(trackFromRanking).filter(Boolean);
-                return {
-                    items,
-                    rawCount: archives.length,
-                    total: items.length,
-                    more: false,
-                    ...withCategory,
-                    notice: '排行榜暂时受限，已改用最新投稿',
-                };
-            } catch {
-                return {
-                    ...emptyPage(offset, '音乐专区暂时不可用，请稍后重试'),
-                    ...withCategory,
-                };
-            }
         }
+        const latest = await newlistPage(host, 3, resolveCursor(`newlist:${rid}`, start, PAGE_SIZE).page);
+        const raw = latest.archives;
+        const items = raw.filter((item) => Number(item?.tid) === rid).map(trackFromRanking).filter(Boolean);
+        return {
+            items,
+            rawCount: raw.length,
+            total: latest.count,
+            more: false,
+            incomplete: true,
+            ...withCategory,
+            notice: '排行榜暂时受限，已改用最新投稿',
+        };
     }
+
+    let list = null;
     try {
-        const list = await rankingList(host, 3);
+        list = await rankingList(host, 3);
+    } catch {
+        list = null;
+    }
+    if (list) {
         const slice = list.slice(start, start + PAGE_SIZE);
         return {
             items: slice.map(trackFromRanking).filter(Boolean),
@@ -1520,21 +2493,22 @@ async function discover(host, tab, offset = 0, category) {
             total: list.length,
             more: start + PAGE_SIZE < list.length,
         };
-    } catch {
-        try {
-            const latest = await newlistPage(host, 3, page);
-            const items = latest.archives.map(trackFromRanking).filter(Boolean);
-            return {
-                items,
-                rawCount: latest.archives.length,
-                total: latest.count,
-                more: page * PAGE_SIZE < latest.count,
-                notice: '排行榜暂时受限，已改用最新投稿',
-            };
-        } catch {
-            return emptyPage(offset, '音乐专区暂时不可用，请稍后重试');
-        }
     }
+    const key = 'newlist:3';
+    const { page } = resolveCursor(key, start, PAGE_SIZE);
+    const latest = await newlistPage(host, 3, page);
+    const raw = latest.archives;
+    const items = raw.map(trackFromRanking).filter(Boolean);
+    const more = hasMore(raw.length, start + raw.length, latest.count, PAGE_SIZE);
+    advanceCursor(key, start, page, raw.length, more);
+    return {
+        items,
+        rawCount: raw.length,
+        total: latest.count,
+        more,
+        incomplete: true,
+        notice: '排行榜暂时受限，已改用最新投稿',
+    };
 }
 
 async function account(host) {
@@ -1557,21 +2531,24 @@ async function vip(host) {
 }
 
 const loginSessions = new Map();
+const LOGIN_SESSION_TTL = 5 * 60 * 1000;
 
-async function loginBegin(host) {
+async function loginBegin(host, method) {
+    if (method && method !== 'qr') {
+        throw new BiliError('不支持的登录方式', { code: 400, errorKey: 'bilibili.unsupported' });
+    }
     const json = await requestJson(`${PASSPORT}/x/passport-login/web/qrcode/generate`, { host });
     const key = json?.data?.qrcode_key;
     const url = json?.data?.url;
-    if (!key || !url) throw new BiliError('二维码生成失败，请稍后重试', { code: 400 });
+    if (!key || !url) throw new BiliError('二维码生成失败，请稍后重试', { code: 502, errorKey: 'bilibili.invalid-response' });
     const token = crypto.randomBytes(16).toString('hex');
     loginSessions.set(token, { key, at: Date.now() });
     return { token, qrText: url, pollIntervalMs: 2000 };
 }
 
+/** 登录成功后必须覆盖旧 Cookie：残留的过期 SESSDATA 会让登录看起来成功但仍然未登录。 */
 function fillCookiesFromRedirect(host, target) {
     try {
-        const have = Object.keys(host.cookies() || {});
-        if (have.includes('SESSDATA')) return;
         const url = new URL(target);
         const names = ['SESSDATA', 'bili_jct', 'DedeUserID', 'DedeUserID__ckMd5', 'sid'];
         const lines = [];
@@ -1580,30 +2557,73 @@ function fillCookiesFromRedirect(host, target) {
             if (value) lines.push(`${name}=${value}; Path=/; Domain=.bilibili.com; Max-Age=2592000`);
         }
         if (lines.length) host.acceptCookies(JSON.stringify(lines));
+        return lines.length > 0;
     } catch {
-        // Ignore malformed redirect URLs.
+        return false;
+    }
+}
+
+/** B 站也可能只通过 Set-Cookie 下发凭据，这时 URL 里没有参数。 */
+function hasSessionCookie(host) {
+    try {
+        const value = host.cookies()?.SESSDATA;
+        return typeof value === 'string' && value.length > 0;
+    } catch {
+        return false;
     }
 }
 
 async function loginPoll(host, token) {
-    const session = loginSessions.get(String(token || ''));
-    if (!session) throw new BiliError('登录会话已失效，请重新生成二维码', { code: 400 });
+    const id = String(token || '');
+    const session = loginSessions.get(id);
+    if (!session) throw new BiliError('登录会话已失效，请重新生成二维码', { code: 400, errorKey: 'bilibili.login-expired' });
+    if (Date.now() - session.at > LOGIN_SESSION_TTL) {
+        loginSessions.delete(id);
+        return { code: 86038, status: 'expired', message: '二维码已过期，请重新生成' };
+    }
     const query = new URLSearchParams({
         qrcode_key: session.key,
         source: 'main-fe-header',
     }).toString();
-    const json = await requestJson(`${PASSPORT}/x/passport-login/web/qrcode/poll?${query}`, { host });
-    const code = json?.data?.code;
+    let json;
+    try {
+        json = await requestJson(`${PASSPORT}/x/passport-login/web/qrcode/poll?${query}`, { host, retries: 0 });
+    } catch (error) {
+        // 轮询期间的网络抖动不算登录失败，继续等待即可。
+        if (shouldSurface(toProviderError(error))) {
+            return { code: -1, status: 'waiting', message: '网络不稳定，正在重试…' };
+        }
+        throw toProviderError(error);
+    }
+    const code = Number(json?.data?.code);
     if (code === 0) {
-        fillCookiesFromRedirect(host, json?.data?.url || '');
-        loginSessions.delete(String(token));
+        loginSessions.delete(id);
+        const wrote = fillCookiesFromRedirect(host, json?.data?.url || '');
+        if (!wrote && !hasSessionCookie(host)) {
+            throw new BiliError('登录成功但没有取得凭据，请重新扫码', { code: 502, errorKey: 'bilibili.login-incomplete' });
+        }
         navCache = { at: 0, data: null };
         wbi = { key: '', at: 0 };
-        return { code: 0, status: 'confirmed' };
+        let profile = null;
+        let verified = false;
+        try {
+            profile = await account(host);
+            verified = true;
+        } catch {
+            // 校验请求本身失败（风控/网络）不代表凭据无效，交给宿主再确认一次。
+            verified = false;
+        }
+        if (verified && !profile) {
+            throw new BiliError('登录成功但凭据未生效，请重新扫码', {
+                code: 502,
+                errorKey: 'bilibili.login-incomplete',
+            });
+        }
+        return { code: 0, status: 'confirmed', ...(profile ? { account: profile } : {}) };
     }
     if (code === 86090) return { code, status: 'scanned' };
-    if (code === 86038) {
-        loginSessions.delete(String(token));
+    if (code === 86038 || code === 86039) {
+        loginSessions.delete(id);
         return { code, status: 'expired', message: '二维码已过期，请重新生成' };
     }
     return { code: Number.isFinite(code) ? code : -1, status: 'waiting' };
@@ -1616,68 +2636,82 @@ async function resolveLink(host, text) {
     const av = value.match(/av(\d+)/i);
     if (av) return { provider: PROVIDER, kind: 'song', id: av[1] };
     const short = value.match(/b23\.tv\/([0-9A-Za-z]+)/);
-    if (short) {
-        try {
-            const response = await fetch(`https://b23.tv/${short[1]}`, {
-                redirect: 'follow',
-                headers: { 'User-Agent': UA },
-                signal: AbortSignal.timeout(15000),
-            });
-            const match = response.url.match(/BV[0-9A-Za-z]{10}/);
-            if (match) return { provider: PROVIDER, kind: 'song', id: match[0] };
-        } catch {
-            // Fall through to no match.
-        }
+    if (!short) return null;
+    try {
+        const response = await fetch(`https://b23.tv/${short[1]}`, {
+            redirect: 'follow',
+            headers: { 'User-Agent': UA },
+            signal: AbortSignal.timeout(15000),
+        });
+        if (!response.ok) return null;
+        const match = String(response.url || '').match(/BV[0-9A-Za-z]{10}/);
+        return match ? { provider: PROVIDER, kind: 'song', id: match[0] } : null;
+    } catch {
+        // 短链解析失败时按“无法识别”处理，不影响其他来源。
+        return null;
     }
-    return null;
 }
 
 function createRuntime(host) {
     return {
         async dispatchNative(operation, args) {
             const values = Array.isArray(args) ? args : [];
-            switch (operation) {
-                case 'search':
-                    return search(host, values[0], values[1], values[2]);
-                case 'songs':
-                    return songs(host, values[0]);
-                case 'trackPage':
-                    return trackPage(host, values[0], values[1]);
-                case 'detail':
-                    return detail(host, values[0]);
-                case 'playback':
-                    return playback(host, values[0], values[1], values[2]);
-                case 'lyrics':
-                    return lyrics(host, values[0]);
-                case 'wiki':
-                    return wiki(host, values[0]);
-                case 'discover':
-                    return discover(host, values[0], values[1], values[2]);
-                case 'categories':
-                    return categories();
-                case 'likedSongs':
-                    return discover(host, 'playlists', values[0] || 0, '');
-                case 'userPlaylists':
-                    return userPlaylists(host, values[0]);
-                case 'mutate':
-                    return mutate(host, values[0], values[1]);
-                case 'account':
-                    return account(host);
-                case 'vip':
-                    return vip(host);
-                case 'loginBegin':
-                    return loginBegin(host, values[0]);
-                case 'loginPoll':
-                    return loginPoll(host, values[0]);
-                case 'loginCancel':
-                    loginSessions.delete(String(values[0] || ''));
-                    return {};
-                case 'resolveLink':
-                    return resolveLink(host, values[0]);
-                case 'capabilities':
-                    return host.manifest?.capabilities || {};
-                default:
-                    throw new BiliError(`暂不支持的操作：${operation}`, { code: 400 });
+            try {
+                switch (operation) {
+                    case 'search':
+                        return await search(host, values[0], values[1], values[2]);
+                    case 'songs':
+                        return await songs(host, values[0]);
+                    case 'trackPage':
+                        return await trackPage(host, values[0], values[1]);
+                    case 'detail':
+                        return await detail(host, values[0]);
+                    case 'playback':
+                        return await playback(host, values[0], values[1], values[2]);
+                    case 'lyrics':
+                        return await lyrics(host, values[0]);
+                    case 'wiki':
+                        return await wiki(host, values[0]);
+                    case 'discover':
+                        return await discover(host, values[0], values[1], values[2]);
+                    case 'categories':
+                        return categories();
+                    case 'likedSongs':
+                        return await likedSongs(host, values[0] || 0);
+                    case 'likedState':
+                        return await likedState(host, values[0]);
+                    case 'userPlaylists':
+                        return await userPlaylists(host, values[0]);
+                    case 'mutate':
+                        return await mutate(host, values[0], values[1]);
+                    case 'mv':
+                        return await mv(host, values[0]);
+                    case 'mvVersions':
+                        return await mvVersions(host, values[0]);
+                    case 'account':
+                        return await account(host);
+                    case 'vip':
+                        return await vip(host);
+                    case 'loginBegin':
+                        return await loginBegin(host, values[0]);
+                    case 'loginPoll':
+                        return await loginPoll(host, values[0]);
+                    case 'loginCancel':
+                        loginSessions.delete(String(values[0] || ''));
+                        return {};
+                    case 'resolveLink':
+                        return await resolveLink(host, values[0]);
+                    case 'capabilities':
+                        return host.manifest?.capabilities || {};
+                    default:
+                        throw new BiliError(`暂不支持的操作：${operation}`, {
+                            code: 400,
+                            errorKey: 'bilibili.unsupported',
+                        });
+                }
+            } catch (error) {
+                // 任何未预期异常都收敛成结构化错误，避免把堆栈或内部地址透给宿主。
+                throw toProviderError(error);
             }
         },
         async capabilities() {
