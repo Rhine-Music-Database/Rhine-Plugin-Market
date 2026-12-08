@@ -121,6 +121,7 @@ jobs:
           gh api --header 'X-GitHub-Api-Version: 2026-03-10' \
             "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" > "$release"
           node scripts/release-plugins.cjs index "$release" "$packages" "$GITHUB_REPOSITORY"
+          gh release upload "$RELEASE_TAG" "$packages/index.json" --repo "$GITHUB_REPOSITORY" --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: reviewed-market-index-candidate
