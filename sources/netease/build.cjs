@@ -85,19 +85,30 @@ const exposeLegacy = {
 };`,
             );
             const exports = '\nmodule.exports = { ...module.exports, __rhine: {' +
-                ' Api: API, request: (...args) => require_request()(...args), songItem: parse } };\n';
+                ' Api: API, request: (...args) => require_request()(...args), songItem: parse,' +
+                ' axios: require_axios(),' +
+                ' createProxyAgent: (proxy) => proxy.protocol === "socks5h:"' +
+                ' ? new (require_dist9().SocksProxyAgent)(proxy.href)' +
+                ' : new (require_dist().HttpsProxyAgent)(proxy.href) } };\n';
             return {
                 contents: withPlaylistPreview(withPlaybackProxy(withRomanization)) + exports,
                 loader: 'js',
                 resolveDir: path.dirname(args.path),
             };
         });
-        build.onResolve({ filter: /^@neteasecloudmusicapienhanced\/api\/module\/artist_songs\.js$/ }, () => {
-            const root = process.env.RHINE_PANEL_ROOT || process.cwd();
-            return { path: require.resolve('@neteasecloudmusicapienhanced/api/module/artist_songs.js', {
-                paths: [path.join(root, 'MusicBridge')],
-            }) };
-        });
+        build.onResolve(
+            {
+                filter: /^@neteasecloudmusicapienhanced\/api\/(?:module\/(?:artist_songs|relay_play_state_submit|playlist_update_playcount)\.js|util\/(?:ncbl\.js|config\.json))$/,
+            },
+            (args) => {
+                const root = process.env.RHINE_PANEL_ROOT || process.cwd();
+                return {
+                    path: require.resolve(args.path, {
+                        paths: [path.join(root, 'MusicBridge')],
+                    }),
+                };
+            },
+        );
     },
 };
 

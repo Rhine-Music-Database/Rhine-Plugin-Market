@@ -34,4 +34,24 @@ async function request(axios, config, createAgent) {
     }
 }
 
-module.exports = { dispatch, request };
+async function requestWithHost(platform, host, axios, config, createAgent) {
+    if (platform !== 'win32' || typeof host?.resolveSystemProxy !== 'function') {
+        return axios(config);
+    }
+    const address = await host.resolveSystemProxy(config.url);
+    if (!address) {
+        return axios(config);
+    }
+    const proxy = new URL(address);
+    if (!['http:', 'https:', 'socks5h:'].includes(proxy.protocol)) {
+        throw new Error('Unsupported system proxy protocol');
+    }
+    const agent = createAgent(proxy);
+    try {
+        return await axios({ ...config, proxy: false, httpsAgent: agent });
+    } finally {
+        agent.destroy();
+    }
+}
+
+module.exports = { dispatch, request, requestWithHost };

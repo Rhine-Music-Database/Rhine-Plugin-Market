@@ -26,8 +26,8 @@ function normalizePlaylistSubscribeParams(values) {
     return normalized;
 }
 
-/** 保留原插件的全部操作，使用上游全部歌曲接口读取歌手分页，并规范化歌单收藏参数。 */
-function wrapCreate(createLegacy, artistSongs, request, songItem) {
+/** 保留原插件的全部操作，使用上游全部歌曲接口读取歌手分页，规范化歌单收藏参数，并分派播放记录上报。 */
+function wrapCreate(createLegacy, artistSongs, request, songItem, playbackReporter) {
     return function create(host, options) {
         const plugin = createLegacy(host, options);
         const dispatch = plugin.dispatchNative.bind(plugin);
@@ -37,6 +37,24 @@ function wrapCreate(createLegacy, artistSongs, request, songItem) {
         return {
             ...plugin,
             async dispatchNative(operation, args = []) {
+                if (operation === 'playbackReport') {
+                    if (!host.manifest?.operations?.playbackReport || !playbackReporter) {
+                        const error = new Error('此来源不支持播放记录上报');
+                        error.code = 400;
+                        throw error;
+                    }
+                    return playbackReporter.report(host, args[0], options?.playbackReportOverrides);
+                }
+                if (operation === 'userPlaylists') {
+                    const page = await dispatch(operation, args);
+                    const liked = Array.isArray(page?.items)
+                        ? page.items.find((entry) => entry?.special === true && entry?.id)
+                        : null;
+                    if (liked && playbackReporter) {
+                        playbackReporter.rememberLikedPlaylist(host, liked.id);
+                    }
+                    return page;
+                }
                 if (operation === 'mutate' && args[0] === '/playlist/subscribe') {
                     const normalized = normalizePlaylistSubscribeParams(args[1]);
                     return dispatch(operation, [args[0], normalized, ...args.slice(2)]);

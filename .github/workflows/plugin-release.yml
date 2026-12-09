@@ -46,7 +46,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: MikeQu223/Rhine-Music-Database
-          ref: main
+          ref: ${{ vars.RHINE_PANEL_SDK_REF || 'main' }}
           persist-credentials: false
           path: panel
       - name: Record SDK commit
@@ -65,7 +65,7 @@ jobs:
           RHINE_PANEL_ROOT: ${{ github.workspace }}/panel
           RHINE_RELEASE_CLIENT_VERSION: ${{ steps.inputs.outputs.client_version }}
         run: |
-          node --test scripts/test-artist-plugins.cjs scripts/test-netease-lyrics.cjs scripts/test-netease-proxy.cjs sources/bodian/test.mjs
+          node --test scripts/test-artist-plugins.cjs scripts/test-netease-lyrics.cjs scripts/test-netease-proxy.cjs scripts/test-netease-mv.cjs scripts/test-netease-playback-report.cjs sources/bodian/test.mjs
           node scripts/release-plugins.cjs build
       - uses: actions/upload-artifact@v4
         with:

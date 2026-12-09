@@ -1,0 +1,40 @@
+name: Rhine plugin CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: market
+      - uses: actions/checkout@v4
+        with:
+          repository: MikeQu223/Rhine-Music-Database
+          ref: ${{ vars.RHINE_PANEL_SDK_REF || 'main' }}
+          persist-credentials: false
+          path: panel
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - name: Install locked SDK build tools
+        working-directory: panel
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run plugin tests and package verification
+        working-directory: market
+        env:
+          RHINE_PANEL_ROOT: ${{ github.workspace }}/panel
+          RHINE_RELEASE_CLIENT_VERSION: v1.3.26
+        run: |
+          node --test scripts/test-artist-plugins.cjs scripts/test-netease-lyrics.cjs scripts/test-netease-proxy.cjs scripts/test-netease-mv.cjs scripts/test-netease-playback-report.cjs sources/bodian/test.mjs
+          node scripts/release-plugins.cjs build
+          rm -f plugins/*.rhineplugin

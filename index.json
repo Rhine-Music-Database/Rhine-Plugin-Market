@@ -5,7 +5,7 @@
             "id": "netease",
             "name": "网易云音乐",
             "description": "搜索 · 个人音乐 · 推荐 · 播放 · 歌单编辑",
-            "version": "2.1.6",
+            "version": "2.1.7",
             "publisher": "local-p1",
             "license": "MIT",
             "path": "plugins/netease",
