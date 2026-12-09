@@ -136,6 +136,12 @@ function createBridge(modules, device, createRequest) {
                         updated[match[1]] = match[2];
                     }
                 }
+                // Some successful device registrations return dfid in the body
+                // without the upstream module's Set-Cookie compatibility field.
+                const responseDfid = endpoint === '/register/dev' ? raw?.data?.dfid : null;
+                if (typeof responseDfid === 'string' && responseDfid.trim()) {
+                    updated.dfid = responseDfid.trim();
+                }
                 if (Object.keys(updated).some((key) => updated[key] !== cookie[key])) {
                     Object.assign(cookie, updated);
                     credentialsChanged = true;

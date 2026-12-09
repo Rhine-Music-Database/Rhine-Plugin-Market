@@ -765,6 +765,34 @@ test('上游响应凭据只进私有通道，刷新登录和异常错误码保�
     );
 });
 
+test('设备注册响应中的 dfid 即使没有 Set-Cookie 也会用于播放并持久化', async () => {
+    const { createBridge } = require('../sources/kugou/kugou-transport.cjs');
+    let playbackDfid = '';
+    const transport = createBridge(
+        {
+            register_dev: async () => ({
+                status: 200,
+                body: { status: 2, data: { dfid: 'registered-device' } },
+                cookie: [],
+            }),
+            song_url: async ({ cookie }) => {
+                playbackDfid = cookie.dfid;
+                return { status: 200, body: { status: 1, data: { url: ['https://audio.invalid/a.mp3'] } } };
+            },
+        },
+        {},
+    );
+    const reply = await transport.dispatch({
+        route: '/kugou/song/url',
+        params: { hash: HASH, quality: '320' },
+        cookies: {},
+    });
+
+    assert.equal(playbackDfid, 'registered-device');
+    assert.equal(reply.kugouCredentials.dfid, 'registered-device');
+    assert.equal(reply.body.code, 200);
+});
+
 test(
     '真实回环播放代理保留 Range、音频字节和已确认的音质',
     {
