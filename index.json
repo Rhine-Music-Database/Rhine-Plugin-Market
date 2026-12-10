@@ -105,6 +105,24 @@
                 "sbom.cdx.json",
                 "LyricsKit-LICENSE"
             ]
+        },
+        {
+            "id": "rymusic",
+            "name": "B站 & YouTube",
+            "description": "聚合 B 站与 YouTube 的统一搜索、播放、点赞、本地跨平台歌单、网易云/QQ 公开歌单导入及合集章节歌词插件",
+            "version": "0.5.2",
+            "publisher": "ranrylios",
+            "license": "MIT",
+            "path": "plugins/rymusic",
+            "entry": { 
+                "file": "plugin.cjs" 
+            },
+            "files": [
+                "plugin.cjs",
+                "LICENSE", 
+                "THIRD-PARTY-NOTICES.md", 
+                "sbom.cdx.json"
+            ]
         }
     ]
 }

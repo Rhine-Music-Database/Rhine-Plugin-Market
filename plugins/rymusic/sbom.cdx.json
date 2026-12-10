@@ -1,0 +1,61 @@
+{
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.5",
+    "version": 1,
+    "metadata": {
+        "component": {
+            "type": "library",
+            "name": "rymusic",
+            "version": "0.5.2",
+            "publisher": "ranrylios",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ]
+        }
+    },
+    "components": [
+        {
+            "type": "library",
+            "name": "youtubei.js",
+            "version": "18.3.0",
+            "purl": "pkg:npm/youtubei.js@18.3.0",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ]
+        },
+        {
+            "type": "library",
+            "name": "puppeteer-core",
+            "version": "26.1.0",
+            "purl": "pkg:npm/puppeteer-core@26.1.0",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "Apache-2.0"
+                    }
+                }
+            ]
+        },
+        {
+            "type": "library",
+            "name": "undici",
+            "version": "8.14.1",
+            "purl": "pkg:npm/undici@8.14.1",
+            "licenses": [
+                {
+                    "license": {
+                        "id": "MIT"
+                    }
+                }
+            ]
+        }
+    ]
+}
