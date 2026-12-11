@@ -10369,7 +10369,7 @@ var require_legacy = __commonJS({
         module22.exports = FormData2;
       }
     });
-    var require_ms4 = __commonJS2({
+    var require_ms2 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/ms/index.js"(exports22, module22) {
         var s = 1e3;
         var m = s * 60;
@@ -10483,7 +10483,7 @@ var require_legacy = __commonJS({
         }
       }
     });
-    var require_common3 = __commonJS2({
+    var require_common2 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/debug/src/common.js"(exports22, module22) {
         function setup(env) {
           createDebug.debug = createDebug;
@@ -10492,7 +10492,7 @@ var require_legacy = __commonJS({
           createDebug.disable = disable;
           createDebug.enable = enable;
           createDebug.enabled = enabled;
-          createDebug.humanize = require_ms4();
+          createDebug.humanize = require_ms2();
           createDebug.destroy = destroy;
           Object.keys(env).forEach((key) => {
             createDebug[key] = env[key];
@@ -10658,7 +10658,7 @@ var require_legacy = __commonJS({
         module22.exports = setup;
       }
     });
-    var require_browser4 = __commonJS2({
+    var require_browser2 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/debug/src/browser.js"(exports22, module22) {
         exports22.formatArgs = formatArgs;
         exports22.save = save;
@@ -10815,7 +10815,7 @@ var require_legacy = __commonJS({
           } catch (error) {
           }
         }
-        module22.exports = require_common3()(exports22);
+        module22.exports = require_common2()(exports22);
         var { formatters } = module22.exports;
         formatters.j = function(v) {
           try {
@@ -10931,7 +10931,7 @@ var require_legacy = __commonJS({
         };
       }
     });
-    var require_node4 = __commonJS2({
+    var require_node2 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/debug/src/node.js"(exports22, module22) {
         var tty = require("tty");
         var util = require("util");
@@ -11091,7 +11091,7 @@ var require_legacy = __commonJS({
             debug.inspectOpts[keys[i]] = exports22.inspectOpts[keys[i]];
           }
         }
-        module22.exports = require_common3()(exports22);
+        module22.exports = require_common2()(exports22);
         var { formatters } = module22.exports;
         formatters.o = function(v) {
           this.inspectOpts.colors = this.useColors;
@@ -11103,12 +11103,12 @@ var require_legacy = __commonJS({
         };
       }
     });
-    var require_src5 = __commonJS2({
+    var require_src3 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/debug/src/index.js"(exports22, module22) {
         if (typeof process === "undefined" || process.type === "renderer" || process.browser === true || process.__nwjs) {
-          module22.exports = require_browser4();
+          module22.exports = require_browser2();
         } else {
-          module22.exports = require_node4();
+          module22.exports = require_node2();
         }
       }
     });
@@ -11139,7 +11139,7 @@ var require_legacy = __commonJS({
           return mod && mod.__esModule ? mod : { "default": mod };
         };
         var events_1 = require("events");
-        var debug_1 = __importDefault2(require_src5());
+        var debug_1 = __importDefault2(require_src3());
         var promisify_1 = __importDefault2(require_promisify2());
         var debug = debug_1.default("agent-base");
         function isAgent(v) {
@@ -11320,7 +11320,7 @@ var require_legacy = __commonJS({
           return mod && mod.__esModule ? mod : { "default": mod };
         };
         Object.defineProperty(exports22, "__esModule", { value: true });
-        var debug_1 = __importDefault2(require_src5());
+        var debug_1 = __importDefault2(require_src3());
         var debug = debug_1.default("https-proxy-agent:parse-proxy-response");
         function parseProxyResponse(socket) {
           return new Promise((resolve, reject) => {
@@ -11415,7 +11415,7 @@ var require_legacy = __commonJS({
         var tls_1 = __importDefault2(require("tls"));
         var url_1 = __importDefault2(require("url"));
         var assert_1 = __importDefault2(require("assert"));
-        var debug_1 = __importDefault2(require_src5());
+        var debug_1 = __importDefault2(require_src3());
         var agent_base_1 = require_src22();
         var parse_proxy_response_1 = __importDefault2(require_parse_proxy_response2());
         var debug = debug_1.default("https-proxy-agent:agent");
@@ -11552,13 +11552,13 @@ var require_legacy = __commonJS({
         module22.exports = createHttpsProxyAgent;
       }
     });
-    var require_debug3 = __commonJS2({
+    var require_debug2 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/follow-redirects/debug.js"(exports22, module22) {
         var debug;
         module22.exports = function() {
           if (!debug) {
             try {
-              debug = require_src5()("follow-redirects");
+              debug = require_src3()("follow-redirects");
             } catch (error) {
             }
             if (typeof debug !== "function") {
@@ -11578,7 +11578,7 @@ var require_legacy = __commonJS({
         var https = require("https");
         var Writable = require("stream").Writable;
         var assert = require("assert");
-        var debug = require_debug3();
+        var debug = require_debug2();
         (function detectUnsupportedEnvironment() {
           var looksLikeNode = typeof process !== "undefined";
           var looksLikeBrowser = typeof window !== "undefined" && typeof document !== "undefined";
@@ -17787,7 +17787,7 @@ var require_legacy = __commonJS({
         module22.exports = axios2;
       }
     });
-    var require_logger = __commonJS2({
+    var require_logger2 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/@neteasecloudmusicapienhanced/api/util/logger.js"(exports22, module22) {
         var colors = {
           reset: "\x1B[0m",
@@ -17824,9 +17824,9 @@ var require_legacy = __commonJS({
         module22.exports = logger;
       }
     });
-    var require_util = __commonJS2({
+    var require_util2 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/@neteasecloudmusicapienhanced/api/util/index.js"(exports22, module22) {
-        var logger = require_logger();
+        var logger = require_logger2();
         var fs = require("fs");
         var path = require("path");
         function ipToInt(ip) {
@@ -24576,7 +24576,7 @@ var require_legacy = __commonJS({
         }
       }
     });
-    var require_util2 = __commonJS2({
+    var require_util22 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/util.js"(exports22, module22) {
         var forge = require_forge();
         var baseN = require_baseN();
@@ -25958,7 +25958,7 @@ var require_legacy = __commonJS({
     var require_cipher = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/cipher.js"(exports22, module22) {
         var forge = require_forge();
-        require_util2();
+        require_util22();
         module22.exports = forge.cipher = forge.cipher || {};
         forge.cipher.algorithms = forge.cipher.algorithms || {};
         forge.cipher.createCipher = function(algorithm, key) {
@@ -26073,7 +26073,7 @@ var require_legacy = __commonJS({
     var require_cipherModes = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/cipherModes.js"(exports22, module22) {
         var forge = require_forge();
-        require_util2();
+        require_util22();
         forge.cipher = forge.cipher || {};
         var modes = module22.exports = forge.cipher.modes = forge.cipher.modes || {};
         modes.ecb = function(options) {
@@ -26742,7 +26742,7 @@ var require_legacy = __commonJS({
         var forge = require_forge();
         require_cipher();
         require_cipherModes();
-        require_util2();
+        require_util22();
         module22.exports = forge.aes = forge.aes || {};
         forge.aes.startEncrypting = function(key, iv, output, mode) {
           var cipher = _createCipher({
@@ -27156,7 +27156,7 @@ var require_legacy = __commonJS({
     var require_asn1 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/asn1.js"(exports22, module22) {
         var forge = require_forge();
-        require_util2();
+        require_util22();
         require_oids();
         var asn1 = module22.exports = forge.asn1 = forge.asn1 || {};
         asn1.Class = {
@@ -27994,7 +27994,7 @@ var require_legacy = __commonJS({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/hmac.js"(exports22, module22) {
         var forge = require_forge();
         require_md();
-        require_util2();
+        require_util22();
         var hmac = module22.exports = forge.hmac = forge.hmac || {};
         hmac.create = function() {
           var _key = null;
@@ -28074,7 +28074,7 @@ var require_legacy = __commonJS({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/md5.js"(exports22, module22) {
         var forge = require_forge();
         require_md();
-        require_util2();
+        require_util22();
         var md5 = module22.exports = forge.md5 = forge.md5 || {};
         forge.md.md5 = forge.md.algorithms.md5 = md5;
         md5.create = function() {
@@ -28363,7 +28363,7 @@ var require_legacy = __commonJS({
     var require_pem = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/pem.js"(exports22, module22) {
         var forge = require_forge();
-        require_util2();
+        require_util22();
         var pem = module22.exports = forge.pem = forge.pem || {};
         pem.encode = function(msg, options) {
           options = options || {};
@@ -28649,7 +28649,7 @@ var require_legacy = __commonJS({
         var forge = require_forge();
         require_cipher();
         require_cipherModes();
-        require_util2();
+        require_util22();
         module22.exports = forge.des = forge.des || {};
         forge.des.startEncrypting = function(key, iv, output, mode) {
           var cipher = _createCipher({
@@ -28885,7 +28885,7 @@ var require_legacy = __commonJS({
         var forge = require_forge();
         require_hmac2();
         require_md();
-        require_util2();
+        require_util22();
         var pkcs5 = forge.pkcs5 = forge.pkcs5 || {};
         var crypto2;
         if (forge.util.isNodejs && !forge.options.usePureJavaScript) {
@@ -28997,7 +28997,7 @@ var require_legacy = __commonJS({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/sha256.js"(exports22, module22) {
         var forge = require_forge();
         require_md();
-        require_util2();
+        require_util22();
         var sha256 = module22.exports = forge.sha256 = forge.sha256 || {};
         forge.md.sha256 = forge.md.algorithms.sha256 = sha256;
         sha256.create = function() {
@@ -29227,7 +29227,7 @@ var require_legacy = __commonJS({
     var require_prng = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/prng.js"(exports22, module22) {
         var forge = require_forge();
-        require_util2();
+        require_util22();
         var _crypto = null;
         if (forge.util.isNodejs && !forge.options.usePureJavaScript && !process.versions["node-webkit"]) {
           _crypto = require("crypto");
@@ -29468,7 +29468,7 @@ var require_legacy = __commonJS({
         require_aes2();
         require_sha2562();
         require_prng();
-        require_util2();
+        require_util22();
         (function() {
           if (forge.random && forge.random.getBytes) {
             module22.exports = forge.random;
@@ -29571,7 +29571,7 @@ var require_legacy = __commonJS({
     var require_rc2 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/rc2.js"(exports22, module22) {
         var forge = require_forge();
-        require_util2();
+        require_util22();
         var piTable = [
           217,
           120,
@@ -31217,7 +31217,7 @@ var require_legacy = __commonJS({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/sha1.js"(exports22, module22) {
         var forge = require_forge();
         require_md();
-        require_util2();
+        require_util22();
         var sha1 = module22.exports = forge.sha1 = forge.sha1 || {};
         forge.md.sha1 = forge.md.algorithms.sha1 = sha1;
         sha1.create = function() {
@@ -31410,7 +31410,7 @@ var require_legacy = __commonJS({
     var require_pkcs1 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/pkcs1.js"(exports22, module22) {
         var forge = require_forge();
-        require_util2();
+        require_util22();
         require_random();
         require_sha12();
         var pkcs1 = module22.exports = forge.pkcs1 = forge.pkcs1 || {};
@@ -31560,7 +31560,7 @@ var require_legacy = __commonJS({
     var require_prime = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/prime.js"(exports22, module22) {
         var forge = require_forge();
-        require_util2();
+        require_util22();
         require_jsbn();
         require_random();
         (function() {
@@ -31726,7 +31726,7 @@ var require_legacy = __commonJS({
         require_pkcs1();
         require_prime();
         require_random();
-        require_util2();
+        require_util22();
         if (typeof BigInteger === "undefined") {
           BigInteger = forge.jsbn.BigInteger;
         }
@@ -32971,7 +32971,7 @@ var require_legacy = __commonJS({
         require_random();
         require_rc2();
         require_rsa();
-        require_util2();
+        require_util22();
         if (typeof BigInteger === "undefined") {
           BigInteger = forge.jsbn.BigInteger;
         }
@@ -33740,7 +33740,7 @@ var require_legacy = __commonJS({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/pkcs7asn1.js"(exports22, module22) {
         var forge = require_forge();
         require_asn1();
-        require_util2();
+        require_util22();
         var asn1 = forge.asn1;
         var p7v = module22.exports = forge.pkcs7asn1 = forge.pkcs7asn1 || {};
         forge.pkcs7 = forge.pkcs7 || {};
@@ -34038,7 +34038,7 @@ var require_legacy = __commonJS({
     var require_mgf1 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/mgf1.js"(exports22, module22) {
         var forge = require_forge();
-        require_util2();
+        require_util22();
         forge.mgf = forge.mgf || {};
         var mgf1 = module22.exports = forge.mgf.mgf1 = forge.mgf1 = forge.mgf1 || {};
         mgf1.create = function(md) {
@@ -34080,7 +34080,7 @@ var require_legacy = __commonJS({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/pss.js"(exports22, module22) {
         var forge = require_forge();
         require_random();
-        require_util2();
+        require_util22();
         var pss = module22.exports = forge.pss = forge.pss || {};
         pss.create = function(options) {
           if (arguments.length === 3) {
@@ -34205,7 +34205,7 @@ var require_legacy = __commonJS({
         require_pem();
         require_pss();
         require_rsa();
-        require_util2();
+        require_util22();
         var asn1 = forge.asn1;
         var pki = module22.exports = forge.pki = forge.pki || {};
         var oids = pki.oids;
@@ -36807,7 +36807,7 @@ var require_legacy = __commonJS({
         require_random();
         require_rsa();
         require_sha12();
-        require_util2();
+        require_util22();
         require_x509();
         var asn1 = forge.asn1;
         var pki = forge.pki;
@@ -37671,7 +37671,7 @@ var require_legacy = __commonJS({
         require_pkcs12();
         require_pss();
         require_rsa();
-        require_util2();
+        require_util22();
         require_x509();
         var asn1 = forge.asn1;
         var pki = module22.exports = forge.pki = forge.pki || {};
@@ -37721,7 +37721,7 @@ var require_legacy = __commonJS({
         require_pki();
         require_random();
         require_sha12();
-        require_util2();
+        require_util22();
         var prf_TLS1 = function(secret, label, seed, length) {
           var rval = forge.util.createBuffer();
           var idx = secret.length >> 1;
@@ -39923,7 +39923,7 @@ var require_legacy = __commonJS({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/sha512.js"(exports22, module22) {
         var forge = require_forge();
         require_md();
-        require_util2();
+        require_util22();
         var sha512 = module22.exports = forge.sha512 = forge.sha512 || {};
         forge.md.sha512 = forge.md.algorithms.sha512 = sha512;
         var sha384 = forge.sha384 = forge.sha512.sha384 = forge.sha512.sha384 || {};
@@ -40421,7 +40421,7 @@ var require_legacy = __commonJS({
         require_jsbn();
         require_random();
         require_sha5122();
-        require_util2();
+        require_util22();
         var asn1Validator = require_asn1_validator();
         var publicKeyValidator = asn1Validator.publicKeyValidator;
         var privateKeyValidator = asn1Validator.privateKeyValidator;
@@ -41550,7 +41550,7 @@ var require_legacy = __commonJS({
     var require_kem = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/kem.js"(exports22, module22) {
         var forge = require_forge();
-        require_util2();
+        require_util22();
         require_random();
         require_jsbn();
         module22.exports = forge.kem = forge.kem || {};
@@ -41611,7 +41611,7 @@ var require_legacy = __commonJS({
     var require_log = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/node-forge/lib/log.js"(exports22, module22) {
         var forge = require_forge();
-        require_util2();
+        require_util22();
         module22.exports = forge.log = forge.log || {};
         forge.log.levels = [
           "none",
@@ -41800,7 +41800,7 @@ var require_legacy = __commonJS({
         require_pem();
         require_pkcs7asn1();
         require_random();
-        require_util2();
+        require_util22();
         require_x509();
         var asn1 = forge.asn1;
         var p7 = module22.exports = forge.pkcs7 = forge.pkcs7 || {};
@@ -42784,7 +42784,7 @@ var require_legacy = __commonJS({
         require_hmac2();
         require_md52();
         require_sha12();
-        require_util2();
+        require_util22();
         var ssh = module22.exports = forge.ssh = forge.ssh || {};
         ssh.privateKeyToPutty = function(privateKey, passphrase, comment) {
           comment = comment || "";
@@ -42938,7 +42938,7 @@ var require_legacy = __commonJS({
         require_rc2();
         require_ssh();
         require_tls();
-        require_util2();
+        require_util22();
       }
     });
     var require_lib2 = __commonJS2({
@@ -44482,7 +44482,7 @@ MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDgtQn2JZ34ZC28NWYpAUd98iZ37BUrX/aKzmFbt7cl
         };
         Object.defineProperty(exports22, "__esModule", { value: true });
         exports22.data = void 0;
-        var debug_1 = __importDefault2(require_src5());
+        var debug_1 = __importDefault2(require_src3());
         var stream_1 = require("stream");
         var crypto_1 = require("crypto");
         var data_uri_to_buffer_1 = require_node22();
@@ -44534,7 +44534,7 @@ MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDgtQn2JZ34ZC28NWYpAUd98iZ37BUrX/aKzmFbt7cl
         };
         Object.defineProperty(exports22, "__esModule", { value: true });
         exports22.file = void 0;
-        var debug_1 = __importDefault2(require_src5());
+        var debug_1 = __importDefault2(require_src3());
         var fs_1 = require("fs");
         var notfound_1 = __importDefault2(require_notfound());
         var notmodified_1 = __importDefault2(require_notmodified());
@@ -46556,7 +46556,7 @@ Closing reason: ${this._closingError.stack}`;
         var basic_ftp_1 = require_dist3();
         var stream_1 = require("stream");
         var path_1 = require("path");
-        var debug_1 = __importDefault2(require_src5());
+        var debug_1 = __importDefault2(require_src3());
         var notfound_1 = __importDefault2(require_notfound());
         var notmodified_1 = __importDefault2(require_notmodified());
         var debug = (0, debug_1.default)("get-uri:ftp");
@@ -46650,7 +46650,7 @@ Closing reason: ${this._closingError.stack}`;
         var http_1 = __importDefault2(require("http"));
         var https_1 = __importDefault2(require("https"));
         var events_1 = require("events");
-        var debug_1 = __importDefault2(require_src5());
+        var debug_1 = __importDefault2(require_src3());
         var http_error_1 = __importDefault2(require_http_error());
         var notfound_1 = __importDefault2(require_notfound());
         var notmodified_1 = __importDefault2(require_notmodified());
@@ -46814,7 +46814,7 @@ Closing reason: ${this._closingError.stack}`;
         };
         Object.defineProperty(exports22, "__esModule", { value: true });
         exports22.getUri = exports22.isValidProtocol = exports22.protocols = void 0;
-        var debug_1 = __importDefault2(require_src5());
+        var debug_1 = __importDefault2(require_src3());
         var data_1 = require_data();
         var file_1 = require_file();
         var ftp_1 = require_ftp();
@@ -66847,7 +66847,7 @@ Attempted to suspend at:`);
         exports22.AddressError = AddressError;
       }
     });
-    var require_common32 = __commonJS2({
+    var require_common3 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/ip-address/dist/common.js"(exports22) {
         "use strict";
         Object.defineProperty(exports22, "__esModule", { value: true });
@@ -67019,7 +67019,7 @@ Attempted to suspend at:`);
         };
         Object.defineProperty(exports22, "__esModule", { value: true });
         exports22.Address4 = void 0;
-        var common = __importStar2(require_common32());
+        var common = __importStar2(require_common3());
         var constants = __importStar2(require_constants2());
         var address_error_1 = require_address_error();
         var isCorrect4 = common.isCorrect(constants.BITS);
@@ -67801,14 +67801,14 @@ Attempted to suspend at:`);
         };
         Object.defineProperty(exports22, "__esModule", { value: true });
         exports22.Address6 = void 0;
-        var common = __importStar2(require_common32());
+        var common = __importStar2(require_common3());
         var constants4 = __importStar2(require_constants2());
         var constants6 = __importStar2(require_constants3());
         var helpers = __importStar2(require_helpers2());
         var ipv4_1 = require_ipv4();
         var regular_expressions_1 = require_regular_expressions();
         var address_error_1 = require_address_error();
-        var common_1 = require_common32();
+        var common_1 = require_common3();
         var isCorrect6 = common.isCorrect(constants6.BITS);
         function assert(condition) {
           if (!condition) {
@@ -70257,7 +70257,7 @@ Attempted to suspend at:`);
         exports22.SocksProxyAgent = void 0;
         var socks_1 = require_build();
         var agent_base_1 = require_dist8();
-        var debug_1 = __importDefault2(require_src5());
+        var debug_1 = __importDefault2(require_src3());
         var dns = __importStar2(require("dns"));
         var net = __importStar2(require("net"));
         var tls = __importStar2(require("tls"));
@@ -70419,7 +70419,7 @@ Attempted to suspend at:`);
         };
         Object.defineProperty(exports22, "__esModule", { value: true });
         exports22.parseProxyResponse = void 0;
-        var debug_1 = __importDefault2(require_src5());
+        var debug_1 = __importDefault2(require_src3());
         var debug = (0, debug_1.default)("https-proxy-agent:parse-proxy-response");
         function parseProxyResponse(socket) {
           return new Promise((resolve, reject) => {
@@ -70543,7 +70543,7 @@ Attempted to suspend at:`);
         var net = __importStar2(require("net"));
         var tls = __importStar2(require("tls"));
         var assert_1 = __importDefault2(require("assert"));
-        var debug_1 = __importDefault2(require_src5());
+        var debug_1 = __importDefault2(require_src3());
         var agent_base_1 = require_dist22();
         var url_1 = require("url");
         var parse_proxy_response_1 = require_parse_proxy_response22();
@@ -70912,7 +70912,7 @@ Attempted to suspend at:`);
         exports22.HttpProxyAgent = void 0;
         var net = __importStar2(require("net"));
         var tls = __importStar2(require("tls"));
-        var debug_1 = __importDefault2(require_src5());
+        var debug_1 = __importDefault2(require_src3());
         var events_1 = require("events");
         var agent_base_1 = require_dist11();
         var url_1 = require("url");
@@ -71042,7 +71042,7 @@ Attempted to suspend at:`);
         var tls = __importStar2(require("tls"));
         var crypto2 = __importStar2(require("crypto"));
         var events_1 = require("events");
-        var debug_1 = __importDefault2(require_src5());
+        var debug_1 = __importDefault2(require_src3());
         var url_1 = require("url");
         var agent_base_1 = require_dist22();
         var get_uri_1 = require_dist4();
@@ -103943,7 +103943,7 @@ ${wrapperBody}
         exports22.domSymbolTree = new SymbolTree("DOM SymbolTree");
       }
     });
-    var require_node32 = __commonJS2({
+    var require_node3 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/jsdom/lib/jsdom/living/helpers/node.js"(exports22, module22) {
         "use strict";
         var NODE_TYPE = require_node_type();
@@ -104691,7 +104691,7 @@ ${wrapperBody}
       "MusicBridge/local-plugins/netease/node_modules/jsdom/lib/jsdom/living/helpers/shadow-dom.js"(exports22, module22) {
         "use strict";
         var NODE_TYPE = require_node_type();
-        var { nodeRoot } = require_node32();
+        var { nodeRoot } = require_node3();
         var { HTML_NS } = require_namespaces();
         var { domSymbolTree } = require_internal_constants();
         var { signalSlotList, queueMutationObserverMicrotask } = require_mutation_observers();
@@ -106185,7 +106185,7 @@ ${wrapperBody}
         var DOMException = require_DOMException();
         var reportException = require_runtime_script_errors();
         var idlUtils = require_utils5();
-        var { nodeRoot } = require_node32();
+        var { nodeRoot } = require_node3();
         var {
           isNode,
           isShadowRoot,
@@ -108525,7 +108525,7 @@ ${wrapperBody}
         var Impl = require_HTMLCollection_impl();
       }
     });
-    var require_node42 = __commonJS2({
+    var require_node4 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/jsdom/lib/jsdom/living/node.js"(exports22) {
         "use strict";
         var { appendAttribute } = require_attributes();
@@ -111782,10 +111782,10 @@ dialog {
         var { simultaneousIterators } = require_utils6();
         var NODE_TYPE = require_node_type();
         var NODE_DOCUMENT_POSITION = require_node_document_position();
-        var { clone, locateNamespacePrefix, locateNamespace } = require_node42();
+        var { clone, locateNamespacePrefix, locateNamespace } = require_node4();
         var { setAnExistingAttributeValue } = require_attributes();
         var NodeList = require_NodeList();
-        var { nodeRoot, nodeLength, isInclusiveAncestor } = require_node32();
+        var { nodeRoot, nodeLength, isInclusiveAncestor } = require_node3();
         var { domSymbolTree } = require_internal_constants();
         var { documentBaseURLSerialized } = require_document_base_url();
         var { queueTreeMutationRecord } = require_mutation_observers();
@@ -114153,7 +114153,7 @@ dialog {
         var { addNwsapi } = require_selectors();
         var { domSymbolTree } = require_internal_constants();
         var NODE_TYPE = require_node_type();
-        var { convertNodesIntoNode } = require_node42();
+        var { convertNodesIntoNode } = require_node4();
         var ParentNodeImpl = class {
           get children() {
             if (!this._childrenList) {
@@ -114226,7 +114226,7 @@ dialog {
     var require_ChildNode_impl = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/jsdom/lib/jsdom/living/nodes/ChildNode-impl.js"(exports22, module22) {
         "use strict";
-        var { convertNodesIntoNode } = require_node42();
+        var { convertNodesIntoNode } = require_node4();
         var ChildNodeImpl = class {
           remove() {
             if (!this.parentNode) {
@@ -127897,7 +127897,7 @@ dialog {
       "MusicBridge/local-plugins/netease/node_modules/jsdom/lib/jsdom/living/nodes/DocumentOrShadowRoot-impl.js"(exports22, module22) {
         "use strict";
         var NODE_TYPE = require_node_type();
-        var { nodeRoot } = require_node32();
+        var { nodeRoot } = require_node3();
         var { retarget } = require_shadow_dom();
         var DocumentOrShadowRootImpl = class {
           get activeElement() {
@@ -127926,7 +127926,7 @@ dialog {
     var require_ShadowRoot_impl = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/jsdom/lib/jsdom/living/nodes/ShadowRoot-impl.js"(exports22, module22) {
         "use strict";
-        var { nodeRoot } = require_node32();
+        var { nodeRoot } = require_node3();
         var { mixin } = require_utils6();
         var DocumentFragment2 = require_DocumentFragment_impl().implementation;
         var DocumentOrShadowRootImpl = require_DocumentOrShadowRoot_impl().implementation;
@@ -128138,7 +128138,7 @@ dialog {
           listOfElementsWithQualifiedName,
           listOfElementsWithNamespaceAndLocalName,
           listOfElementsWithClassNames
-        } = require_node42();
+        } = require_node4();
         var SlotableMixinImpl = require_Slotable_impl().implementation;
         var NonDocumentTypeChildNode = require_NonDocumentTypeChildNode_impl().implementation;
         var ShadowRoot = require_ShadowRoot();
@@ -140062,7 +140062,7 @@ dialog {
       "MusicBridge/local-plugins/netease/node_modules/jsdom/lib/jsdom/living/range/boundary-point.js"(exports22, module22) {
         "use strict";
         var { domSymbolTree } = require_internal_constants();
-        var { nodeRoot, isFollowing, isInclusiveAncestor } = require_node32();
+        var { nodeRoot, isFollowing, isInclusiveAncestor } = require_node3();
         function compareBoundaryPointsPosition(bpA, bpB) {
           const { node: nodeA, offset: offsetA } = bpA;
           const { node: nodeB, offset: offsetB } = bpB;
@@ -140100,13 +140100,13 @@ dialog {
       "MusicBridge/local-plugins/netease/node_modules/jsdom/lib/jsdom/living/range/Range-impl.js"(exports22, module22) {
         "use strict";
         var DOMException = require_DOMException();
-        var { clone } = require_node42();
+        var { clone } = require_node4();
         var NODE_TYPE = require_node_type();
         var { parseFragment } = require_parser3();
         var { HTML_NS } = require_namespaces();
         var { domSymbolTree } = require_internal_constants();
         var { compareBoundaryPointsPosition } = require_boundary_point();
-        var { nodeRoot, nodeLength, isInclusiveAncestor } = require_node32();
+        var { nodeRoot, nodeLength, isInclusiveAncestor } = require_node3();
         var { createElement } = require_create_element();
         var AbstractRangeImpl = require_AbstractRange_impl().implementation;
         var Range = require_Range();
@@ -143614,7 +143614,7 @@ dialog {
           listOfElementsWithQualifiedName,
           listOfElementsWithNamespaceAndLocalName,
           listOfElementsWithClassNames
-        } = require_node42();
+        } = require_node4();
         var generatedAttr = require_Attr();
         var Comment = require_Comment();
         var ProcessingInstruction = require_ProcessingInstruction();
@@ -165606,7 +165606,7 @@ dialog {
         var { domSymbolTree } = require_internal_constants();
         var NODE_TYPE = require_node_type();
         var { isLabelable, isDisabled, isInteractiveContent } = require_form_controls();
-        var { isInclusiveAncestor } = require_node32();
+        var { isInclusiveAncestor } = require_node3();
         var { fireAnEvent } = require_events();
         function sendClickToAssociatedNode(node) {
           fireAnEvent("click", node, MouseEvent, {
@@ -170766,7 +170766,7 @@ dialog {
         var idlUtils = require_utils5();
         var HTMLElement2 = require_HTMLElement();
         var HTMLElementImpl = require_HTMLElement_impl().implementation;
-        var { nodeRoot } = require_node32();
+        var { nodeRoot } = require_node3();
         var { assignSlotableForTree, findFlattenedSlotables } = require_shadow_dom();
         var HTMLSlotElementImpl = class extends HTMLElementImpl {
           constructor(globalObject, args, privateData) {
@@ -174309,7 +174309,7 @@ dialog {
         var Document2 = require_Document();
         var DocumentFragment2 = require_DocumentFragment();
         var { cloningSteps, domSymbolTree } = require_internal_constants();
-        var { clone } = require_node42();
+        var { clone } = require_node4();
         var HTMLTemplateElementImpl = class extends HTMLElementImpl {
           constructor(globalObject, args, privateData) {
             super(globalObject, args, privateData);
@@ -190716,7 +190716,7 @@ dialog {
         };
         Object.defineProperty(exports22, "__esModule", { value: true });
         exports22.parseProxyResponse = void 0;
-        var debug_1 = __importDefault2(require_src5());
+        var debug_1 = __importDefault2(require_src3());
         var debug = (0, debug_1.default)("https-proxy-agent:parse-proxy-response");
         function parseProxyResponse(socket) {
           return new Promise((resolve, reject) => {
@@ -190840,7 +190840,7 @@ dialog {
         var net = __importStar2(require("net"));
         var tls = __importStar2(require("tls"));
         var assert_1 = __importDefault2(require("assert"));
-        var debug_1 = __importDefault2(require_src5());
+        var debug_1 = __importDefault2(require_src3());
         var agent_base_1 = require_dist19();
         var url_1 = require("url");
         var parse_proxy_response_1 = require_parse_proxy_response3();
@@ -197620,7 +197620,7 @@ dialog {
         "use strict";
         var DOMException = require_DOMException();
         var NODE_TYPE = require_node_type();
-        var { nodeLength, nodeRoot } = require_node32();
+        var { nodeLength, nodeRoot } = require_node3();
         var { domSymbolTree } = require_internal_constants();
         var { compareBoundaryPointsPosition } = require_boundary_point();
         var { setBoundaryPointStart, setBoundaryPointEnd } = require_Range_impl();
@@ -202655,7 +202655,7 @@ dialog {
         var { JSDOM, VirtualConsole } = require_api();
         var { default: axios2 } = require_axios2();
         var { APP_CONF } = require_config2();
-        var logger = require_logger();
+        var logger = require_logger2();
         var PRODUCT_NUMBER = "YD00000558929251";
         var BUSINESS_ID = "bd5d2f973ef74cd2a61325a412ae54d9";
         var TOOL_JS_URL = `${APP_CONF.dunStaticDomain}/tool.min.js`;
@@ -203071,7 +203071,7 @@ dialog {
         var encrypt = require_crypto();
         var CryptoJS = require_crypto_js();
         var { default: axios2 } = require_axios2();
-        var logger = require_logger();
+        var logger = require_logger2();
         var { PacProxyAgent } = require_dist13();
         var http = require("http");
         var https = require("https");
@@ -203084,7 +203084,7 @@ dialog {
           cookieObjToString,
           toBoolean,
           generateRandomChineseIP
-        } = require_util();
+        } = require_util2();
         var { URLSearchParams: URLSearchParams2, URL: URL2 } = require("url");
         var { APP_CONF } = require_config2();
         var { loadNeapiKey } = require_neapiKey();
@@ -203547,7 +203547,7 @@ dialog {
         };
       }
     });
-    var require_logger2 = __commonJS2({
+    var require_logger22 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/@neteasecloudmusicapienhanced/unblockmusic-utils/src/logger.js"(exports22, module22) {
         var colors = {
           reset: "\x1B[0m",
@@ -203596,7 +203596,7 @@ dialog {
     var require_byfuns = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/@neteasecloudmusicapienhanced/unblockmusic-utils/modules/byfuns.js"(exports22, module22) {
         var axios2 = require_axios2();
-        var logger = require_logger2();
+        var logger = require_logger22();
         var br = process.env.DISABLE_FLAC === "true" ? "exhigh" : "lossless";
         module22.exports = {
           async byfuns(id) {
@@ -203626,7 +203626,7 @@ dialog {
     var require_ddyr = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/@neteasecloudmusicapienhanced/unblockmusic-utils/modules/ddyr.js"(exports22, module22) {
         var axios2 = require_axios2();
-        var logger = require_logger2();
+        var logger = require_logger22();
         var br = process.env.DISABLE_FLAC === "true" ? "standard" : "hires";
         module22.exports = {
           async ddyr(id) {
@@ -203647,7 +203647,7 @@ dialog {
     var require_gdmusic = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/@neteasecloudmusicapienhanced/unblockmusic-utils/modules/gdmusic.js"(exports22, module22) {
         var axios2 = require_axios2();
-        var logger = require_logger2();
+        var logger = require_logger22();
         var br = process.env.DISABLE_FLAC === "true" ? 320 : 999;
         module22.exports = {
           async gdmusic(id) {
@@ -203668,7 +203668,7 @@ dialog {
     var require_msls = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/@neteasecloudmusicapienhanced/unblockmusic-utils/modules/msls.js"(exports22, module22) {
         var axios2 = require_axios2();
-        var logger = require_logger2();
+        var logger = require_logger22();
         module22.exports = {
           async msls(id) {
             try {
@@ -203702,7 +203702,7 @@ dialog {
     var require_oi = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/@neteasecloudmusicapienhanced/unblockmusic-utils/modules/oi.js"(exports22, module22) {
         var axios2 = require_axios2();
-        var logger = require_logger2();
+        var logger = require_logger22();
         module22.exports = {
           async oi(id) {
             try {
@@ -203722,7 +203722,7 @@ dialog {
     var require_qijieya = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/@neteasecloudmusicapienhanced/unblockmusic-utils/modules/qijieya.js"(exports22, module22) {
         var axios2 = require_axios2();
-        var logger = require_logger2();
+        var logger = require_logger22();
         module22.exports = {
           async qijieya(id) {
             try {
@@ -214488,7 +214488,7 @@ dialog {
     var require_unm = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/@neteasecloudmusicapienhanced/unblockmusic-utils/modules/unm.js"(exports22, module22) {
         var match = require_match();
-        var logger = require_logger2();
+        var logger = require_logger22();
         module22.exports = {
           async unm(id) {
             try {
@@ -215925,7 +215925,7 @@ dialog {
         }
       }
     });
-    var require_debug32 = __commonJS2({
+    var require_debug3 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/@neteasecloudmusicapienhanced/unblockmusic-utils/node_modules/debug/src/debug.js"(exports22, module22) {
         exports22 = module22.exports = createDebug.debug = createDebug["default"] = createDebug;
         exports22.coerce = coerce;
@@ -216030,7 +216030,7 @@ dialog {
     });
     var require_browser22 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/@neteasecloudmusicapienhanced/unblockmusic-utils/node_modules/debug/src/browser.js"(exports22, module22) {
-        exports22 = module22.exports = require_debug32();
+        exports22 = module22.exports = require_debug3();
         exports22.log = log;
         exports22.formatArgs = formatArgs;
         exports22.save = save;
@@ -216116,7 +216116,7 @@ dialog {
       "MusicBridge/local-plugins/netease/node_modules/@neteasecloudmusicapienhanced/unblockmusic-utils/node_modules/debug/src/node.js"(exports22, module22) {
         var tty = require("tty");
         var util = require("util");
-        exports22 = module22.exports = require_debug32();
+        exports22 = module22.exports = require_debug3();
         exports22.init = init;
         exports22.log = log;
         exports22.formatArgs = formatArgs;
@@ -233085,7 +233085,7 @@ dialog {
         var fresh = require_fresh();
         var fs = require("fs");
         var mime = require_mime();
-        var ms = require_ms4();
+        var ms = require_ms2();
         var onFinished = require_on_finished();
         var parseRange = require_range_parser();
         var path = require("path");
@@ -236566,7 +236566,7 @@ dialog {
         var fs = require("fs");
         var path = require("path");
         var axios2 = require_axios2();
-        var logger = require_logger2();
+        var logger = require_logger22();
         var modulesDir = path.join(__dirname, "../modules");
         var availableModules = [];
         var moduleCache = {};
@@ -237045,7 +237045,7 @@ dialog {
         var fs = require("fs");
         var path = require("path");
         var { matchID } = require_match2();
-        var logger = require_logger2();
+        var logger = require_logger22();
         require_main2().config();
         var packageJson = require_package4();
         var app = express();
@@ -237219,9 +237219,9 @@ unblockmusic-utils - \u89E3\u9501\u7F51\u6613\u4E91\u97F3\u4E50\u5185\u5BB9\u768
     });
     var require_song_url_v1 = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/@neteasecloudmusicapienhanced/api/module/song_url_v1.js"(exports22, module22) {
-        var logger = require_logger();
+        var logger = require_logger2();
         var createOption = require_option2();
-        var { cookieToJson } = require_util();
+        var { cookieToJson } = require_util2();
         module22.exports = async (query, request) => {
           const {
             matchID
@@ -243429,7 +243429,7 @@ unblockmusic-utils - \u89E3\u9501\u7F51\u6613\u4E91\u97F3\u4E50\u5185\u5BB9\u768
           "/lyric/new": "lyric_new",
           "/lyric": "lyric"
         });
-        var { cookieToJson, generateDeviceId } = require_util();
+        var { cookieToJson, generateDeviceId } = require_util2();
         var { getXeapiPublicKey } = require_xeapiKey();
         var tokenPath = path.join(globalThis.__rhineTmpdir || require("os").tmpdir(), "anonymous_token");
         if (!fs.existsSync(tokenPath)) {
@@ -243593,7 +243593,7 @@ unblockmusic-utils - \u89E3\u9501\u7F51\u6613\u4E91\u97F3\u4E50\u5185\u5BB9\u768
     });
     var index_exports2 = {};
     __export2(index_exports2, {
-      create: () => create2
+      create: () => create3
     });
     module2.exports = __toCommonJS2(index_exports2);
     function providerName(id) {
@@ -244560,7 +244560,7 @@ unblockmusic-utils - \u89E3\u9501\u7F51\u6613\u4E91\u97F3\u4E50\u5185\u5BB9\u768
         return result2;
       });
     }
-    function create2(host, options = {}) {
+    function create3(host, options = {}) {
       const manifest = host.manifest || {};
       const transport = options.transport || import_netease_transport.default;
       const localHost = {
@@ -244622,9 +244622,9 @@ unblockmusic-utils - \u89E3\u9501\u7F51\u6613\u4E91\u97F3\u4E50\u5185\u5BB9\u768
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js
 var require_option = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js"(exports2, module2) {
     var createOption = (query, crypto2 = "", checkToken = false) => {
       return {
         crypto: query.crypto || crypto2 || "",
@@ -244644,9 +244644,9 @@ var require_option = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js
 var require_artist_songs = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js"(exports2, module2) {
     var createOption = require_option();
     module2.exports = (query, request) => {
       const data = {
@@ -244663,9 +244663,245 @@ var require_artist_songs = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/relay_play_state_submit.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_hot.js
+var require_dj_hot = __commonJS({
+  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_hot.js"(exports2, module2) {
+    var createOption = require_option();
+    module2.exports = (query, request) => {
+      const data = {
+        limit: query.limit || 30,
+        offset: query.offset || 0
+      };
+      return request(`/api/djradio/hot/v1`, data, createOption(query, "weapi"));
+    };
+  }
+});
+
+// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/logger.js
+var require_logger = __commonJS({
+  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/logger.js"(exports2, module2) {
+    var colors = {
+      reset: "\x1B[0m",
+      bright: "\x1B[1m",
+      dim: "\x1B[2m",
+      black: "\x1B[30m",
+      red: "\x1B[31m",
+      green: "\x1B[32m",
+      yellow: "\x1B[33m",
+      blue: "\x1B[34m",
+      magenta: "\x1B[35m",
+      cyan: "\x1B[36m",
+      white: "\x1B[37m",
+      bgRed: "\x1B[41m",
+      bgGreen: "\x1B[42m",
+      bgYellow: "\x1B[43m"
+    };
+    var logger = {
+      debug: (msg, ...args) => console.info(`${colors.cyan}[DEBUG]${colors.reset}`, msg, ...args),
+      info: (msg, ...args) => console.info(`${colors.green}[INFO]${colors.reset}`, msg, ...args),
+      warn: (msg, ...args) => console.info(`${colors.yellow}[WARN]${colors.reset}`, msg, ...args),
+      error: (msg, ...args) => console.error(`${colors.red}[ERROR]${colors.reset}`, msg, ...args),
+      success: (msg, ...args) => console.log(
+        `${colors.bright}${colors.green}[SUCCESS]${colors.reset}`,
+        msg,
+        ...args
+      ),
+      critical: (msg, ...args) => console.error(
+        `${colors.bright}${colors.bgRed}[CRITICAL]${colors.reset}`,
+        msg,
+        ...args
+      )
+    };
+    module2.exports = logger;
+  }
+});
+
+// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/index.js
+var require_util = __commonJS({
+  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/index.js"(exports2, module2) {
+    var logger = require_logger();
+    var fs = require("fs");
+    var path = require("path");
+    function ipToInt(ip) {
+      const parts = ip.split(".").map(Number);
+      const a = parts[0] << 24 >>> 0;
+      const b = parts[1] << 16;
+      const c = parts[2] << 8;
+      const d = parts[3];
+      return a + b + c + d;
+    }
+    function intToIp(int) {
+      return [
+        int >>> 24 & 255,
+        int >>> 16 & 255,
+        int >>> 8 & 255,
+        int & 255
+      ].join(".");
+    }
+    function parseCIDR(cidr) {
+      const [ipStr, prefixLengthStr] = cidr.split("/");
+      const prefixLength = parseInt(prefixLengthStr, 10);
+      const ipInt = ipToInt(ipStr);
+      const mask = 4294967295 << 32 - prefixLength >>> 0;
+      const start = (ipInt & mask) >>> 0;
+      const end = (start | ~mask >>> 0) >>> 0;
+      const count = end - start + 1;
+      return { start, end, count, cidr };
+    }
+    var chinaIPRanges = (function loadChinaIPRanges() {
+      try {
+        const filePath = path.join(__dirname, "../data/china_ip_ranges.txt");
+        const content = fs.readFileSync(filePath, "utf-8");
+        const lines = content.split("\n").filter((line) => line.trim() && !line.startsWith("#"));
+        const arr = [];
+        let total = 0;
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i].trim();
+          if (!line) continue;
+          const range = parseCIDR(line);
+          arr.push(range);
+          total += range.count;
+        }
+        arr.sort((a, b) => b.count - a.count);
+        arr.totalCount = total;
+        return arr;
+      } catch (error) {
+        logger.error("Failed to load china_ip_ranges.txt:", error.message);
+        return { totalCount: 0 };
+      }
+    })();
+    var floor = Math.floor;
+    var random = Math.random;
+    var keys = Object.keys;
+    var encode = encodeURIComponent;
+    module2.exports = {
+      toBoolean(val) {
+        if (typeof val === "boolean") return val;
+        if (val === "") return val;
+        return val === "true" || val == "1";
+      },
+      cookieToJson(cookie) {
+        if (!cookie) return {};
+        let cookieArr = cookie.split(";");
+        let obj = {};
+        for (let i = 0, len = cookieArr.length; i < len; i++) {
+          let item = cookieArr[i];
+          let arr = item.split("=");
+          if (arr.length === 2) {
+            obj[arr[0].trim()] = arr[1].trim();
+          }
+        }
+        return obj;
+      },
+      cookieObjToString(cookie) {
+        const cookieKeys = keys(cookie);
+        const result2 = [];
+        for (let i = 0, len = cookieKeys.length; i < len; i++) {
+          const key = cookieKeys[i];
+          result2[i] = `${encode(key)}=${encode(cookie[key])}`;
+        }
+        return result2.join("; ");
+      },
+      getRandom(num) {
+        var randomValue = random();
+        var floorValue = floor(randomValue * 9 + 1);
+        var powValue = Math.pow(10, num - 1);
+        var randomNum = floor((randomValue + floorValue) * powValue);
+        return randomNum;
+      },
+      generateRandomChineseIP() {
+        const total = chinaIPRanges.totalCount || 0;
+        if (!total) {
+          const fallback = `116.${getRandomInt(25, 94)}.${generateIPSegment()}.${generateIPSegment()}`;
+          logger.info("Generated Random Chinese IP (fallback):", fallback);
+          return fallback;
+        }
+        let offset = Math.floor(random() * total);
+        let chosen = null;
+        for (let i = 0; i < chinaIPRanges.length; i++) {
+          const seg = chinaIPRanges[i];
+          if (offset < seg.count) {
+            chosen = seg;
+            break;
+          }
+          offset -= seg.count;
+        }
+        if (!chosen) chosen = chinaIPRanges[chinaIPRanges.length - 1];
+        const segSize = chosen.end - chosen.start + 1;
+        const ipInt = chosen.start + Math.floor(random() * segSize);
+        const ip = intToIp(ipInt);
+        logger.info("Generated Random Chinese IP:", ip, "from CIDR:", chosen.cidr);
+        return ip;
+      },
+      // 生成chainId的函数
+      generateChainId(cookie) {
+        const version = "v1";
+        const randomNum = Math.floor(Math.random() * 1e6);
+        const deviceId = getCookieValue(cookie, "sDeviceId") || "unknown-" + randomNum;
+        const platform = "web";
+        const action = "login";
+        const timestamp = Date.now();
+        return `${version}_${deviceId}_${platform}_${action}_${timestamp}`;
+      },
+      generateDeviceId() {
+        const hexChars = "0123456789ABCDEF";
+        const chars = [];
+        for (let i = 0; i < 52; i++) {
+          const randomIndex = Math.floor(Math.random() * hexChars.length);
+          chars.push(hexChars[randomIndex]);
+        }
+        return chars.join("");
+      }
+    };
+    function getRandomInt(min, max) {
+      return floor(random() * (max - min + 1)) + min;
+    }
+    function generateIPSegment() {
+      return getRandomInt(1, 255);
+    }
+    function getCookieValue(cookieStr, name) {
+      if (!cookieStr) return "";
+      const cookies = "; " + cookieStr;
+      const parts = cookies.split("; " + name + "=");
+      if (parts.length === 2) return parts.pop().split(";").shift();
+      return "";
+    }
+  }
+});
+
+// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_program.js
+var require_dj_program = __commonJS({
+  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_program.js"(exports2, module2) {
+    var { toBoolean } = require_util();
+    var createOption = require_option();
+    module2.exports = (query, request) => {
+      const data = {
+        radioId: query.rid,
+        limit: query.limit || 30,
+        offset: query.offset || 0,
+        asc: toBoolean(query.asc)
+      };
+      return request(`/api/dj/program/byradio`, data, createOption(query, "weapi"));
+    };
+  }
+});
+
+// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_detail.js
+var require_dj_detail = __commonJS({
+  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_detail.js"(exports2, module2) {
+    var createOption = require_option();
+    module2.exports = (query, request) => {
+      const data = {
+        id: query.rid
+      };
+      return request(`/api/djradio/v2/get`, data, createOption(query, "weapi"));
+    };
+  }
+});
+
+// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/relay_play_state_submit.js
 var require_relay_play_state_submit = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/relay_play_state_submit.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/relay_play_state_submit.js"(exports2, module2) {
     var createOption = require_option();
     var generateSessionId = () => Array.from(
       { length: 12 },
@@ -244709,9 +244945,9 @@ var require_relay_play_state_submit = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/playlist_update_playcount.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/playlist_update_playcount.js
 var require_playlist_update_playcount = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/playlist_update_playcount.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/playlist_update_playcount.js"(exports2, module2) {
     var createOption = require_option();
     module2.exports = (query, request) => {
       const data = {
@@ -244722,9 +244958,9 @@ var require_playlist_update_playcount = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/delayed-stream/lib/delayed_stream.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/delayed-stream/lib/delayed_stream.js
 var require_delayed_stream = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/delayed-stream/lib/delayed_stream.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/delayed-stream/lib/delayed_stream.js"(exports2, module2) {
     var Stream = require("stream").Stream;
     var util = require("util");
     module2.exports = DelayedStream;
@@ -244813,9 +245049,9 @@ var require_delayed_stream = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/combined-stream/lib/combined_stream.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/combined-stream/lib/combined_stream.js
 var require_combined_stream = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/combined-stream/lib/combined_stream.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/combined-stream/lib/combined_stream.js"(exports2, module2) {
     var util = require("util");
     var Stream = require("stream").Stream;
     var DelayedStream = require_delayed_stream();
@@ -244982,9 +245218,9 @@ var require_combined_stream = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/mime-db/db.json
+// ../Rhine-Music-Database/MusicBridge/node_modules/mime-db/db.json
 var require_db = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/mime-db/db.json"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/mime-db/db.json"(exports2, module2) {
     module2.exports = {
       "application/1d-interleaved-parityfec": {
         source: "iana"
@@ -253507,16 +253743,16 @@ var require_db = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/mime-db/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/mime-db/index.js
 var require_mime_db = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/mime-db/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/mime-db/index.js"(exports2, module2) {
     module2.exports = require_db();
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/mime-types/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/mime-types/index.js
 var require_mime_types = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/mime-types/index.js"(exports2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/mime-types/index.js"(exports2) {
     "use strict";
     var db = require_mime_db();
     var extname = require("path").extname;
@@ -253604,9 +253840,9 @@ var require_mime_types = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/asynckit/lib/defer.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/defer.js
 var require_defer = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/asynckit/lib/defer.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/defer.js"(exports2, module2) {
     module2.exports = defer;
     function defer(fn) {
       var nextTick = typeof setImmediate == "function" ? setImmediate : typeof process == "object" && typeof process.nextTick == "function" ? process.nextTick : null;
@@ -253619,9 +253855,9 @@ var require_defer = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/asynckit/lib/async.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/async.js
 var require_async = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/asynckit/lib/async.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/async.js"(exports2, module2) {
     var defer = require_defer();
     module2.exports = async;
     function async(callback) {
@@ -253642,9 +253878,9 @@ var require_async = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/asynckit/lib/abort.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/abort.js
 var require_abort = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/asynckit/lib/abort.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/abort.js"(exports2, module2) {
     module2.exports = abort;
     function abort(state) {
       Object.keys(state.jobs).forEach(clean.bind(state));
@@ -253658,9 +253894,9 @@ var require_abort = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/asynckit/lib/iterate.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/iterate.js
 var require_iterate = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/asynckit/lib/iterate.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/iterate.js"(exports2, module2) {
     var async = require_async();
     var abort = require_abort();
     module2.exports = iterate;
@@ -253691,9 +253927,9 @@ var require_iterate = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/asynckit/lib/state.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/state.js
 var require_state = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/asynckit/lib/state.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/state.js"(exports2, module2) {
     module2.exports = state;
     function state(list, sortMethod) {
       var isNamedList = !Array.isArray(list), initState = {
@@ -253713,9 +253949,9 @@ var require_state = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/asynckit/lib/terminator.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/terminator.js
 var require_terminator = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/asynckit/lib/terminator.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/terminator.js"(exports2, module2) {
     var abort = require_abort();
     var async = require_async();
     module2.exports = terminator;
@@ -253730,9 +253966,9 @@ var require_terminator = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/asynckit/parallel.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/parallel.js
 var require_parallel = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/asynckit/parallel.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/parallel.js"(exports2, module2) {
     var iterate = require_iterate();
     var initState = require_state();
     var terminator = require_terminator();
@@ -253757,9 +253993,9 @@ var require_parallel = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/asynckit/serialOrdered.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/serialOrdered.js
 var require_serialOrdered = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/asynckit/serialOrdered.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/serialOrdered.js"(exports2, module2) {
     var iterate = require_iterate();
     var initState = require_state();
     var terminator = require_terminator();
@@ -253791,9 +254027,9 @@ var require_serialOrdered = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/asynckit/serial.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/serial.js
 var require_serial = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/asynckit/serial.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/serial.js"(exports2, module2) {
     var serialOrdered = require_serialOrdered();
     module2.exports = serial;
     function serial(list, iterator, callback) {
@@ -253802,9 +254038,9 @@ var require_serial = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/asynckit/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/index.js
 var require_asynckit = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/asynckit/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/index.js"(exports2, module2) {
     module2.exports = {
       parallel: require_parallel(),
       serial: require_serial(),
@@ -253813,121 +254049,121 @@ var require_asynckit = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/es-object-atoms/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/es-object-atoms/index.js
 var require_es_object_atoms = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/es-object-atoms/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/es-object-atoms/index.js"(exports2, module2) {
     "use strict";
     module2.exports = Object;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/es-errors/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/es-errors/index.js
 var require_es_errors = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/es-errors/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/es-errors/index.js"(exports2, module2) {
     "use strict";
     module2.exports = Error;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/es-errors/eval.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/es-errors/eval.js
 var require_eval = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/es-errors/eval.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/es-errors/eval.js"(exports2, module2) {
     "use strict";
     module2.exports = EvalError;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/es-errors/range.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/es-errors/range.js
 var require_range = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/es-errors/range.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/es-errors/range.js"(exports2, module2) {
     "use strict";
     module2.exports = RangeError;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/es-errors/ref.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/es-errors/ref.js
 var require_ref = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/es-errors/ref.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/es-errors/ref.js"(exports2, module2) {
     "use strict";
     module2.exports = ReferenceError;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/es-errors/syntax.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/es-errors/syntax.js
 var require_syntax = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/es-errors/syntax.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/es-errors/syntax.js"(exports2, module2) {
     "use strict";
     module2.exports = SyntaxError;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/es-errors/type.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/es-errors/type.js
 var require_type = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/es-errors/type.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/es-errors/type.js"(exports2, module2) {
     "use strict";
     module2.exports = TypeError;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/es-errors/uri.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/es-errors/uri.js
 var require_uri = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/es-errors/uri.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/es-errors/uri.js"(exports2, module2) {
     "use strict";
     module2.exports = URIError;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/math-intrinsics/abs.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/abs.js
 var require_abs = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/math-intrinsics/abs.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/abs.js"(exports2, module2) {
     "use strict";
     module2.exports = Math.abs;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/math-intrinsics/floor.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/floor.js
 var require_floor = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/math-intrinsics/floor.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/floor.js"(exports2, module2) {
     "use strict";
     module2.exports = Math.floor;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/math-intrinsics/max.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/max.js
 var require_max = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/math-intrinsics/max.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/max.js"(exports2, module2) {
     "use strict";
     module2.exports = Math.max;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/math-intrinsics/min.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/min.js
 var require_min = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/math-intrinsics/min.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/min.js"(exports2, module2) {
     "use strict";
     module2.exports = Math.min;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/math-intrinsics/pow.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/pow.js
 var require_pow = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/math-intrinsics/pow.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/pow.js"(exports2, module2) {
     "use strict";
     module2.exports = Math.pow;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/math-intrinsics/round.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/round.js
 var require_round = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/math-intrinsics/round.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/round.js"(exports2, module2) {
     "use strict";
     module2.exports = Math.round;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/math-intrinsics/isNaN.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/isNaN.js
 var require_isNaN = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/math-intrinsics/isNaN.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/isNaN.js"(exports2, module2) {
     "use strict";
     module2.exports = Number.isNaN || function isNaN2(a) {
       return a !== a;
@@ -253935,9 +254171,9 @@ var require_isNaN = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/math-intrinsics/sign.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/sign.js
 var require_sign = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/math-intrinsics/sign.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/sign.js"(exports2, module2) {
     "use strict";
     var $isNaN = require_isNaN();
     module2.exports = function sign(number) {
@@ -253949,17 +254185,17 @@ var require_sign = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/gopd/gOPD.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/gopd/gOPD.js
 var require_gOPD = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/gopd/gOPD.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/gopd/gOPD.js"(exports2, module2) {
     "use strict";
     module2.exports = Object.getOwnPropertyDescriptor;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/gopd/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/gopd/index.js
 var require_gopd = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/gopd/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/gopd/index.js"(exports2, module2) {
     "use strict";
     var $gOPD = require_gOPD();
     if ($gOPD) {
@@ -253973,9 +254209,9 @@ var require_gopd = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/es-define-property/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/es-define-property/index.js
 var require_es_define_property = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/es-define-property/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/es-define-property/index.js"(exports2, module2) {
     "use strict";
     var $defineProperty = Object.defineProperty || false;
     if ($defineProperty) {
@@ -253989,9 +254225,9 @@ var require_es_define_property = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/has-symbols/shams.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/has-symbols/shams.js
 var require_shams = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/has-symbols/shams.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/has-symbols/shams.js"(exports2, module2) {
     "use strict";
     module2.exports = function hasSymbols() {
       if (typeof Symbol !== "function" || typeof Object.getOwnPropertySymbols !== "function") {
@@ -254044,9 +254280,9 @@ var require_shams = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/has-symbols/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/has-symbols/index.js
 var require_has_symbols = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/has-symbols/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/has-symbols/index.js"(exports2, module2) {
     "use strict";
     var origSymbol = typeof Symbol !== "undefined" && Symbol;
     var hasSymbolSham = require_shams();
@@ -254068,26 +254304,26 @@ var require_has_symbols = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/get-proto/Reflect.getPrototypeOf.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/get-proto/Reflect.getPrototypeOf.js
 var require_Reflect_getPrototypeOf = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/get-proto/Reflect.getPrototypeOf.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/get-proto/Reflect.getPrototypeOf.js"(exports2, module2) {
     "use strict";
     module2.exports = typeof Reflect !== "undefined" && Reflect.getPrototypeOf || null;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/get-proto/Object.getPrototypeOf.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/get-proto/Object.getPrototypeOf.js
 var require_Object_getPrototypeOf = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/get-proto/Object.getPrototypeOf.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/get-proto/Object.getPrototypeOf.js"(exports2, module2) {
     "use strict";
     var $Object = require_es_object_atoms();
     module2.exports = $Object.getPrototypeOf || null;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/function-bind/implementation.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/function-bind/implementation.js
 var require_implementation = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/function-bind/implementation.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/function-bind/implementation.js"(exports2, module2) {
     "use strict";
     var ERROR_MESSAGE = "Function.prototype.bind called on incompatible ";
     var toStr = Object.prototype.toString;
@@ -254161,42 +254397,42 @@ var require_implementation = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/function-bind/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/function-bind/index.js
 var require_function_bind = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/function-bind/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/function-bind/index.js"(exports2, module2) {
     "use strict";
     var implementation = require_implementation();
     module2.exports = Function.prototype.bind || implementation;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/call-bind-apply-helpers/functionCall.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/functionCall.js
 var require_functionCall = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/call-bind-apply-helpers/functionCall.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/functionCall.js"(exports2, module2) {
     "use strict";
     module2.exports = Function.prototype.call;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/call-bind-apply-helpers/functionApply.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/functionApply.js
 var require_functionApply = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/call-bind-apply-helpers/functionApply.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/functionApply.js"(exports2, module2) {
     "use strict";
     module2.exports = Function.prototype.apply;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/call-bind-apply-helpers/reflectApply.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/reflectApply.js
 var require_reflectApply = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/call-bind-apply-helpers/reflectApply.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/reflectApply.js"(exports2, module2) {
     "use strict";
     module2.exports = typeof Reflect !== "undefined" && Reflect && Reflect.apply;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/call-bind-apply-helpers/actualApply.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/actualApply.js
 var require_actualApply = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/call-bind-apply-helpers/actualApply.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/actualApply.js"(exports2, module2) {
     "use strict";
     var bind = require_function_bind();
     var $apply = require_functionApply();
@@ -254206,9 +254442,9 @@ var require_actualApply = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/call-bind-apply-helpers/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/index.js
 var require_call_bind_apply_helpers = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/call-bind-apply-helpers/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/index.js"(exports2, module2) {
     "use strict";
     var bind = require_function_bind();
     var $TypeError = require_type();
@@ -254223,9 +254459,9 @@ var require_call_bind_apply_helpers = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/dunder-proto/get.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/dunder-proto/get.js
 var require_get = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/dunder-proto/get.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/dunder-proto/get.js"(exports2, module2) {
     "use strict";
     var callBind = require_call_bind_apply_helpers();
     var gOPD = require_gopd();
@@ -254254,9 +254490,9 @@ var require_get = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/get-proto/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/get-proto/index.js
 var require_get_proto = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/get-proto/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/get-proto/index.js"(exports2, module2) {
     "use strict";
     var reflectGetProto = require_Reflect_getPrototypeOf();
     var originalGetProto = require_Object_getPrototypeOf();
@@ -254274,9 +254510,9 @@ var require_get_proto = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/hasown/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/hasown/index.js
 var require_hasown = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/hasown/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/hasown/index.js"(exports2, module2) {
     "use strict";
     var call = Function.prototype.call;
     var $hasOwn = Object.prototype.hasOwnProperty;
@@ -254285,9 +254521,9 @@ var require_hasown = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/get-intrinsic/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/get-intrinsic/index.js
 var require_get_intrinsic = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/get-intrinsic/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/get-intrinsic/index.js"(exports2, module2) {
     "use strict";
     var undefined2;
     var $Object = require_es_object_atoms();
@@ -254616,9 +254852,9 @@ var require_get_intrinsic = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/has-tostringtag/shams.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/has-tostringtag/shams.js
 var require_shams2 = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/has-tostringtag/shams.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/has-tostringtag/shams.js"(exports2, module2) {
     "use strict";
     var hasSymbols = require_shams();
     module2.exports = function hasToStringTagShams() {
@@ -254627,9 +254863,9 @@ var require_shams2 = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/es-set-tostringtag/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/es-set-tostringtag/index.js
 var require_es_set_tostringtag = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/es-set-tostringtag/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/es-set-tostringtag/index.js"(exports2, module2) {
     "use strict";
     var GetIntrinsic = require_get_intrinsic();
     var $defineProperty = GetIntrinsic("%Object.defineProperty%", true);
@@ -254659,9 +254895,9 @@ var require_es_set_tostringtag = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/form-data/lib/populate.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/form-data/lib/populate.js
 var require_populate = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/form-data/lib/populate.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/form-data/lib/populate.js"(exports2, module2) {
     "use strict";
     module2.exports = function(dst, src) {
       Object.keys(src).forEach(function(prop) {
@@ -254672,9 +254908,9 @@ var require_populate = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/form-data/lib/form_data.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/form-data/lib/form_data.js
 var require_form_data = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/form-data/lib/form_data.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/form-data/lib/form_data.js"(exports2, module2) {
     "use strict";
     var CombinedStream = require_combined_stream();
     var util = require("util");
@@ -254994,9 +255230,9 @@ var require_form_data = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/https-proxy-agent/node_modules/ms/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/ms/index.js
 var require_ms = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/https-proxy-agent/node_modules/ms/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/ms/index.js"(exports2, module2) {
     var s = 1e3;
     var m = s * 60;
     var h = m * 60;
@@ -255110,9 +255346,9 @@ var require_ms = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/https-proxy-agent/node_modules/debug/src/common.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/debug/src/common.js
 var require_common = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/https-proxy-agent/node_modules/debug/src/common.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/debug/src/common.js"(exports2, module2) {
     function setup(env) {
       createDebug.debug = createDebug;
       createDebug.default = createDebug;
@@ -255287,9 +255523,9 @@ var require_common = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/https-proxy-agent/node_modules/debug/src/browser.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/debug/src/browser.js
 var require_browser = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/https-proxy-agent/node_modules/debug/src/browser.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/debug/src/browser.js"(exports2, module2) {
     exports2.formatArgs = formatArgs;
     exports2.save = save;
     exports2.load = load;
@@ -255457,9 +255693,9 @@ var require_browser = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/has-flag/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/has-flag/index.js
 var require_has_flag = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/has-flag/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/has-flag/index.js"(exports2, module2) {
     "use strict";
     module2.exports = (flag, argv) => {
       argv = argv || process.argv;
@@ -255471,9 +255707,9 @@ var require_has_flag = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/supports-color/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/supports-color/index.js
 var require_supports_color = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/supports-color/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/supports-color/index.js"(exports2, module2) {
     "use strict";
     var os = require("os");
     var hasFlag = require_has_flag();
@@ -255566,9 +255802,9 @@ var require_supports_color = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/https-proxy-agent/node_modules/debug/src/node.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/debug/src/node.js
 var require_node = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/https-proxy-agent/node_modules/debug/src/node.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/debug/src/node.js"(exports2, module2) {
     var tty = require("tty");
     var util = require("util");
     exports2.init = init;
@@ -255740,9 +255976,9 @@ var require_node = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/https-proxy-agent/node_modules/debug/src/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/debug/src/index.js
 var require_src = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/https-proxy-agent/node_modules/debug/src/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/debug/src/index.js"(exports2, module2) {
     if (typeof process === "undefined" || process.type === "renderer" || process.browser === true || process.__nwjs) {
       module2.exports = require_browser();
     } else {
@@ -255751,657 +255987,9 @@ var require_src = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/agent-base/node_modules/ms/index.js
-var require_ms2 = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/agent-base/node_modules/ms/index.js"(exports2, module2) {
-    var s = 1e3;
-    var m = s * 60;
-    var h = m * 60;
-    var d = h * 24;
-    var w = d * 7;
-    var y = d * 365.25;
-    module2.exports = function(val, options) {
-      options = options || {};
-      var type = typeof val;
-      if (type === "string" && val.length > 0) {
-        return parse(val);
-      } else if (type === "number" && isFinite(val)) {
-        return options.long ? fmtLong(val) : fmtShort(val);
-      }
-      throw new Error(
-        "val is not a non-empty string or a valid number. val=" + JSON.stringify(val)
-      );
-    };
-    function parse(str) {
-      str = String(str);
-      if (str.length > 100) {
-        return;
-      }
-      var match = /^(-?(?:\d+)?\.?\d+) *(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)?$/i.exec(
-        str
-      );
-      if (!match) {
-        return;
-      }
-      var n = parseFloat(match[1]);
-      var type = (match[2] || "ms").toLowerCase();
-      switch (type) {
-        case "years":
-        case "year":
-        case "yrs":
-        case "yr":
-        case "y":
-          return n * y;
-        case "weeks":
-        case "week":
-        case "w":
-          return n * w;
-        case "days":
-        case "day":
-        case "d":
-          return n * d;
-        case "hours":
-        case "hour":
-        case "hrs":
-        case "hr":
-        case "h":
-          return n * h;
-        case "minutes":
-        case "minute":
-        case "mins":
-        case "min":
-        case "m":
-          return n * m;
-        case "seconds":
-        case "second":
-        case "secs":
-        case "sec":
-        case "s":
-          return n * s;
-        case "milliseconds":
-        case "millisecond":
-        case "msecs":
-        case "msec":
-        case "ms":
-          return n;
-        default:
-          return void 0;
-      }
-    }
-    function fmtShort(ms) {
-      var msAbs = Math.abs(ms);
-      if (msAbs >= d) {
-        return Math.round(ms / d) + "d";
-      }
-      if (msAbs >= h) {
-        return Math.round(ms / h) + "h";
-      }
-      if (msAbs >= m) {
-        return Math.round(ms / m) + "m";
-      }
-      if (msAbs >= s) {
-        return Math.round(ms / s) + "s";
-      }
-      return ms + "ms";
-    }
-    function fmtLong(ms) {
-      var msAbs = Math.abs(ms);
-      if (msAbs >= d) {
-        return plural(ms, msAbs, d, "day");
-      }
-      if (msAbs >= h) {
-        return plural(ms, msAbs, h, "hour");
-      }
-      if (msAbs >= m) {
-        return plural(ms, msAbs, m, "minute");
-      }
-      if (msAbs >= s) {
-        return plural(ms, msAbs, s, "second");
-      }
-      return ms + " ms";
-    }
-    function plural(ms, msAbs, n, name) {
-      var isPlural = msAbs >= n * 1.5;
-      return Math.round(ms / n) + " " + name + (isPlural ? "s" : "");
-    }
-  }
-});
-
-// ../RhineMusicPanel/MusicBridge/node_modules/agent-base/node_modules/debug/src/common.js
-var require_common2 = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/agent-base/node_modules/debug/src/common.js"(exports2, module2) {
-    function setup(env) {
-      createDebug.debug = createDebug;
-      createDebug.default = createDebug;
-      createDebug.coerce = coerce;
-      createDebug.disable = disable;
-      createDebug.enable = enable;
-      createDebug.enabled = enabled;
-      createDebug.humanize = require_ms2();
-      createDebug.destroy = destroy;
-      Object.keys(env).forEach((key) => {
-        createDebug[key] = env[key];
-      });
-      createDebug.names = [];
-      createDebug.skips = [];
-      createDebug.formatters = {};
-      function selectColor(namespace) {
-        let hash = 0;
-        for (let i = 0; i < namespace.length; i++) {
-          hash = (hash << 5) - hash + namespace.charCodeAt(i);
-          hash |= 0;
-        }
-        return createDebug.colors[Math.abs(hash) % createDebug.colors.length];
-      }
-      createDebug.selectColor = selectColor;
-      function createDebug(namespace) {
-        let prevTime;
-        let enableOverride = null;
-        let namespacesCache;
-        let enabledCache;
-        function debug(...args) {
-          if (!debug.enabled) {
-            return;
-          }
-          const self2 = debug;
-          const curr = Number(/* @__PURE__ */ new Date());
-          const ms = curr - (prevTime || curr);
-          self2.diff = ms;
-          self2.prev = prevTime;
-          self2.curr = curr;
-          prevTime = curr;
-          args[0] = createDebug.coerce(args[0]);
-          if (typeof args[0] !== "string") {
-            args.unshift("%O");
-          }
-          let index = 0;
-          args[0] = args[0].replace(/%([a-zA-Z%])/g, (match, format) => {
-            if (match === "%%") {
-              return "%";
-            }
-            index++;
-            const formatter = createDebug.formatters[format];
-            if (typeof formatter === "function") {
-              const val = args[index];
-              match = formatter.call(self2, val);
-              args.splice(index, 1);
-              index--;
-            }
-            return match;
-          });
-          createDebug.formatArgs.call(self2, args);
-          const logFn = self2.log || createDebug.log;
-          logFn.apply(self2, args);
-        }
-        debug.namespace = namespace;
-        debug.useColors = createDebug.useColors();
-        debug.color = createDebug.selectColor(namespace);
-        debug.extend = extend;
-        debug.destroy = createDebug.destroy;
-        Object.defineProperty(debug, "enabled", {
-          enumerable: true,
-          configurable: false,
-          get: () => {
-            if (enableOverride !== null) {
-              return enableOverride;
-            }
-            if (namespacesCache !== createDebug.namespaces) {
-              namespacesCache = createDebug.namespaces;
-              enabledCache = createDebug.enabled(namespace);
-            }
-            return enabledCache;
-          },
-          set: (v) => {
-            enableOverride = v;
-          }
-        });
-        if (typeof createDebug.init === "function") {
-          createDebug.init(debug);
-        }
-        return debug;
-      }
-      function extend(namespace, delimiter) {
-        const newDebug = createDebug(this.namespace + (typeof delimiter === "undefined" ? ":" : delimiter) + namespace);
-        newDebug.log = this.log;
-        return newDebug;
-      }
-      function enable(namespaces) {
-        createDebug.save(namespaces);
-        createDebug.namespaces = namespaces;
-        createDebug.names = [];
-        createDebug.skips = [];
-        const split = (typeof namespaces === "string" ? namespaces : "").trim().replace(/\s+/g, ",").split(",").filter(Boolean);
-        for (const ns of split) {
-          if (ns[0] === "-") {
-            createDebug.skips.push(ns.slice(1));
-          } else {
-            createDebug.names.push(ns);
-          }
-        }
-      }
-      function matchesTemplate(search, template) {
-        let searchIndex = 0;
-        let templateIndex = 0;
-        let starIndex = -1;
-        let matchIndex = 0;
-        while (searchIndex < search.length) {
-          if (templateIndex < template.length && (template[templateIndex] === search[searchIndex] || template[templateIndex] === "*")) {
-            if (template[templateIndex] === "*") {
-              starIndex = templateIndex;
-              matchIndex = searchIndex;
-              templateIndex++;
-            } else {
-              searchIndex++;
-              templateIndex++;
-            }
-          } else if (starIndex !== -1) {
-            templateIndex = starIndex + 1;
-            matchIndex++;
-            searchIndex = matchIndex;
-          } else {
-            return false;
-          }
-        }
-        while (templateIndex < template.length && template[templateIndex] === "*") {
-          templateIndex++;
-        }
-        return templateIndex === template.length;
-      }
-      function disable() {
-        const namespaces = [
-          ...createDebug.names,
-          ...createDebug.skips.map((namespace) => "-" + namespace)
-        ].join(",");
-        createDebug.enable("");
-        return namespaces;
-      }
-      function enabled(name) {
-        for (const skip of createDebug.skips) {
-          if (matchesTemplate(name, skip)) {
-            return false;
-          }
-        }
-        for (const ns of createDebug.names) {
-          if (matchesTemplate(name, ns)) {
-            return true;
-          }
-        }
-        return false;
-      }
-      function coerce(val) {
-        if (val instanceof Error) {
-          return val.stack || val.message;
-        }
-        return val;
-      }
-      function destroy() {
-        console.warn("Instance method `debug.destroy()` is deprecated and no longer does anything. It will be removed in the next major version of `debug`.");
-      }
-      createDebug.enable(createDebug.load());
-      return createDebug;
-    }
-    module2.exports = setup;
-  }
-});
-
-// ../RhineMusicPanel/MusicBridge/node_modules/agent-base/node_modules/debug/src/browser.js
-var require_browser2 = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/agent-base/node_modules/debug/src/browser.js"(exports2, module2) {
-    exports2.formatArgs = formatArgs;
-    exports2.save = save;
-    exports2.load = load;
-    exports2.useColors = useColors;
-    exports2.storage = localstorage();
-    exports2.destroy = /* @__PURE__ */ (() => {
-      let warned = false;
-      return () => {
-        if (!warned) {
-          warned = true;
-          console.warn("Instance method `debug.destroy()` is deprecated and no longer does anything. It will be removed in the next major version of `debug`.");
-        }
-      };
-    })();
-    exports2.colors = [
-      "#0000CC",
-      "#0000FF",
-      "#0033CC",
-      "#0033FF",
-      "#0066CC",
-      "#0066FF",
-      "#0099CC",
-      "#0099FF",
-      "#00CC00",
-      "#00CC33",
-      "#00CC66",
-      "#00CC99",
-      "#00CCCC",
-      "#00CCFF",
-      "#3300CC",
-      "#3300FF",
-      "#3333CC",
-      "#3333FF",
-      "#3366CC",
-      "#3366FF",
-      "#3399CC",
-      "#3399FF",
-      "#33CC00",
-      "#33CC33",
-      "#33CC66",
-      "#33CC99",
-      "#33CCCC",
-      "#33CCFF",
-      "#6600CC",
-      "#6600FF",
-      "#6633CC",
-      "#6633FF",
-      "#66CC00",
-      "#66CC33",
-      "#9900CC",
-      "#9900FF",
-      "#9933CC",
-      "#9933FF",
-      "#99CC00",
-      "#99CC33",
-      "#CC0000",
-      "#CC0033",
-      "#CC0066",
-      "#CC0099",
-      "#CC00CC",
-      "#CC00FF",
-      "#CC3300",
-      "#CC3333",
-      "#CC3366",
-      "#CC3399",
-      "#CC33CC",
-      "#CC33FF",
-      "#CC6600",
-      "#CC6633",
-      "#CC9900",
-      "#CC9933",
-      "#CCCC00",
-      "#CCCC33",
-      "#FF0000",
-      "#FF0033",
-      "#FF0066",
-      "#FF0099",
-      "#FF00CC",
-      "#FF00FF",
-      "#FF3300",
-      "#FF3333",
-      "#FF3366",
-      "#FF3399",
-      "#FF33CC",
-      "#FF33FF",
-      "#FF6600",
-      "#FF6633",
-      "#FF9900",
-      "#FF9933",
-      "#FFCC00",
-      "#FFCC33"
-    ];
-    function useColors() {
-      if (typeof window !== "undefined" && window.process && (window.process.type === "renderer" || window.process.__nwjs)) {
-        return true;
-      }
-      if (typeof navigator !== "undefined" && navigator.userAgent && navigator.userAgent.toLowerCase().match(/(edge|trident)\/(\d+)/)) {
-        return false;
-      }
-      let m;
-      return typeof document !== "undefined" && document.documentElement && document.documentElement.style && document.documentElement.style.WebkitAppearance || // Is firebug? http://stackoverflow.com/a/398120/376773
-      typeof window !== "undefined" && window.console && (window.console.firebug || window.console.exception && window.console.table) || // Is firefox >= v31?
-      // https://developer.mozilla.org/en-US/docs/Tools/Web_Console#Styling_messages
-      typeof navigator !== "undefined" && navigator.userAgent && (m = navigator.userAgent.toLowerCase().match(/firefox\/(\d+)/)) && parseInt(m[1], 10) >= 31 || // Double check webkit in userAgent just in case we are in a worker
-      typeof navigator !== "undefined" && navigator.userAgent && navigator.userAgent.toLowerCase().match(/applewebkit\/(\d+)/);
-    }
-    function formatArgs(args) {
-      args[0] = (this.useColors ? "%c" : "") + this.namespace + (this.useColors ? " %c" : " ") + args[0] + (this.useColors ? "%c " : " ") + "+" + module2.exports.humanize(this.diff);
-      if (!this.useColors) {
-        return;
-      }
-      const c = "color: " + this.color;
-      args.splice(1, 0, c, "color: inherit");
-      let index = 0;
-      let lastC = 0;
-      args[0].replace(/%[a-zA-Z%]/g, (match) => {
-        if (match === "%%") {
-          return;
-        }
-        index++;
-        if (match === "%c") {
-          lastC = index;
-        }
-      });
-      args.splice(lastC, 0, c);
-    }
-    exports2.log = console.debug || console.log || (() => {
-    });
-    function save(namespaces) {
-      try {
-        if (namespaces) {
-          exports2.storage.setItem("debug", namespaces);
-        } else {
-          exports2.storage.removeItem("debug");
-        }
-      } catch (error) {
-      }
-    }
-    function load() {
-      let r;
-      try {
-        r = exports2.storage.getItem("debug") || exports2.storage.getItem("DEBUG");
-      } catch (error) {
-      }
-      if (!r && typeof process !== "undefined" && "env" in process) {
-        r = process.env.DEBUG;
-      }
-      return r;
-    }
-    function localstorage() {
-      try {
-        return localStorage;
-      } catch (error) {
-      }
-    }
-    module2.exports = require_common2()(exports2);
-    var { formatters } = module2.exports;
-    formatters.j = function(v) {
-      try {
-        return JSON.stringify(v);
-      } catch (error) {
-        return "[UnexpectedJSONParseError]: " + error.message;
-      }
-    };
-  }
-});
-
-// ../RhineMusicPanel/MusicBridge/node_modules/agent-base/node_modules/debug/src/node.js
-var require_node2 = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/agent-base/node_modules/debug/src/node.js"(exports2, module2) {
-    var tty = require("tty");
-    var util = require("util");
-    exports2.init = init;
-    exports2.log = log;
-    exports2.formatArgs = formatArgs;
-    exports2.save = save;
-    exports2.load = load;
-    exports2.useColors = useColors;
-    exports2.destroy = util.deprecate(
-      () => {
-      },
-      "Instance method `debug.destroy()` is deprecated and no longer does anything. It will be removed in the next major version of `debug`."
-    );
-    exports2.colors = [6, 2, 3, 4, 5, 1];
-    try {
-      const supportsColor = require_supports_color();
-      if (supportsColor && (supportsColor.stderr || supportsColor).level >= 2) {
-        exports2.colors = [
-          20,
-          21,
-          26,
-          27,
-          32,
-          33,
-          38,
-          39,
-          40,
-          41,
-          42,
-          43,
-          44,
-          45,
-          56,
-          57,
-          62,
-          63,
-          68,
-          69,
-          74,
-          75,
-          76,
-          77,
-          78,
-          79,
-          80,
-          81,
-          92,
-          93,
-          98,
-          99,
-          112,
-          113,
-          128,
-          129,
-          134,
-          135,
-          148,
-          149,
-          160,
-          161,
-          162,
-          163,
-          164,
-          165,
-          166,
-          167,
-          168,
-          169,
-          170,
-          171,
-          172,
-          173,
-          178,
-          179,
-          184,
-          185,
-          196,
-          197,
-          198,
-          199,
-          200,
-          201,
-          202,
-          203,
-          204,
-          205,
-          206,
-          207,
-          208,
-          209,
-          214,
-          215,
-          220,
-          221
-        ];
-      }
-    } catch (error) {
-    }
-    exports2.inspectOpts = Object.keys(process.env).filter((key) => {
-      return /^debug_/i.test(key);
-    }).reduce((obj, key) => {
-      const prop = key.substring(6).toLowerCase().replace(/_([a-z])/g, (_, k) => {
-        return k.toUpperCase();
-      });
-      let val = process.env[key];
-      if (/^(yes|on|true|enabled)$/i.test(val)) {
-        val = true;
-      } else if (/^(no|off|false|disabled)$/i.test(val)) {
-        val = false;
-      } else if (val === "null") {
-        val = null;
-      } else {
-        val = Number(val);
-      }
-      obj[prop] = val;
-      return obj;
-    }, {});
-    function useColors() {
-      return "colors" in exports2.inspectOpts ? Boolean(exports2.inspectOpts.colors) : tty.isatty(process.stderr.fd);
-    }
-    function formatArgs(args) {
-      const { namespace: name, useColors: useColors2 } = this;
-      if (useColors2) {
-        const c = this.color;
-        const colorCode = "\x1B[3" + (c < 8 ? c : "8;5;" + c);
-        const prefix = `  ${colorCode};1m${name} \x1B[0m`;
-        args[0] = prefix + args[0].split("\n").join("\n" + prefix);
-        args.push(colorCode + "m+" + module2.exports.humanize(this.diff) + "\x1B[0m");
-      } else {
-        args[0] = getDate() + name + " " + args[0];
-      }
-    }
-    function getDate() {
-      if (exports2.inspectOpts.hideDate) {
-        return "";
-      }
-      return (/* @__PURE__ */ new Date()).toISOString() + " ";
-    }
-    function log(...args) {
-      return process.stderr.write(util.formatWithOptions(exports2.inspectOpts, ...args) + "\n");
-    }
-    function save(namespaces) {
-      if (namespaces) {
-        process.env.DEBUG = namespaces;
-      } else {
-        delete process.env.DEBUG;
-      }
-    }
-    function load() {
-      return process.env.DEBUG;
-    }
-    function init(debug) {
-      debug.inspectOpts = {};
-      const keys = Object.keys(exports2.inspectOpts);
-      for (let i = 0; i < keys.length; i++) {
-        debug.inspectOpts[keys[i]] = exports2.inspectOpts[keys[i]];
-      }
-    }
-    module2.exports = require_common2()(exports2);
-    var { formatters } = module2.exports;
-    formatters.o = function(v) {
-      this.inspectOpts.colors = this.useColors;
-      return util.inspect(v, this.inspectOpts).split("\n").map((str) => str.trim()).join(" ");
-    };
-    formatters.O = function(v) {
-      this.inspectOpts.colors = this.useColors;
-      return util.inspect(v, this.inspectOpts);
-    };
-  }
-});
-
-// ../RhineMusicPanel/MusicBridge/node_modules/agent-base/node_modules/debug/src/index.js
-var require_src2 = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/agent-base/node_modules/debug/src/index.js"(exports2, module2) {
-    if (typeof process === "undefined" || process.type === "renderer" || process.browser === true || process.__nwjs) {
-      module2.exports = require_browser2();
-    } else {
-      module2.exports = require_node2();
-    }
-  }
-});
-
-// ../RhineMusicPanel/MusicBridge/node_modules/agent-base/dist/src/promisify.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/agent-base/dist/src/promisify.js
 var require_promisify = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/agent-base/dist/src/promisify.js"(exports2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/agent-base/dist/src/promisify.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     function promisify(fn) {
@@ -256421,15 +256009,15 @@ var require_promisify = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/agent-base/dist/src/index.js
-var require_src3 = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/agent-base/dist/src/index.js"(exports2, module2) {
+// ../Rhine-Music-Database/MusicBridge/node_modules/agent-base/dist/src/index.js
+var require_src2 = __commonJS({
+  "../Rhine-Music-Database/MusicBridge/node_modules/agent-base/dist/src/index.js"(exports2, module2) {
     "use strict";
     var __importDefault = exports2 && exports2.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
     };
     var events_1 = require("events");
-    var debug_1 = __importDefault(require_src2());
+    var debug_1 = __importDefault(require_src());
     var promisify_1 = __importDefault(require_promisify());
     var debug = debug_1.default("agent-base");
     function isAgent(v) {
@@ -256604,9 +256192,9 @@ var require_src3 = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/https-proxy-agent/dist/parse-proxy-response.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/https-proxy-agent/dist/parse-proxy-response.js
 var require_parse_proxy_response = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/https-proxy-agent/dist/parse-proxy-response.js"(exports2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/https-proxy-agent/dist/parse-proxy-response.js"(exports2) {
     "use strict";
     var __importDefault = exports2 && exports2.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -256670,9 +256258,9 @@ var require_parse_proxy_response = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/https-proxy-agent/dist/agent.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/https-proxy-agent/dist/agent.js
 var require_agent = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/https-proxy-agent/dist/agent.js"(exports2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/https-proxy-agent/dist/agent.js"(exports2) {
     "use strict";
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value) {
@@ -256710,7 +256298,7 @@ var require_agent = __commonJS({
     var url_1 = __importDefault(require("url"));
     var assert_1 = __importDefault(require("assert"));
     var debug_1 = __importDefault(require_src());
-    var agent_base_1 = require_src3();
+    var agent_base_1 = require_src2();
     var parse_proxy_response_1 = __importDefault(require_parse_proxy_response());
     var debug = debug_1.default("https-proxy-agent:agent");
     var HttpsProxyAgent = class extends agent_base_1.Agent {
@@ -256830,9 +256418,9 @@ var require_agent = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/https-proxy-agent/dist/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/https-proxy-agent/dist/index.js
 var require_dist = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/https-proxy-agent/dist/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/https-proxy-agent/dist/index.js"(exports2, module2) {
     "use strict";
     var __importDefault = exports2 && exports2.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -256849,438 +256437,14 @@ var require_dist = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/ms/index.js
-var require_ms3 = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/ms/index.js"(exports2, module2) {
-    var s = 1e3;
-    var m = s * 60;
-    var h = m * 60;
-    var d = h * 24;
-    var y = d * 365.25;
-    module2.exports = function(val, options) {
-      options = options || {};
-      var type = typeof val;
-      if (type === "string" && val.length > 0) {
-        return parse(val);
-      } else if (type === "number" && isNaN(val) === false) {
-        return options.long ? fmtLong(val) : fmtShort(val);
-      }
-      throw new Error(
-        "val is not a non-empty string or a valid number. val=" + JSON.stringify(val)
-      );
-    };
-    function parse(str) {
-      str = String(str);
-      if (str.length > 100) {
-        return;
-      }
-      var match = /^((?:\d+)?\.?\d+) *(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|years?|yrs?|y)?$/i.exec(
-        str
-      );
-      if (!match) {
-        return;
-      }
-      var n = parseFloat(match[1]);
-      var type = (match[2] || "ms").toLowerCase();
-      switch (type) {
-        case "years":
-        case "year":
-        case "yrs":
-        case "yr":
-        case "y":
-          return n * y;
-        case "days":
-        case "day":
-        case "d":
-          return n * d;
-        case "hours":
-        case "hour":
-        case "hrs":
-        case "hr":
-        case "h":
-          return n * h;
-        case "minutes":
-        case "minute":
-        case "mins":
-        case "min":
-        case "m":
-          return n * m;
-        case "seconds":
-        case "second":
-        case "secs":
-        case "sec":
-        case "s":
-          return n * s;
-        case "milliseconds":
-        case "millisecond":
-        case "msecs":
-        case "msec":
-        case "ms":
-          return n;
-        default:
-          return void 0;
-      }
-    }
-    function fmtShort(ms) {
-      if (ms >= d) {
-        return Math.round(ms / d) + "d";
-      }
-      if (ms >= h) {
-        return Math.round(ms / h) + "h";
-      }
-      if (ms >= m) {
-        return Math.round(ms / m) + "m";
-      }
-      if (ms >= s) {
-        return Math.round(ms / s) + "s";
-      }
-      return ms + "ms";
-    }
-    function fmtLong(ms) {
-      return plural(ms, d, "day") || plural(ms, h, "hour") || plural(ms, m, "minute") || plural(ms, s, "second") || ms + " ms";
-    }
-    function plural(ms, n, name) {
-      if (ms < n) {
-        return;
-      }
-      if (ms < n * 1.5) {
-        return Math.floor(ms / n) + " " + name;
-      }
-      return Math.ceil(ms / n) + " " + name + "s";
-    }
-  }
-});
-
-// ../RhineMusicPanel/MusicBridge/node_modules/debug/src/debug.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/follow-redirects/debug.js
 var require_debug = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/debug/src/debug.js"(exports2, module2) {
-    exports2 = module2.exports = createDebug.debug = createDebug["default"] = createDebug;
-    exports2.coerce = coerce;
-    exports2.disable = disable;
-    exports2.enable = enable;
-    exports2.enabled = enabled;
-    exports2.humanize = require_ms3();
-    exports2.names = [];
-    exports2.skips = [];
-    exports2.formatters = {};
-    var prevTime;
-    function selectColor(namespace) {
-      var hash = 0, i;
-      for (i in namespace) {
-        hash = (hash << 5) - hash + namespace.charCodeAt(i);
-        hash |= 0;
-      }
-      return exports2.colors[Math.abs(hash) % exports2.colors.length];
-    }
-    function createDebug(namespace) {
-      function debug() {
-        if (!debug.enabled) return;
-        var self2 = debug;
-        var curr = +/* @__PURE__ */ new Date();
-        var ms = curr - (prevTime || curr);
-        self2.diff = ms;
-        self2.prev = prevTime;
-        self2.curr = curr;
-        prevTime = curr;
-        var args = new Array(arguments.length);
-        for (var i = 0; i < args.length; i++) {
-          args[i] = arguments[i];
-        }
-        args[0] = exports2.coerce(args[0]);
-        if ("string" !== typeof args[0]) {
-          args.unshift("%O");
-        }
-        var index = 0;
-        args[0] = args[0].replace(/%([a-zA-Z%])/g, function(match, format) {
-          if (match === "%%") return match;
-          index++;
-          var formatter = exports2.formatters[format];
-          if ("function" === typeof formatter) {
-            var val = args[index];
-            match = formatter.call(self2, val);
-            args.splice(index, 1);
-            index--;
-          }
-          return match;
-        });
-        exports2.formatArgs.call(self2, args);
-        var logFn = debug.log || exports2.log || console.log.bind(console);
-        logFn.apply(self2, args);
-      }
-      debug.namespace = namespace;
-      debug.enabled = exports2.enabled(namespace);
-      debug.useColors = exports2.useColors();
-      debug.color = selectColor(namespace);
-      if ("function" === typeof exports2.init) {
-        exports2.init(debug);
-      }
-      return debug;
-    }
-    function enable(namespaces) {
-      exports2.save(namespaces);
-      exports2.names = [];
-      exports2.skips = [];
-      var split = (typeof namespaces === "string" ? namespaces : "").split(/[\s,]+/);
-      var len = split.length;
-      for (var i = 0; i < len; i++) {
-        if (!split[i]) continue;
-        namespaces = split[i].replace(/\*/g, ".*?");
-        if (namespaces[0] === "-") {
-          exports2.skips.push(new RegExp("^" + namespaces.substr(1) + "$"));
-        } else {
-          exports2.names.push(new RegExp("^" + namespaces + "$"));
-        }
-      }
-    }
-    function disable() {
-      exports2.enable("");
-    }
-    function enabled(name) {
-      var i, len;
-      for (i = 0, len = exports2.skips.length; i < len; i++) {
-        if (exports2.skips[i].test(name)) {
-          return false;
-        }
-      }
-      for (i = 0, len = exports2.names.length; i < len; i++) {
-        if (exports2.names[i].test(name)) {
-          return true;
-        }
-      }
-      return false;
-    }
-    function coerce(val) {
-      if (val instanceof Error) return val.stack || val.message;
-      return val;
-    }
-  }
-});
-
-// ../RhineMusicPanel/MusicBridge/node_modules/debug/src/browser.js
-var require_browser3 = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/debug/src/browser.js"(exports2, module2) {
-    exports2 = module2.exports = require_debug();
-    exports2.log = log;
-    exports2.formatArgs = formatArgs;
-    exports2.save = save;
-    exports2.load = load;
-    exports2.useColors = useColors;
-    exports2.storage = "undefined" != typeof chrome && "undefined" != typeof chrome.storage ? chrome.storage.local : localstorage();
-    exports2.colors = [
-      "lightseagreen",
-      "forestgreen",
-      "goldenrod",
-      "dodgerblue",
-      "darkorchid",
-      "crimson"
-    ];
-    function useColors() {
-      if (typeof window !== "undefined" && window.process && window.process.type === "renderer") {
-        return true;
-      }
-      return typeof document !== "undefined" && document.documentElement && document.documentElement.style && document.documentElement.style.WebkitAppearance || // is firebug? http://stackoverflow.com/a/398120/376773
-      typeof window !== "undefined" && window.console && (window.console.firebug || window.console.exception && window.console.table) || // is firefox >= v31?
-      // https://developer.mozilla.org/en-US/docs/Tools/Web_Console#Styling_messages
-      typeof navigator !== "undefined" && navigator.userAgent && navigator.userAgent.toLowerCase().match(/firefox\/(\d+)/) && parseInt(RegExp.$1, 10) >= 31 || // double check webkit in userAgent just in case we are in a worker
-      typeof navigator !== "undefined" && navigator.userAgent && navigator.userAgent.toLowerCase().match(/applewebkit\/(\d+)/);
-    }
-    exports2.formatters.j = function(v) {
-      try {
-        return JSON.stringify(v);
-      } catch (err) {
-        return "[UnexpectedJSONParseError]: " + err.message;
-      }
-    };
-    function formatArgs(args) {
-      var useColors2 = this.useColors;
-      args[0] = (useColors2 ? "%c" : "") + this.namespace + (useColors2 ? " %c" : " ") + args[0] + (useColors2 ? "%c " : " ") + "+" + exports2.humanize(this.diff);
-      if (!useColors2) return;
-      var c = "color: " + this.color;
-      args.splice(1, 0, c, "color: inherit");
-      var index = 0;
-      var lastC = 0;
-      args[0].replace(/%[a-zA-Z%]/g, function(match) {
-        if ("%%" === match) return;
-        index++;
-        if ("%c" === match) {
-          lastC = index;
-        }
-      });
-      args.splice(lastC, 0, c);
-    }
-    function log() {
-      return "object" === typeof console && console.log && Function.prototype.apply.call(console.log, console, arguments);
-    }
-    function save(namespaces) {
-      try {
-        if (null == namespaces) {
-          exports2.storage.removeItem("debug");
-        } else {
-          exports2.storage.debug = namespaces;
-        }
-      } catch (e) {
-      }
-    }
-    function load() {
-      var r;
-      try {
-        r = exports2.storage.debug;
-      } catch (e) {
-      }
-      if (!r && typeof process !== "undefined" && "env" in process) {
-        r = process.env.DEBUG;
-      }
-      return r;
-    }
-    exports2.enable(load());
-    function localstorage() {
-      try {
-        return window.localStorage;
-      } catch (e) {
-      }
-    }
-  }
-});
-
-// ../RhineMusicPanel/MusicBridge/node_modules/debug/src/node.js
-var require_node3 = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/debug/src/node.js"(exports2, module2) {
-    var tty = require("tty");
-    var util = require("util");
-    exports2 = module2.exports = require_debug();
-    exports2.init = init;
-    exports2.log = log;
-    exports2.formatArgs = formatArgs;
-    exports2.save = save;
-    exports2.load = load;
-    exports2.useColors = useColors;
-    exports2.colors = [6, 2, 3, 4, 5, 1];
-    exports2.inspectOpts = Object.keys(process.env).filter(function(key) {
-      return /^debug_/i.test(key);
-    }).reduce(function(obj, key) {
-      var prop = key.substring(6).toLowerCase().replace(/_([a-z])/g, function(_, k) {
-        return k.toUpperCase();
-      });
-      var val = process.env[key];
-      if (/^(yes|on|true|enabled)$/i.test(val)) val = true;
-      else if (/^(no|off|false|disabled)$/i.test(val)) val = false;
-      else if (val === "null") val = null;
-      else val = Number(val);
-      obj[prop] = val;
-      return obj;
-    }, {});
-    var fd = parseInt(process.env.DEBUG_FD, 10) || 2;
-    if (1 !== fd && 2 !== fd) {
-      util.deprecate(function() {
-      }, "except for stderr(2) and stdout(1), any other usage of DEBUG_FD is deprecated. Override debug.log if you want to use a different log function (https://git.io/debug_fd)")();
-    }
-    var stream2 = 1 === fd ? process.stdout : 2 === fd ? process.stderr : createWritableStdioStream(fd);
-    function useColors() {
-      return "colors" in exports2.inspectOpts ? Boolean(exports2.inspectOpts.colors) : tty.isatty(fd);
-    }
-    exports2.formatters.o = function(v) {
-      this.inspectOpts.colors = this.useColors;
-      return util.inspect(v, this.inspectOpts).split("\n").map(function(str) {
-        return str.trim();
-      }).join(" ");
-    };
-    exports2.formatters.O = function(v) {
-      this.inspectOpts.colors = this.useColors;
-      return util.inspect(v, this.inspectOpts);
-    };
-    function formatArgs(args) {
-      var name = this.namespace;
-      var useColors2 = this.useColors;
-      if (useColors2) {
-        var c = this.color;
-        var prefix = "  \x1B[3" + c + ";1m" + name + " \x1B[0m";
-        args[0] = prefix + args[0].split("\n").join("\n" + prefix);
-        args.push("\x1B[3" + c + "m+" + exports2.humanize(this.diff) + "\x1B[0m");
-      } else {
-        args[0] = (/* @__PURE__ */ new Date()).toUTCString() + " " + name + " " + args[0];
-      }
-    }
-    function log() {
-      return stream2.write(util.format.apply(util, arguments) + "\n");
-    }
-    function save(namespaces) {
-      if (null == namespaces) {
-        delete process.env.DEBUG;
-      } else {
-        process.env.DEBUG = namespaces;
-      }
-    }
-    function load() {
-      return process.env.DEBUG;
-    }
-    function createWritableStdioStream(fd2) {
-      var stream3;
-      var tty_wrap = process.binding("tty_wrap");
-      switch (tty_wrap.guessHandleType(fd2)) {
-        case "TTY":
-          stream3 = new tty.WriteStream(fd2);
-          stream3._type = "tty";
-          if (stream3._handle && stream3._handle.unref) {
-            stream3._handle.unref();
-          }
-          break;
-        case "FILE":
-          var fs = require("fs");
-          stream3 = new fs.SyncWriteStream(fd2, { autoClose: false });
-          stream3._type = "fs";
-          break;
-        case "PIPE":
-        case "TCP":
-          var net = require("net");
-          stream3 = new net.Socket({
-            fd: fd2,
-            readable: false,
-            writable: true
-          });
-          stream3.readable = false;
-          stream3.read = null;
-          stream3._type = "pipe";
-          if (stream3._handle && stream3._handle.unref) {
-            stream3._handle.unref();
-          }
-          break;
-        default:
-          throw new Error("Implement me. Unknown stream file type!");
-      }
-      stream3.fd = fd2;
-      stream3._isStdio = true;
-      return stream3;
-    }
-    function init(debug) {
-      debug.inspectOpts = {};
-      var keys = Object.keys(exports2.inspectOpts);
-      for (var i = 0; i < keys.length; i++) {
-        debug.inspectOpts[keys[i]] = exports2.inspectOpts[keys[i]];
-      }
-    }
-    exports2.enable(load());
-  }
-});
-
-// ../RhineMusicPanel/MusicBridge/node_modules/debug/src/index.js
-var require_src4 = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/debug/src/index.js"(exports2, module2) {
-    if (typeof process !== "undefined" && process.type === "renderer") {
-      module2.exports = require_browser3();
-    } else {
-      module2.exports = require_node3();
-    }
-  }
-});
-
-// ../RhineMusicPanel/MusicBridge/node_modules/follow-redirects/debug.js
-var require_debug2 = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/follow-redirects/debug.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/follow-redirects/debug.js"(exports2, module2) {
     var debug;
     module2.exports = function() {
       if (!debug) {
         try {
-          debug = require_src4()("follow-redirects");
+          debug = require_src()("follow-redirects");
         } catch (error) {
         }
         if (typeof debug !== "function") {
@@ -257293,16 +256457,16 @@ var require_debug2 = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/follow-redirects/index.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/follow-redirects/index.js
 var require_follow_redirects = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/follow-redirects/index.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/follow-redirects/index.js"(exports2, module2) {
     var url = require("url");
     var URL2 = url.URL;
     var http = require("http");
     var https = require("https");
     var Writable = require("stream").Writable;
     var assert = require("assert");
-    var debug = require_debug2();
+    var debug = require_debug();
     (function detectUnsupportedEnvironment() {
       var looksLikeNode = typeof process !== "undefined";
       var looksLikeBrowser = typeof window !== "undefined" && typeof document !== "undefined";
@@ -257530,7 +256694,7 @@ var require_follow_redirects = __commonJS({
           options.headers[headerList[i]] = headerList[i + 1];
         }
       }
-      if (!isArray(options.sensitiveHeaders)) {
+      if (!Array.isArray(options.sensitiveHeaders)) {
         options.sensitiveHeaders = [];
       }
       if (options.host) {
@@ -257787,9 +256951,6 @@ var require_follow_redirects = __commonJS({
       var dot = subdomain.length - domain.length - 1;
       return dot > 0 && subdomain[dot] === "." && subdomain.endsWith(domain);
     }
-    function isArray(value) {
-      return value instanceof Array;
-    }
     function isString(value) {
       return typeof value === "string" || value instanceof String;
     }
@@ -257803,16 +256964,16 @@ var require_follow_redirects = __commonJS({
       return URL2 && value instanceof URL2;
     }
     function escapeRegex(regex) {
-      return regex.replace(/[[\]\\/()*+?.^$|]/g, "\\$&");
+      return regex.replace(/[\^$\\.*+?()[\]{}|]/g, "\\$&");
     }
     module2.exports = wrap({ http, https });
     module2.exports.wrap = wrap;
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/axios/dist/node/axios.cjs
+// ../Rhine-Music-Database/MusicBridge/node_modules/axios/dist/node/axios.cjs
 var require_axios = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/axios/dist/node/axios.cjs"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/axios/dist/node/axios.cjs"(exports2, module2) {
     "use strict";
     var FormData$1 = require_form_data();
     var crypto2 = require("crypto");
@@ -257842,7 +257003,7 @@ var require_axios = __commonJS({
       iterator,
       toStringTag
     } = Symbol;
-    var hasOwnProperty = (({
+    var hasOwnProperty$1 = (({
       hasOwnProperty: hasOwnProperty2
     }) => (obj, prop) => hasOwnProperty2.call(obj, prop))(Object.prototype);
     var isUnsafeObjectKey = (prop) => typeof prop === "string" && (prop === "__proto__" || prop === "constructor" || prop === "prototype");
@@ -257875,7 +257036,7 @@ var require_axios = __commonJS({
         if (isPrototypeBoundary(obj, prototype2, obj === thing)) {
           return false;
         }
-        if (hasOwnProperty(obj, prop)) {
+        if (hasOwnProperty$1(obj, prop)) {
           return true;
         }
         obj = prototype2;
@@ -257912,7 +257073,7 @@ var require_axios = __commonJS({
           if (isUnsafeObjectKey(prop)) {
             continue;
           }
-          if (!hasOwnProperty(merged, prop)) {
+          if (!hasOwnProperty$1(merged, prop)) {
             result2[prop] = thing[prop];
             merged[prop] = true;
           }
@@ -257957,10 +257118,16 @@ var require_axios = __commonJS({
         return false;
       }
       const prototype2 = getPrototypeOf(val);
-      return (prototype2 === null || prototype2 === Object.prototype || getPrototypeOf(prototype2) === null) && // Treat safe own/inherited Symbol.toStringTag or Symbol.iterator members as
-      // evidence the value is tagged/iterable, while ignoring members reachable
-      // only through shared or terminal prototype boundaries.
-      !hasOwnInPrototypeChain(val, toStringTag) && !hasOwnInPrototypeChain(val, iterator);
+      return (prototype2 === null || prototype2 === Object.prototype || getPrototypeOf(prototype2) === null) && // Treat own Symbol.toStringTag or Symbol.iterator members as evidence the
+      // value is tagged/iterable, ignoring members reachable only through shared
+      // or terminal prototype boundaries. This is exactly what
+      // hasOwnInPrototypeChain(val, prop) computes here: every prototype admitted
+      // above (null, Object.prototype, or a terminal null-prototype template) is
+      // a boundary, so the walk never inspects anything but `val`'s own members,
+      // and stops before even those when `val` is itself the boundary
+      // Object.prototype. Checking that inline avoids allocating the walker's
+      // `seen` list twice per call on the mergeConfig / merge hot path.
+      (isPrototypeBoundary(val, prototype2, true) || !hasOwnProperty$1(val, toStringTag) && !hasOwnProperty$1(val, iterator));
     };
     var isEmptyObject = (val) => {
       if (!isObject(val) || isBuffer(val)) {
@@ -258061,12 +257228,22 @@ var require_axios = __commonJS({
         skipUndefined
       } = isContextDefined(this) && this || {};
       const result2 = {};
+      const lowerCaseKeys = caseless ? /* @__PURE__ */ Object.create(null) : null;
       const assignValue = (val, key) => {
         if (key === "__proto__" || key === "constructor" || key === "prototype") {
           return;
         }
-        const targetKey = caseless && typeof key === "string" && findKey(result2, key) || key;
-        const existing = hasOwnProperty(result2, targetKey) ? result2[targetKey] : void 0;
+        let targetKey = key;
+        if (lowerCaseKeys && typeof key === "string") {
+          const lowerKey = key.toLowerCase();
+          const knownKey = lowerCaseKeys[lowerKey];
+          if (knownKey !== void 0 && hasOwnProperty$1(result2, knownKey)) {
+            targetKey = knownKey;
+          } else {
+            lowerCaseKeys[lowerKey] = key;
+          }
+        }
+        const existing = hasOwnProperty$1(result2, targetKey) ? result2[targetKey] : void 0;
         if (isPlainObject(existing) && isPlainObject(val)) {
           result2[targetKey] = merge(existing, val);
         } else if (isPlainObject(val)) {
@@ -258083,7 +257260,7 @@ var require_axios = __commonJS({
           continue;
         }
         forEach(source, assignValue);
-        if (typeof source !== "object" || isArray(source)) {
+        if (typeof source !== "object" || isArray(source) || !Object.getOwnPropertySymbols) {
           continue;
         }
         const symbols = Object.getOwnPropertySymbols(source);
@@ -258179,7 +257356,24 @@ var require_axios = __commonJS({
       if (!thing) return null;
       if (isArray(thing)) return thing;
       let i = thing.length;
-      if (!isNumber(i)) return null;
+      if (!Number.isSafeInteger(i) || i < 0 || i > 4294967295) return null;
+      const indexes = /* @__PURE__ */ new Set();
+      const seen = /* @__PURE__ */ new Set();
+      let source = thing;
+      while (source != null && indexes.size < i) {
+        if (seen.has(source)) return null;
+        seen.add(source);
+        const prototype2 = getPrototypeOf(source);
+        if (isPrototypeBoundary(source, prototype2, source === thing)) break;
+        Object.getOwnPropertyNames(source).forEach((key) => {
+          const index = +key;
+          if (Number.isInteger(index) && index >= 0 && index < i && String(index) === key && hasOwnProperty$1(source, key)) {
+            indexes.add(index);
+          }
+        });
+        source = prototype2;
+      }
+      if (indexes.size !== i) return null;
       const arr = new Array(i);
       while (i-- > 0) {
         arr[i] = thing[i];
@@ -258366,8 +257560,8 @@ var require_axios = __commonJS({
       forEachEntry,
       matchAll,
       isHTMLForm,
-      hasOwnProperty,
-      hasOwnProp: hasOwnProperty,
+      hasOwnProperty: hasOwnProperty$1,
+      hasOwnProp: hasOwnProperty$1,
       // an alias to avoid ESLint no-prototype-builtins detection
       hasOwnInPrototypeChain,
       getSafeProp,
@@ -258392,7 +257586,7 @@ var require_axios = __commonJS({
     };
     var ignoreDuplicateOf = utils$1.toObjectSet(["age", "authorization", "content-length", "content-type", "etag", "expires", "from", "host", "if-modified-since", "if-unmodified-since", "last-modified", "location", "max-forwards", "proxy-authorization", "referer", "retry-after", "user-agent"]);
     var parseHeaders = (rawHeaders) => {
-      const parsed = {};
+      const parsed = /* @__PURE__ */ Object.create(null);
       let key;
       let val;
       let i;
@@ -258556,9 +257750,11 @@ var require_axios = __commonJS({
       return parameters;
     }
     var isValidHeaderName = (str) => /^[-_a-zA-Z0-9^`|~,!#$%&'*+.]+$/.test(str.trim());
+    var PROTO_HEADER_SLOT = "__Proto__";
+    var headerSlot = (name) => name === "__proto__" ? PROTO_HEADER_SLOT : name;
     function matchHeaderValue(context, value, header, filter, isHeaderNameFilter) {
       if (utils$1.isFunction(filter)) {
-        return filter.call(this, value, header);
+        return filter.call(context, value, header);
       }
       if (isHeaderNameFilter) {
         value = header;
@@ -258603,7 +257799,7 @@ var require_axios = __commonJS({
           }
           const key = utils$1.findKey(self2, lHeader);
           if (!key || self2[key] === void 0 || _rewrite === true || _rewrite === void 0 && self2[key] !== false) {
-            self2[key || _header] = normalizeValue(_value);
+            self2[headerSlot(key || _header)] = normalizeValue(_value);
           }
         }
         const setHeaders = (headers, _rewrite) => utils$1.forEach(headers, (_value, _header) => setHeader(_value, _header, _rewrite));
@@ -258696,7 +257892,7 @@ var require_axios = __commonJS({
       }
       normalize(format) {
         const self2 = this;
-        const headers = {};
+        const headers = /* @__PURE__ */ Object.create(null);
         utils$1.forEach(this, (value, header) => {
           const key = utils$1.findKey(headers, header);
           if (key) {
@@ -258704,7 +257900,7 @@ var require_axios = __commonJS({
             delete self2[header];
             return;
           }
-          const normalized = format ? formatHeader(header) : String(header).trim();
+          const normalized = headerSlot(format ? formatHeader(header) : String(header).trim());
           if (normalized !== header) {
             delete self2[header];
           }
@@ -258764,7 +257960,7 @@ var require_axios = __commonJS({
         return this;
       }
     };
-    AxiosHeaders.accessor(["Content-Type", "Content-Length", "Accept", "Accept-Encoding", "User-Agent", "Authorization"]);
+    AxiosHeaders.accessor(["Content-Type", "Content-Length", "Content-Encoding", "Accept", "Accept-Encoding", "User-Agent", "Authorization"]);
     utils$1.reduceDescriptors(AxiosHeaders.prototype, ({
       value
     }, key) => {
@@ -258846,6 +258042,31 @@ var require_axios = __commonJS({
       }).filter(Boolean).join("; ");
       return message || error.name || "AggregateError";
     }
+    var CAUSED_BY_SEPARATOR = "\nCaused by: ";
+    var $causeStack = /* @__PURE__ */ Symbol("causeStack");
+    function getCauseStackIndex(error, stack) {
+      const causeStack = utils$1.hasOwnProp(error, $causeStack) && error[$causeStack];
+      return causeStack && stack.endsWith(causeStack) ? stack.length - causeStack.length : -1;
+    }
+    function appendCauseStack(target, source) {
+      try {
+        const sourceStack = source && source.stack;
+        if (typeof sourceStack !== "string" || !sourceStack) {
+          return;
+        }
+        const targetStack = target.stack;
+        if (typeof targetStack !== "string" || !targetStack) {
+          return;
+        }
+        const causeStack = CAUSED_BY_SEPARATOR + sourceStack;
+        target.stack = targetStack + causeStack;
+        Object.defineProperty(target, $causeStack, {
+          __proto__: null,
+          value: causeStack
+        });
+      } catch (e) {
+      }
+    }
     var AxiosError = class _AxiosError extends Error {
       static from(error, code, config2, request, response, customProps) {
         let message = error.message;
@@ -258861,6 +258082,7 @@ var require_axios = __commonJS({
           configurable: true
         });
         axiosError.name = error.name;
+        appendCauseStack(axiosError, error);
         if (error.status != null && axiosError.status == null) {
           axiosError.status = error.status;
         }
@@ -259149,6 +258371,12 @@ var require_axios = __commonJS({
         handlers.pop();
       }
     }
+    function normalizeHandlerId(id) {
+      if (typeof id === "string" && id !== "" && String(Number(id)) === id) {
+        return Number(id);
+      }
+      return id;
+    }
     function syncHandlerEntries(manager, internals) {
       const handlers = manager.handlers;
       const length = countHandlers(handlers);
@@ -259192,8 +258420,10 @@ var require_axios = __commonJS({
         const handler = {
           fulfilled,
           rejected,
-          synchronous: options ? options.synchronous : false,
-          runWhen: options ? options.runWhen : null
+          // Options from a class or template object are read as usual; a value
+          // only inherited from Object.prototype is ignored.
+          synchronous: options && utils$1.hasOwnInPrototypeChain(options, "synchronous") ? options.synchronous : false,
+          runWhen: options && utils$1.hasOwnInPrototypeChain(options, "runWhen") ? options.runWhen : null
         };
         const internals = this[$internals];
         if (this.handlers == null) {
@@ -259219,9 +258449,10 @@ var require_axios = __commonJS({
       eject(id) {
         const internals = this[$internals];
         syncHandlerEntries(this, internals);
-        const entry = internals.handlerEntries.get(id);
+        const handlerId = normalizeHandlerId(id);
+        const entry = internals.handlerEntries.get(handlerId);
         if (entry) {
-          internals.handlerEntries.delete(id);
+          internals.handlerEntries.delete(handlerId);
           if (this.handlers[entry.index] !== entry.handler) {
             return;
           }
@@ -259278,7 +258509,8 @@ var require_axios = __commonJS({
       clarifyTimeoutError: false,
       legacyInterceptorReqResOrdering: true,
       advertiseZstdAcceptEncoding: false,
-      validateStatusUndefinedResolves: true
+      validateStatusUndefinedResolves: true,
+      encodeBasicAuthUsername: false
     };
     var URLSearchParams2 = url.URLSearchParams;
     var ALPHA = "abcdefghijklmnopqrstuvwxyz";
@@ -259371,6 +258603,24 @@ var require_axios = __commonJS({
       }
       return obj;
     }
+    function normalizeArray(value) {
+      if (!utils$1.isArray(value)) return value;
+      const keys = Object.keys(value);
+      return keys.length !== value.length || keys.some((key, index) => key !== String(index)) ? arrayToObject(value) : value;
+    }
+    function normalizeArrays(obj) {
+      const pending = [obj];
+      while (pending.length) {
+        const target = pending.pop();
+        Object.keys(target).forEach((key) => {
+          const value = target[key] = normalizeArray(target[key]);
+          if (utils$1.isArray(value) || utils$1.isPlainObject(value)) {
+            pending.push(value);
+          }
+        });
+      }
+      return obj;
+    }
     function formDataToJSON(formData) {
       function buildPath(path2, value, target, index) {
         throwIfDepthExceeded(index);
@@ -259381,6 +258631,7 @@ var require_axios = __commonJS({
         name = !name && utils$1.isArray(target) ? target.length : name;
         if (isLast) {
           if (utils$1.hasOwnProp(target, name)) {
+            target[name] = normalizeArray(target[name]);
             target[name] = utils$1.isArray(target[name]) ? target[name].concat(value) : [target[name], value];
           } else {
             target[name] = value;
@@ -259401,7 +258652,7 @@ var require_axios = __commonJS({
         utils$1.forEachEntry(formData, (name, value) => {
           buildPath(parsePropPath(name), value, obj, 0);
         });
-        return obj;
+        return normalizeArrays(obj);
       }
       return null;
     }
@@ -259566,6 +258817,9 @@ var require_axios = __commonJS({
       while (end > 0 && baseURL.charCodeAt(end - 1) === 47) {
         end--;
       }
+      if (end === 0) {
+        return "/" + relativeURL.replace(/^[/\\\t\n\r]+/, "");
+      }
       return baseURL.slice(0, end) + "/" + relativeURL.replace(/^\/+/, "");
     }
     var urlParserControlCharacters = /[\t\n\r]/g;
@@ -259615,6 +258869,7 @@ var require_axios = __commonJS({
       }
       return requestedURL;
     }
+    var hasOwnProperty = Object.prototype.hasOwnProperty;
     var DEFAULT_PORTS$1 = {
       ftp: 21,
       gopher: 70,
@@ -259626,66 +258881,73 @@ var require_axios = __commonJS({
     function parseUrl(urlString) {
       try {
         return new URL(urlString);
-      } catch {
+      } catch (err) {
         return null;
       }
     }
+    function readEnv(name) {
+      const env = process.env;
+      if (name in Object.prototype && !hasOwnProperty.call(env, name)) {
+        return void 0;
+      }
+      return env[name];
+    }
+    function getEnv(key) {
+      return readEnv(key.toLowerCase()) || readEnv(key.toUpperCase()) || "";
+    }
+    function shouldProxy(hostname, port) {
+      const noProxy = getEnv("no_proxy").toLowerCase();
+      if (!noProxy) {
+        return true;
+      }
+      if (noProxy === "*") {
+        return false;
+      }
+      return noProxy.split(/[,\s]/).every((entry) => {
+        if (!entry) {
+          return true;
+        }
+        const parsedEntry = entry.match(/^(.+):(\d+)$/);
+        let entryHostname = parsedEntry ? parsedEntry[1] : entry;
+        const entryPort = parsedEntry ? parseInt(parsedEntry[2], 10) : 0;
+        if (entryPort && entryPort !== port) {
+          return true;
+        }
+        if (!/^[.*]/.test(entryHostname)) {
+          return hostname !== entryHostname;
+        }
+        if (entryHostname.charAt(0) === "*") {
+          entryHostname = entryHostname.slice(1);
+        }
+        return !hostname.endsWith(entryHostname);
+      });
+    }
     function getProxyForUrl(url2) {
-      var parsedUrl = (typeof url2 === "string" ? parseUrl(url2) : url2) || {};
-      var proto = parsedUrl.protocol;
-      var hostname = parsedUrl.host;
-      var port = parsedUrl.port;
+      const parsedUrl = (typeof url2 === "string" ? parseUrl(url2) : url2) || {};
+      let proto = parsedUrl.protocol;
+      let hostname = parsedUrl.host;
+      let port = parsedUrl.port;
       if (typeof hostname !== "string" || !hostname || typeof proto !== "string") {
         return "";
       }
       proto = proto.split(":", 1)[0];
       hostname = hostname.replace(/:\d*$/, "");
-      port = parseInt(port) || DEFAULT_PORTS$1[proto] || 0;
+      port = parseInt(port, 10) || DEFAULT_PORTS$1[proto] || 0;
       if (!shouldProxy(hostname, port)) {
         return "";
       }
-      var proxy = getEnv(proto + "_proxy") || getEnv("all_proxy");
+      let proxy = getEnv(proto + "_proxy") || getEnv("all_proxy");
       if (proxy && proxy.indexOf("://") === -1) {
         proxy = proto + "://" + proxy;
       }
       return proxy;
     }
-    function shouldProxy(hostname, port) {
-      var NO_PROXY = getEnv("no_proxy").toLowerCase();
-      if (!NO_PROXY) {
-        return true;
-      }
-      if (NO_PROXY === "*") {
-        return false;
-      }
-      return NO_PROXY.split(/[,\s]/).every(function(proxy) {
-        if (!proxy) {
-          return true;
-        }
-        var parsedProxy = proxy.match(/^(.+):(\d+)$/);
-        var parsedProxyHostname = parsedProxy ? parsedProxy[1] : proxy;
-        var parsedProxyPort = parsedProxy ? parseInt(parsedProxy[2]) : 0;
-        if (parsedProxyPort && parsedProxyPort !== port) {
-          return true;
-        }
-        if (!/^[.*]/.test(parsedProxyHostname)) {
-          return hostname !== parsedProxyHostname;
-        }
-        if (parsedProxyHostname.charAt(0) === "*") {
-          parsedProxyHostname = parsedProxyHostname.slice(1);
-        }
-        return !hostname.endsWith(parsedProxyHostname);
-      });
-    }
-    function getEnv(key) {
-      return process.env[key.toLowerCase()] || process.env[key.toUpperCase()] || "";
-    }
-    var VERSION = "1.20.0";
+    var VERSION = "1.22.0";
     function parseProtocol(url2) {
       const match = /^([-+\w]{1,25}):(?:\/\/)?/.exec(url2);
-      return match && match[1] || "";
+      return match && match[1].toLowerCase() || "";
     }
-    var DATA_URL_PATTERN = /^([^,;/]+\/[^,;/]+)?((?:;[^,;=]+=[^,;]+)*)(;base64)?,([\s\S]*)$/;
+    var DATA_URL_PATTERN = /^([^,;/]+\/[^,;/]+)?((?:;[^,;=]+=[^,;]+)*)(;base64)?,([\s\S]*)$/i;
     function fromDataURI(uri, asBlob, options) {
       const _Blob = options && options.Blob || platform.classes.Blob;
       const protocol = parseProtocol(uri);
@@ -259708,7 +258970,7 @@ var require_axios = __commonJS({
         } else if (params) {
           mime = "text/plain" + params;
         }
-        const buffer = encoding === "base64" ? Buffer.from(body, "base64") : Buffer.from(decodeURIComponent(body), encoding);
+        const buffer = encoding === "base64" ? Buffer.from(body.replace(/%([\da-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16))), "base64") : Buffer.from(decodeURIComponent(body), encoding);
         if (asBlob) {
           if (!_Blob) {
             throw new AxiosError("Blob is not supported", AxiosError.ERR_NOT_SUPPORT);
@@ -259783,7 +259045,10 @@ var require_axios = __commonJS({
         const timeWindow = internals.timeWindow;
         const divider = 1e3 / timeWindow;
         const bytesThreshold = maxRate / divider;
-        const minChunkSize = internals.minChunkSize !== false ? Math.max(internals.minChunkSize, bytesThreshold * 0.01) : 0;
+        let minChunkSize = internals.minChunkSize !== false ? Math.max(internals.minChunkSize, bytesThreshold * 0.01) : 0;
+        if (maxRate) {
+          minChunkSize = Math.min(bytesThreshold, minChunkSize);
+        }
         const pushChunk = (_chunk, _callback) => {
           const bytes = Buffer.byteLength(_chunk);
           internals.bytesSeen += bytes;
@@ -259799,6 +259064,9 @@ var require_axios = __commonJS({
           }
         };
         const transformChunk = (_chunk, _callback) => {
+          if (this.destroyed) {
+            return _callback();
+          }
           const chunkSize = Buffer.byteLength(_chunk);
           let chunkRemainder = null;
           let maxChunkSize = readableHighWaterMark;
@@ -259821,7 +259089,7 @@ var require_axios = __commonJS({
               }, timeWindow - passed);
             }
             if (bytesLeft < maxChunkSize) {
-              maxChunkSize = bytesLeft;
+              maxChunkSize = Math.max(1, Math.floor(bytesLeft));
             }
           }
           if (maxChunkSize && chunkSize > maxChunkSize && chunkSize - maxChunkSize > minChunkSize) {
@@ -259860,23 +259128,23 @@ var require_axios = __commonJS({
     };
     var BOUNDARY_ALPHABET = platform.ALPHABET.ALPHA_DIGIT + "-_";
     var textEncoder = typeof TextEncoder === "function" ? new TextEncoder() : new util.TextEncoder();
-    var CRLF = "\r\n";
-    var CRLF_BYTES = textEncoder.encode(CRLF);
+    var CRLF$1 = "\r\n";
+    var CRLF_BYTES = textEncoder.encode(CRLF$1);
     var CRLF_BYTES_COUNT = 2;
     var FormDataPart = class {
       constructor(name, value) {
         const {
-          escapeName
+          escapeName: escapeName2
         } = this.constructor;
         const isStringValue = utils$1.isString(value);
-        let headers = `Content-Disposition: form-data; name="${escapeName(name)}"${!isStringValue && value.name ? `; filename="${escapeName(value.name)}"` : ""}${CRLF}`;
+        let headers = `Content-Disposition: form-data; name="${escapeName2(name)}"${!isStringValue && value.name ? `; filename="${escapeName2(value.name)}"` : ""}${CRLF$1}`;
         if (isStringValue) {
-          value = textEncoder.encode(String(value).replace(/\r?\n|\r\n?/g, CRLF));
+          value = textEncoder.encode(String(value).replace(/\r?\n|\r\n?/g, CRLF$1));
         } else {
           const safeType = String(value.type || "application/octet-stream").replace(/[\r\n]/g, "");
-          headers += `Content-Type: ${safeType}${CRLF}`;
+          headers += `Content-Type: ${safeType}${CRLF$1}`;
         }
-        this.headers = textEncoder.encode(headers + CRLF);
+        this.headers = textEncoder.encode(headers + CRLF$1);
         this.contentLength = isStringValue ? value.byteLength : value.size;
         this.size = this.headers.byteLength + this.contentLength + CRLF_BYTES_COUNT;
         this.name = name;
@@ -259914,8 +259182,8 @@ var require_axios = __commonJS({
       if (boundary.length < 1 || boundary.length > 70) {
         throw new Error("boundary must be 1-70 characters long");
       }
-      const boundaryBytes = textEncoder.encode("--" + boundary + CRLF);
-      const footerBytes = textEncoder.encode("--" + boundary + "--" + CRLF);
+      const boundaryBytes = textEncoder.encode("--" + boundary + CRLF$1);
+      const footerBytes = textEncoder.encode("--" + boundary + "--" + CRLF$1);
       let contentLength = footerBytes.byteLength;
       const parts = Array.from(form.entries()).map(([name, value]) => {
         const part = new FormDataPart(name, value);
@@ -260016,7 +259284,7 @@ var require_axios = __commonJS({
               timer = null;
             }
             stream3.once("close", () => {
-              if (!--streamsCount) {
+              if (!--streamsCount && !removed) {
                 timer = setTimeout(() => {
                   timer = null;
                   removeSession();
@@ -260028,6 +259296,7 @@ var require_axios = __commonJS({
         }
         session.once("close", removeSession);
         session.once("error", removeSession);
+        session.once("goaway", removeSession);
         let entry = [session, options];
         authoritySessions ? authoritySessions.push(entry) : authoritySessions = this.sessions[authority] = [entry];
         return session;
@@ -260238,7 +259507,20 @@ var require_axios = __commonJS({
       if (hostname.charAt(0) === "[" && hostname.charAt(hostname.length - 1) === "]") {
         hostname = hostname.slice(1, -1);
       }
-      const trimmed = trimTrailingDots(hostname);
+      let trimmed = trimTrailingDots(hostname);
+      if (trimmed.indexOf(":") !== -1) {
+        try {
+          trimmed = new URL("http://[" + trimmed + "]/").hostname.slice(1, -1);
+        } catch (_err) {
+          return trimmed;
+        }
+      } else if (/[\u0080-\uffff]/.test(trimmed)) {
+        const prefix = /^[*.]+/.exec(trimmed);
+        const start = prefix ? prefix[0] : "";
+        const ascii = url.domainToASCII(trimmed.slice(start.length));
+        if (!ascii) return "";
+        trimmed = start + trimTrailingDots(ascii);
+      }
       const ipv4 = normalizeIPAddress(trimmed);
       if (ipv4 !== trimmed) {
         return ipv4;
@@ -260338,7 +259620,7 @@ var require_axios = __commonJS({
       } catch (_err) {
         return false;
       }
-      const noProxy = (process.env.no_proxy || process.env.NO_PROXY || "").toLowerCase();
+      const noProxy = getEnv("no_proxy").toLowerCase();
       if (!noProxy) {
         return false;
       }
@@ -260505,6 +259787,26 @@ var require_axios = __commonJS({
       }
       return Math.floor((len - padding) * 3 / 4);
     };
+    var estimatePercentDecodedBase64BufferAllocation = (body) => {
+      if (body.indexOf("%") === -1) {
+        return estimateBase64BufferAllocation(body);
+      }
+      let length = 0;
+      let previous = 0;
+      let last = 0;
+      for (let i = 0, len = body.length; i < len; i++) {
+        let code = body.charCodeAt(i);
+        if (code === 37 && isPercentEncodedByte(body, i, len)) {
+          code = hexValue(body.charCodeAt(i + 1)) * 16 + hexValue(body.charCodeAt(i + 2));
+          i += 2;
+        }
+        length++;
+        previous = last;
+        last = code;
+      }
+      const padding = last === 61 ? previous === 61 ? 2 : 1 : 0;
+      return Math.floor((length - padding) * 3 / 4);
+    };
     var estimatePercentDecodedBase64Bytes = (body) => {
       const len = body.length;
       let significant = 0;
@@ -260534,14 +259836,14 @@ var require_axios = __commonJS({
       }
       return base64Bytes(significant);
     };
-    var estimateDataURLBytes = (url2, estimateBase64) => {
+    var estimateDataURLBytes = (url2, estimateBase64, base64Pattern) => {
       if (!url2 || typeof url2 !== "string") return 0;
-      if (!url2.startsWith("data:")) return 0;
+      if (!/^data:/i.test(url2)) return 0;
       const comma = url2.indexOf(",");
       if (comma < 0) return 0;
       const meta = url2.slice(5, comma);
       const body = url2.slice(comma + 1);
-      const isBase64 = /;base64/i.test(meta);
+      const isBase64 = base64Pattern.test(meta);
       if (isBase64) {
         return estimateBase64(body);
       }
@@ -260571,10 +259873,10 @@ var require_axios = __commonJS({
     };
     function estimateDataURLDecodedBytes(url2) {
       const fragmentIndex = typeof url2 === "string" ? url2.indexOf("#") : -1;
-      return estimateDataURLBytes(fragmentIndex === -1 ? url2 : url2.slice(0, fragmentIndex), estimatePercentDecodedBase64Bytes);
+      return estimateDataURLBytes(fragmentIndex === -1 ? url2 : url2.slice(0, fragmentIndex), estimatePercentDecodedBase64Bytes, /; *base64[\t\n\f\r ]*$/i);
     }
     function estimateDataURLBufferAllocation(url2) {
-      return estimateDataURLBytes(url2, estimateBase64BufferAllocation);
+      return estimateDataURLBytes(url2, estimatePercentDecodedBase64BufferAllocation, /;base64$/i);
     }
     var zlibOptions = {
       flush: zlib.constants.Z_SYNC_FLUSH,
@@ -260609,6 +259911,9 @@ var require_axios = __commonJS({
     var kAxiosInstalledTunnel = /* @__PURE__ */ Symbol("axios.http.installedTunnel");
     var tunnelingAgentCache = /* @__PURE__ */ new Map();
     var tunnelingAgentCacheUser = /* @__PURE__ */ new WeakMap();
+    var directAgents = /* @__PURE__ */ new WeakMap();
+    var directAgentHooks = ["createConnection", "getName"];
+    var nativeAgentPoolHooks = ["addRequest", "createSocket", "removeSocket", "keepSocketAlive", "reuseSocket", "_getSession", "_cacheSession", "_evictSession"];
     var NODE_NATIVE_ENV_PROXY_SUPPORT = {
       22: 21,
       24: 5
@@ -260636,6 +259941,67 @@ var require_axios = __commonJS({
     function getProxyEnvAgent(options, configHttpAgent, configHttpsAgent) {
       return isHttps.test(options.protocol) ? configHttpsAgent || https.globalAgent : configHttpAgent || http.globalAgent;
     }
+    function getDirectAgent(configuredAgent, transport) {
+      if (!process.allowedNodeEnvironmentFlags || !process.allowedNodeEnvironmentFlags.has("--use-env-proxy")) {
+        return configuredAgent;
+      }
+      const agent = configuredAgent || transport.globalAgent;
+      const options = agent && agent.options;
+      if (!(agent instanceof transport.Agent) || agent.protocol !== transport.globalAgent.protocol || !options || !utils$1.hasOwnProp(options, "proxyEnv") || typeof options.proxyEnv !== "object" || options.proxyEnv === null) {
+        return configuredAgent;
+      }
+      for (const hook of nativeAgentPoolHooks) {
+        if (utils$1.isFunction(transport.Agent.prototype[hook]) && agent[hook] !== transport.Agent.prototype[hook]) {
+          throw new AxiosError("proxy: false cannot adapt an agent overriding " + hook + "; use an agent constructed without proxyEnv", AxiosError.ERR_BAD_OPTION_VALUE);
+        }
+      }
+      let direct = directAgents.get(agent);
+      if (!direct) {
+        direct = new transport.Agent({
+          ...options,
+          proxyEnv: void 0
+        });
+        const destroy = agent.destroy;
+        agent.destroy = function destroyWithDirectAgent() {
+          try {
+            return destroy.apply(this, arguments);
+          } finally {
+            direct.destroy();
+          }
+        };
+        directAgents.set(agent, direct);
+      }
+      for (const hook of directAgentHooks) {
+        direct[hook] = agent[hook] === transport.Agent.prototype[hook] ? transport.Agent.prototype[hook] : bind(agent[hook], agent);
+      }
+      return direct;
+    }
+    function isNonFileSocketPath(socketPath) {
+      return /^\\\\[.?]\\pipe\\/i.test(socketPath) || socketPath.charAt(0) === "\0";
+    }
+    function normalizeSocketPath(socketPath) {
+      return isNonFileSocketPath(socketPath) ? socketPath : path.resolve(socketPath);
+    }
+    var MAX_SOCKET_PATH_BYTES = 103;
+    function getConnectSocketPath(socketPath) {
+      if (isNonFileSocketPath(socketPath)) {
+        return socketPath;
+      }
+      const resolved = path.resolve(socketPath);
+      if (path.isAbsolute(socketPath) || Buffer.byteLength(resolved) <= MAX_SOCKET_PATH_BYTES) {
+        return resolved;
+      }
+      const relative = path.relative(process.cwd(), resolved) || ".";
+      return Buffer.byteLength(relative) < Buffer.byteLength(resolved) ? relative : resolved;
+    }
+    function setDirectAgent(options, configHttpAgent, configHttpsAgent) {
+      const secure = isHttps.test(options.protocol);
+      const agent = getDirectAgent(secure ? configHttpsAgent : configHttpAgent, secure ? https : http);
+      options.agent = agent;
+      if (options.agents) {
+        options.agents[secure ? "https" : "http"] = agent;
+      }
+    }
     function getTunnelingAgent(agentOptions, userHttpsAgent) {
       const key = agentOptions.protocol + "//" + agentOptions.hostname + ":" + (agentOptions.port || "") + "#" + (agentOptions.auth || "");
       const cache = userHttpsAgent ? tunnelingAgentCacheUser.get(userHttpsAgent) || tunnelingAgentCacheUser.set(userHttpsAgent, /* @__PURE__ */ new Map()).get(userHttpsAgent) : tunnelingAgentCache;
@@ -260646,18 +260012,15 @@ var require_axios = __commonJS({
         ...agentOptions
       } : agentOptions;
       agent = new HttpsProxyAgent(merged);
-      if (userHttpsAgent && userHttpsAgent.options) {
-        const originTLSOptions = {
-          ...userHttpsAgent.options
-        };
-        const callback = agent.callback;
-        agent.callback = function axiosTunnelingAgentCallback(req, opts) {
-          return callback.call(this, req, {
-            ...originTLSOptions,
-            ...opts
-          });
-        };
-      }
+      const callback = agent.callback;
+      agent.callback = function axiosTunnelingAgentCallback(req, opts) {
+        const originTLSAgent = userHttpsAgent || https.globalAgent;
+        const originTLSOptions = originTLSAgent && originTLSAgent.options;
+        return callback.call(this, req, {
+          ...originTLSOptions,
+          ...opts
+        });
+      };
       agent[kAxiosInstalledTunnel] = true;
       cache.set(key, agent);
       return agent;
@@ -260680,7 +260043,24 @@ var require_axios = __commonJS({
       return throttled;
     };
     var http2Sessions = new Http2Sessions();
+    var REDIRECT_OPTION_KEYS = ["host", "hostname", "port", "pathname", "search", "hash", "query", "slashes", "followRedirects", "trackRedirects", "sensitiveHeaders"];
+    var RESPONSE_OPTION_KEYS = /* @__PURE__ */ new Set(["followRedirects", "trackRedirects"]);
+    function setRedirectDefaults(options) {
+      REDIRECT_OPTION_KEYS.forEach((key) => {
+        if (utils$1.hasOwnProp(options, key)) {
+          return;
+        }
+        if (key in Object.prototype || RESPONSE_OPTION_KEYS.has(key)) {
+          options[key] = void 0;
+        }
+      });
+    }
     function dispatchBeforeRedirect(options, responseDetails, requestDetails) {
+      options.auth = void 0;
+      options.query = void 0;
+      if (!isSameOriginRedirect(options, requestDetails)) {
+        stripMatchingHeaders(options.headers, /* @__PURE__ */ new Set(["authorization", "cookie"]));
+      }
       if (options.beforeRedirects.proxy) {
         options.beforeRedirects.proxy(options);
       }
@@ -260690,9 +260070,17 @@ var require_axios = __commonJS({
       if (options.beforeRedirects.sensitiveHeaders) {
         options.beforeRedirects.sensitiveHeaders(options, requestDetails);
       }
+      if (options.beforeRedirects.direct) {
+        options.beforeRedirects.direct(options);
+      }
       if (options.beforeRedirects.config) {
         options.beforeRedirects.config(options, responseDetails, requestDetails);
       }
+      if (options.host && !options.hostname) {
+        options.hostname = options.host;
+      }
+      options.host = void 0;
+      setRedirectDefaults(options);
     }
     function stripMatchingHeaders(headers, sensitiveSet) {
       if (!headers) {
@@ -260734,6 +260122,9 @@ var require_axios = __commonJS({
       }
       if (isRedirect && options.agent && options.agent[kAxiosInstalledTunnel]) {
         options.agent = void 0;
+      }
+      if (isRedirect && options.agents && options.agents.https && options.agents.https[kAxiosInstalledTunnel]) {
+        options.agents.https = configHttpsAgent;
       }
       if (proxy) {
         const isProxyURL = proxy instanceof URL;
@@ -260919,9 +260310,9 @@ var require_axios = __commonJS({
         if (httpVersion === void 0) httpVersion = 1;
         const rawHttpVersion = httpVersion;
         let http2Options = own2("http2Options");
+        const configProxy = own2("proxy");
         const httpAgent = own2("httpAgent");
         const httpsAgent = own2("httpsAgent");
-        const configProxy = own2("proxy");
         const responseType = own2("responseType");
         const responseEncoding = own2("responseEncoding");
         const socketPath = own2("socketPath");
@@ -260962,8 +260353,7 @@ var require_axios = __commonJS({
             connectPhaseTimer = null;
           }
         }
-        function createTimeoutError() {
-          const configTimeout = own2("timeout");
+        function createTimeoutError(configTimeout = own2("timeout")) {
           let timeoutErrorMessage = configTimeout ? "timeout of " + configTimeout + "ms exceeded" : "timeout exceeded";
           const configTimeoutErrorMessage = own2("timeoutErrorMessage");
           if (configTimeoutErrorMessage) {
@@ -261036,6 +260426,9 @@ var require_axios = __commonJS({
           } catch (err) {
             throw AxiosError.from(err, AxiosError.ERR_BAD_REQUEST, config2);
           }
+          if (maxContentLength > -1 && (responseType === "blob" ? convertedData.size : convertedData.length) > maxContentLength) {
+            return reject(new AxiosError("maxContentLength size of " + maxContentLength + " exceeded", AxiosError.ERR_BAD_RESPONSE, config2));
+          }
           if (responseType === "text") {
             convertedData = convertedData.toString(responseEncoding);
             if (!responseEncoding || responseEncoding === "utf8") {
@@ -261106,17 +260499,6 @@ var require_axios = __commonJS({
         } else {
           maxUploadRate = maxDownloadRate = maxRate;
         }
-        if (data && (onUploadProgress || maxUploadRate)) {
-          if (!utils$1.isStream(data)) {
-            data = stream2.Readable.from(data, {
-              objectMode: false
-            });
-          }
-          data = stream2.pipeline([data, new AxiosTransformStream({
-            maxRate: utils$1.toFiniteNumber(maxUploadRate)
-          })], utils$1.noop);
-          onUploadProgress && data.on("progress", flushOnFinish(data, progressEventDecorator(contentLength, progressEventReducer(asyncDecorator(onUploadProgress, scheduleProgress), false, 3))));
-        }
         let auth = void 0;
         const configAuth = own2("auth");
         if (configAuth) {
@@ -261130,9 +260512,9 @@ var require_axios = __commonJS({
           auth = urlUsername + ":" + urlPassword;
         }
         auth && headers.delete("authorization");
-        let path$1;
+        let path2;
         try {
-          path$1 = buildURL(parsed.pathname + parsed.search, own2("params"), own2("paramsSerializer")).replace(/^\?/, "");
+          path2 = buildURL(parsed.pathname + parsed.search, own2("params"), own2("paramsSerializer")).replace(/^\?/, "");
         } catch (err) {
           return reject(AxiosError.from(err, AxiosError.ERR_BAD_REQUEST, config2, null, null, {
             url: own2("url"),
@@ -261146,7 +260528,7 @@ var require_axios = __commonJS({
           });
         }
         const options = Object.assign(/* @__PURE__ */ Object.create(null), {
-          path: path$1,
+          path: path2,
           method,
           headers: toByteStringHeaderObject(headers),
           agents: {
@@ -261167,17 +260549,22 @@ var require_axios = __commonJS({
           if (typeof socketPath !== "string") {
             return reject(new AxiosError("socketPath must be a string", AxiosError.ERR_BAD_OPTION_VALUE, config2));
           }
+          let connectSocketPath = socketPath;
           const allowedSocketPaths = own2("allowedSocketPaths");
           if (allowedSocketPaths != null) {
             const allowed = Array.isArray(allowedSocketPaths) ? allowedSocketPaths : [allowedSocketPaths];
-            const resolvedSocket = path.resolve(socketPath);
-            const isAllowed = allowed.some((entry) => typeof entry === "string" && path.resolve(entry) === resolvedSocket);
+            connectSocketPath = getConnectSocketPath(socketPath);
+            const normalizedSocket = normalizeSocketPath(connectSocketPath);
+            const isAllowed = allowed.some((entry) => typeof entry === "string" && normalizeSocketPath(entry) === normalizedSocket);
             if (!isAllowed) {
               return reject(new AxiosError(`socketPath "${socketPath}" is not permitted by allowedSocketPaths`, AxiosError.ERR_BAD_OPTION_VALUE, config2));
             }
           }
-          options.socketPath = socketPath;
+          options.socketPath = connectSocketPath;
         } else {
+          if ("socketPath" in Object.prototype) {
+            options.socketPath = void 0;
+          }
           options.hostname = parsed.hostname.startsWith("[") ? parsed.hostname.slice(1, -1) : parsed.hostname;
           options.port = parsed.port;
           proxyApplied = setProxy(
@@ -261195,9 +260582,13 @@ var require_axios = __commonJS({
         }
         let transport;
         let isNativeTransport = false;
-        let transportEnforcesMaxBodyLength = false;
         const isHttpsRequest = isHttps.test(options.protocol);
-        if (options.agent == null) {
+        if (!isHttp2 && configProxy === false) {
+          setDirectAgent(options, httpAgent, httpsAgent);
+          options.beforeRedirects.direct = (redirectOptions) => {
+            setDirectAgent(redirectOptions, httpAgent, httpsAgent);
+          };
+        } else if (options.agent == null) {
           options.agent = isHttpsRequest ? httpsAgent : httpAgent;
         }
         if (isHttp2) {
@@ -261208,12 +260599,12 @@ var require_axios = __commonJS({
         } else {
           const configTransport = own2("transport");
           if (configTransport) {
+            setRedirectDefaults(options);
             transport = configTransport;
           } else if (maxRedirects === 0) {
             transport = isHttpsRequest ? https : http;
             isNativeTransport = true;
           } else {
-            transportEnforcesMaxBodyLength = true;
             options.sensitiveHeaders = [];
             if (maxRedirects) {
               options.maxRedirects = maxRedirects;
@@ -261255,6 +260646,7 @@ var require_axios = __commonJS({
                 };
               }
             }
+            setRedirectDefaults(options);
             transport = isHttpsRequest ? httpsFollow : httpFollow;
           }
         }
@@ -261264,6 +260656,27 @@ var require_axios = __commonJS({
           options.maxBodyLength = Infinity;
         }
         options.insecureHTTPParser = Boolean(own2("insecureHTTPParser"));
+        const rawTimeout = own2("timeout");
+        let timeoutString;
+        let parsedTimeout;
+        if (rawTimeout) {
+          timeoutString = `${rawTimeout}`;
+          parsedTimeout = parseInt(timeoutString, 10);
+          if (parseFloat(timeoutString) < 0 || parsedTimeout < 0) {
+            return reject(createTimeoutError(timeoutString));
+          }
+        }
+        if (data && (onUploadProgress || maxUploadRate)) {
+          if (!utils$1.isStream(data)) {
+            data = stream2.Readable.from(data, {
+              objectMode: false
+            });
+          }
+          data = stream2.pipeline([data, new AxiosTransformStream({
+            maxRate: utils$1.toFiniteNumber(maxUploadRate)
+          })], utils$1.noop);
+          onUploadProgress && data.on("progress", flushOnFinish(data, progressEventDecorator(contentLength, progressEventReducer(asyncDecorator(onUploadProgress, scheduleProgress), false, 3))));
+        }
         req = transport.request(options, function handleResponse(res) {
           clearConnectPhaseTimer();
           if (req.destroyed) return;
@@ -261416,15 +260829,15 @@ var require_axios = __commonJS({
           }
           boundSockets.clear();
         });
-        if (own2("timeout")) {
-          const timeout = parseInt(own2("timeout"), 10);
-          if (Number.isNaN(timeout)) {
+        if (rawTimeout) {
+          const timeout = parsedTimeout;
+          if (!Number.isFinite(timeout)) {
             abort(new AxiosError("error trying to parse `config.timeout` to int", AxiosError.ERR_BAD_OPTION_VALUE, config2, req));
             return;
           }
           const handleTimeout = function handleTimeout2() {
             if (isDone) return;
-            abort(createTimeoutError());
+            abort(createTimeoutError(timeoutString));
           };
           if (isNativeTransport && timeout > 0) {
             connectPhaseTimer = setTimeout(handleTimeout, timeout);
@@ -261449,7 +260862,7 @@ var require_axios = __commonJS({
             }
           });
           let uploadStream = data;
-          if (maxBodyLength > -1 && !transportEnforcesMaxBodyLength) {
+          if (maxBodyLength > -1) {
             const limit = maxBodyLength;
             let bytesSent = 0;
             uploadStream = stream2.pipeline([data, new stream2.Transform({
@@ -261472,10 +260885,13 @@ var require_axios = __commonJS({
         }
       });
     };
-    var isURLSameOrigin = platform.hasStandardBrowserEnv ? /* @__PURE__ */ ((origin2, isMSIE) => (url2) => {
-      url2 = new URL(url2, platform.origin);
-      return origin2.protocol === url2.protocol && origin2.host === url2.host && (isMSIE || origin2.port === url2.port);
-    })(new URL(platform.origin), platform.navigator && /(msie|trident)/i.test(platform.navigator.userAgent)) : () => true;
+    var decodeCookieValue = (value) => {
+      try {
+        return decodeURIComponent(value);
+      } catch (e) {
+        return value;
+      }
+    };
     var cookies = platform.hasStandardBrowserEnv ? (
       // Standard browser envs support document.cookie
       {
@@ -261501,19 +260917,28 @@ var require_axios = __commonJS({
         },
         read(name) {
           if (typeof document === "undefined") return null;
-          const cookies2 = document.cookie.split(";");
+          const cookieString = document.cookie;
+          if (!cookieString) return null;
+          const cookies2 = cookieString.split(";");
           for (let i = 0; i < cookies2.length; i++) {
             const cookie = cookies2[i].replace(/^\s+/, "");
             const eq = cookie.indexOf("=");
             if (eq !== -1 && cookie.slice(0, eq) === name) {
-              try {
-                return decodeURIComponent(cookie.slice(eq + 1));
-              } catch (e) {
-                return cookie.slice(eq + 1);
-              }
+              return decodeCookieValue(cookie.slice(eq + 1));
             }
           }
           return null;
+        },
+        async readAsync(name) {
+          try {
+            const store = typeof window !== "undefined" && window.cookieStore;
+            if (store && utils$1.isFunction(store.get)) {
+              const cookie = await store.get(name);
+              return cookie ? decodeCookieValue(cookie.value) : null;
+            }
+          } catch (e) {
+          }
+          return this.read(name);
         },
         remove(name) {
           this.write(name, "", Date.now() - 864e5, "/");
@@ -261527,131 +260952,240 @@ var require_axios = __commonJS({
         read() {
           return null;
         },
+        async readAsync() {
+          return null;
+        },
         remove() {
         }
       }
     );
+    var isURLSameOrigin = platform.hasStandardBrowserEnv ? /* @__PURE__ */ ((origin2) => (url2) => {
+      url2 = new URL(url2, document.baseURI || platform.origin);
+      return origin2.protocol === url2.protocol && origin2.host === url2.host && origin2.port === url2.port;
+    })(new URL(platform.origin)) : () => true;
+    function assertParamsAcyclic(params) {
+      const pending = [{
+        value: params
+      }];
+      const active = /* @__PURE__ */ new WeakSet();
+      const visited = /* @__PURE__ */ new WeakSet();
+      while (pending.length) {
+        const {
+          value,
+          done
+        } = pending.pop();
+        if (!utils$1.isPlainObject(value) && !utils$1.isArray(value)) continue;
+        if (done) {
+          active.delete(value);
+          continue;
+        }
+        if (active.has(value)) {
+          throw new AxiosError("Circular reference detected in params", AxiosError.ERR_BAD_OPTION_VALUE);
+        }
+        if (visited.has(value)) continue;
+        visited.add(value);
+        active.add(value);
+        pending.push({
+          value,
+          done: true
+        });
+        const keys = Object.keys(value);
+        if (Object.getOwnPropertySymbols && Object.getOwnPropertyDescriptor) {
+          Object.getOwnPropertySymbols(value).forEach((key) => {
+            const descriptor = Object.getOwnPropertyDescriptor(value, key);
+            if (descriptor && descriptor.enumerable) keys.push(key);
+          });
+        }
+        keys.forEach((key) => {
+          if (key === "__proto__" || key === "constructor" || key === "prototype") {
+            const descriptor = Object.getOwnPropertyDescriptor(value, key);
+            if (descriptor && utils$1.hasOwnProp(descriptor, "value")) {
+              pending.push({
+                value: descriptor.value
+              });
+            }
+          } else {
+            pending.push({
+              value: value[key]
+            });
+          }
+        });
+      }
+    }
     var headersToObject = (thing) => thing instanceof AxiosHeaders ? {
       ...thing
     } : thing;
     var ownEnumerableKeys = (thing) => {
       if (Object.getOwnPropertySymbols && Object.getOwnPropertyDescriptor) {
-        return Object.keys(thing).concat(Object.getOwnPropertySymbols(thing).filter((symbol) => Object.getOwnPropertyDescriptor(thing, symbol).enumerable));
+        return Object.keys(thing).concat(Object.getOwnPropertySymbols(thing).filter((symbol) => {
+          const descriptor = Object.getOwnPropertyDescriptor(thing, symbol);
+          return descriptor && descriptor.enumerable;
+        }));
       }
       return Object.keys(thing);
+    };
+    function mergeParams(a, b) {
+      const pending = [];
+      const copies = /* @__PURE__ */ new WeakMap();
+      const empty = {};
+      function copy(target, source) {
+        if (!utils$1.isPlainObject(source)) {
+          return utils$1.isArray(source) ? source.slice() : source;
+        }
+        const base = utils$1.isPlainObject(target) ? target : empty;
+        let bases = copies.get(source);
+        if (!bases) {
+          bases = /* @__PURE__ */ new WeakMap();
+          copies.set(source, bases);
+        }
+        if (bases.has(base)) return bases.get(base);
+        const result3 = {};
+        bases.set(base, result3);
+        pending.push({
+          base,
+          source,
+          result: result3
+        });
+        return result3;
+      }
+      const result2 = utils$1.isUndefined(b) ? copy(void 0, a) : copy(a, b);
+      while (pending.length) {
+        const {
+          base,
+          source,
+          result: target
+        } = pending.pop();
+        const baseKeys = new Set(ownEnumerableKeys(base));
+        const sourceKeys = new Set(ownEnumerableKeys(source));
+        const keys = /* @__PURE__ */ new Set([...baseKeys, ...sourceKeys]);
+        keys.forEach((key) => {
+          if (key === "__proto__" || key === "constructor" || key === "prototype") return;
+          const hasSource = sourceKeys.has(key);
+          const value = hasSource ? source[key] : void 0;
+          const previous = (!hasSource || utils$1.isPlainObject(value)) && baseKeys.has(key) ? base[key] : void 0;
+          target[key] = hasSource ? copy(previous, value) : copy(void 0, previous);
+        });
+      }
+      assertParamsAcyclic(result2);
+      return result2;
+    }
+    function getMergedValue(target, source, prop, caseless) {
+      if (utils$1.isPlainObject(target) && utils$1.isPlainObject(source)) {
+        return utils$1.merge.call({
+          caseless
+        }, target, source);
+      } else if (utils$1.isPlainObject(source)) {
+        return utils$1.merge({}, source);
+      } else if (utils$1.isArray(source)) {
+        return source.slice();
+      }
+      return source;
+    }
+    function mergeDeepProperties(a, b, prop, caseless) {
+      if (!utils$1.isUndefined(b)) {
+        return getMergedValue(a, b, prop, caseless);
+      } else if (!utils$1.isUndefined(a)) {
+        return getMergedValue(void 0, a, prop, caseless);
+      }
+    }
+    function valueFromConfig2(a, b) {
+      if (!utils$1.isUndefined(b)) {
+        return getMergedValue(void 0, b);
+      }
+    }
+    function defaultToConfig2(a, b) {
+      if (!utils$1.isUndefined(b)) {
+        return getMergedValue(void 0, b);
+      } else if (!utils$1.isUndefined(a)) {
+        return getMergedValue(void 0, a);
+      }
+    }
+    function getMergedTransitionalOption(config1, config2, prop) {
+      const transitional2 = utils$1.hasOwnProp(config2, "transitional") ? config2.transitional : void 0;
+      if (!utils$1.isUndefined(transitional2)) {
+        if (utils$1.isPlainObject(transitional2)) {
+          if (utils$1.hasOwnProp(transitional2, prop)) {
+            return transitional2[prop];
+          }
+        } else {
+          return void 0;
+        }
+      }
+      const transitional1 = utils$1.hasOwnProp(config1, "transitional") ? config1.transitional : void 0;
+      if (utils$1.isPlainObject(transitional1) && utils$1.hasOwnProp(transitional1, prop)) {
+        return transitional1[prop];
+      }
+      return void 0;
+    }
+    function mergeDirectKeys(a, b, prop, config1, config2) {
+      if (utils$1.hasOwnProp(config2, prop)) {
+        return getMergedValue(a, b);
+      } else if (utils$1.hasOwnProp(config1, prop)) {
+        return getMergedValue(void 0, a);
+      }
+    }
+    function mergeHeaders(a, b, prop) {
+      return mergeDeepProperties(headersToObject(a), headersToObject(b), prop, true);
+    }
+    var hasOwnPropertyDescriptor = Object.freeze({
+      __proto__: null,
+      value: Object.prototype.hasOwnProperty,
+      enumerable: false,
+      writable: true,
+      configurable: true
+    });
+    var mergeMap = {
+      url: valueFromConfig2,
+      method: valueFromConfig2,
+      data: valueFromConfig2,
+      baseURL: defaultToConfig2,
+      transformRequest: defaultToConfig2,
+      transformResponse: defaultToConfig2,
+      params: mergeParams,
+      paramsSerializer: defaultToConfig2,
+      timeout: defaultToConfig2,
+      timeoutErrorMessage: defaultToConfig2,
+      withCredentials: defaultToConfig2,
+      withXSRFToken: defaultToConfig2,
+      adapter: defaultToConfig2,
+      responseType: defaultToConfig2,
+      xsrfCookieName: defaultToConfig2,
+      xsrfHeaderName: defaultToConfig2,
+      onUploadProgress: defaultToConfig2,
+      onDownloadProgress: defaultToConfig2,
+      decompress: defaultToConfig2,
+      maxContentLength: defaultToConfig2,
+      maxBodyLength: defaultToConfig2,
+      beforeRedirect: defaultToConfig2,
+      transport: defaultToConfig2,
+      httpAgent: defaultToConfig2,
+      httpsAgent: defaultToConfig2,
+      cancelToken: defaultToConfig2,
+      socketPath: defaultToConfig2,
+      allowedSocketPaths: defaultToConfig2,
+      responseEncoding: defaultToConfig2,
+      validateStatus: mergeDirectKeys,
+      headers: mergeHeaders
     };
     function mergeConfig(config1, config2) {
       config1 = config1 || {};
       config2 = config2 || {};
       const config3 = /* @__PURE__ */ Object.create(null);
-      Object.defineProperty(config3, "hasOwnProperty", {
-        // Null-proto descriptor so a polluted Object.prototype.get cannot turn
-        // this data descriptor into an accessor descriptor on the way in.
-        __proto__: null,
-        value: Object.prototype.hasOwnProperty,
-        enumerable: false,
-        writable: true,
-        configurable: true
-      });
-      function getMergedValue(target, source, prop, caseless) {
-        if (utils$1.isPlainObject(target) && utils$1.isPlainObject(source)) {
-          return utils$1.merge.call({
-            caseless
-          }, target, source);
-        } else if (utils$1.isPlainObject(source)) {
-          return utils$1.merge({}, source);
-        } else if (utils$1.isArray(source)) {
-          return source.slice();
-        }
-        return source;
-      }
-      function mergeDeepProperties(a, b, prop, caseless) {
-        if (!utils$1.isUndefined(b)) {
-          return getMergedValue(a, b, prop, caseless);
-        } else if (!utils$1.isUndefined(a)) {
-          return getMergedValue(void 0, a, prop, caseless);
-        }
-      }
-      function valueFromConfig2(a, b) {
-        if (!utils$1.isUndefined(b)) {
-          return getMergedValue(void 0, b);
-        }
-      }
-      function defaultToConfig2(a, b) {
-        if (!utils$1.isUndefined(b)) {
-          return getMergedValue(void 0, b);
-        } else if (!utils$1.isUndefined(a)) {
-          return getMergedValue(void 0, a);
-        }
-      }
-      function getMergedTransitionalOption(prop) {
-        const transitional2 = utils$1.hasOwnProp(config2, "transitional") ? config2.transitional : void 0;
-        if (!utils$1.isUndefined(transitional2)) {
-          if (utils$1.isPlainObject(transitional2)) {
-            if (utils$1.hasOwnProp(transitional2, prop)) {
-              return transitional2[prop];
-            }
-          } else {
-            return void 0;
-          }
-        }
-        const transitional1 = utils$1.hasOwnProp(config1, "transitional") ? config1.transitional : void 0;
-        if (utils$1.isPlainObject(transitional1) && utils$1.hasOwnProp(transitional1, prop)) {
-          return transitional1[prop];
-        }
-        return void 0;
-      }
-      function mergeDirectKeys(a, b, prop) {
-        if (utils$1.hasOwnProp(config2, prop)) {
-          return getMergedValue(a, b);
-        } else if (utils$1.hasOwnProp(config1, prop)) {
-          return getMergedValue(void 0, a);
-        }
-      }
-      const mergeMap = {
-        url: valueFromConfig2,
-        method: valueFromConfig2,
-        data: valueFromConfig2,
-        baseURL: defaultToConfig2,
-        transformRequest: defaultToConfig2,
-        transformResponse: defaultToConfig2,
-        paramsSerializer: defaultToConfig2,
-        timeout: defaultToConfig2,
-        timeoutErrorMessage: defaultToConfig2,
-        withCredentials: defaultToConfig2,
-        withXSRFToken: defaultToConfig2,
-        adapter: defaultToConfig2,
-        responseType: defaultToConfig2,
-        xsrfCookieName: defaultToConfig2,
-        xsrfHeaderName: defaultToConfig2,
-        onUploadProgress: defaultToConfig2,
-        onDownloadProgress: defaultToConfig2,
-        decompress: defaultToConfig2,
-        maxContentLength: defaultToConfig2,
-        maxBodyLength: defaultToConfig2,
-        beforeRedirect: defaultToConfig2,
-        transport: defaultToConfig2,
-        httpAgent: defaultToConfig2,
-        httpsAgent: defaultToConfig2,
-        cancelToken: defaultToConfig2,
-        socketPath: defaultToConfig2,
-        allowedSocketPaths: defaultToConfig2,
-        responseEncoding: defaultToConfig2,
-        validateStatus: mergeDirectKeys,
-        headers: (a, b, prop) => mergeDeepProperties(headersToObject(a), headersToObject(b), prop, true)
-      };
-      utils$1.forEach(ownEnumerableKeys({
+      Object.defineProperty(config3, "hasOwnProperty", hasOwnPropertyDescriptor);
+      const keys = ownEnumerableKeys({
         ...config1,
         ...config2
-      }), function computeConfigValue(prop) {
-        if (prop === "__proto__" || prop === "constructor" || prop === "prototype") return;
+      });
+      for (let i = 0, len = keys.length; i < len; i++) {
+        const prop = keys[i];
+        if (prop === "__proto__" || prop === "constructor" || prop === "prototype") continue;
         const merge2 = utils$1.hasOwnProp(mergeMap, prop) ? mergeMap[prop] : mergeDeepProperties;
         const a = utils$1.hasOwnProp(config1, prop) ? config1[prop] : void 0;
         const b = utils$1.hasOwnProp(config2, prop) ? config2[prop] : void 0;
-        const configValue = merge2(a, b, prop);
+        const configValue = merge2 === mergeDirectKeys ? merge2(a, b, prop, config1, config2) : merge2(a, b, prop);
         utils$1.isUndefined(configValue) && merge2 !== mergeDirectKeys || (config3[prop] = configValue);
-      });
-      if (utils$1.hasOwnProp(config2, "validateStatus") && utils$1.isUndefined(config2.validateStatus) && getMergedTransitionalOption("validateStatusUndefinedResolves") === false) {
+      }
+      if (utils$1.hasOwnProp(config2, "validateStatus") && utils$1.isUndefined(config2.validateStatus) && getMergedTransitionalOption(config1, config2, "validateStatusUndefinedResolves") === false) {
         if (utils$1.hasOwnProp(config1, "validateStatus")) {
           config3.validateStatus = getMergedValue(void 0, config1.validateStatus);
         } else {
@@ -261661,7 +261195,8 @@ var require_axios = __commonJS({
       return config3;
     }
     var encodeUTF8$1 = (str) => encodeURIComponent(str).replace(/%([0-9A-F]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
-    function resolveConfig(config2) {
+    var readCookie = (name) => cookies.read(name);
+    function resolveConfig(config2, readXsrfCookie = readCookie) {
       const newConfig = mergeConfig({}, config2);
       const own2 = (key) => utils$1.hasOwnProp(newConfig, key) ? newConfig[key] : void 0;
       const data = own2("data");
@@ -261678,8 +261213,14 @@ var require_axios = __commonJS({
       if (auth) {
         const username = utils$1.getSafeProp(auth, "username") || "";
         const password = utils$1.getSafeProp(auth, "password") || "";
+        const transitional = own2("transitional");
+        const encodeUsername = transitional && utils$1.hasOwnProp(transitional, "encodeBasicAuthUsername") && transitional.encodeBasicAuthUsername === true;
         try {
-          headers.set("Authorization", "Basic " + btoa(username + ":" + (password ? encodeUTF8$1(password) : "")));
+          headers.set(
+            "Authorization",
+            // Preserve legacy username bytes unless the caller opts in to UTF-8.
+            "Basic " + btoa((encodeUsername ? encodeUTF8$1(username) : username) + ":" + (password ? encodeUTF8$1(password) : ""))
+          );
         } catch (e) {
           throw AxiosError.from(e, AxiosError.ERR_BAD_OPTION_VALUE, config2);
         }
@@ -261698,7 +261239,7 @@ var require_axios = __commonJS({
         }
         const shouldSendXSRF = withXSRFToken === true || withXSRFToken == null && isURLSameOrigin(newConfig.url);
         if (shouldSendXSRF) {
-          const xsrfValue = xsrfHeaderName && xsrfCookieName && cookies.read(xsrfCookieName);
+          const xsrfValue = xsrfHeaderName && xsrfCookieName && readXsrfCookie(xsrfCookieName);
           if (xsrfValue) {
             headers.set(xsrfHeaderName, xsrfValue);
           }
@@ -261709,7 +261250,17 @@ var require_axios = __commonJS({
     var isXHRAdapterSupported = typeof XMLHttpRequest !== "undefined";
     var xhrAdapter = isXHRAdapterSupported && function(config2) {
       return new Promise(function dispatchXhrRequest(resolve, reject) {
-        const _config = resolveConfig(config2);
+        let useAsyncXsrf;
+        try {
+          const store = platform.hasStandardBrowserEnv && typeof window !== "undefined" && window.cookieStore;
+          useAsyncXsrf = store && utils$1.isFunction(store.get);
+        } catch (e) {
+        }
+        let xsrfCookieName;
+        const _config = resolveConfig(config2, useAsyncXsrf ? (name) => {
+          xsrfCookieName = name;
+          return null;
+        } : void 0);
         let requestData = _config.data;
         const requestHeaders = AxiosHeaders.from(_config.headers).normalize();
         let {
@@ -261718,11 +261269,32 @@ var require_axios = __commonJS({
           onDownloadProgress
         } = _config;
         let onCanceled;
+        let timeoutId;
         let uploadThrottled, downloadThrottled;
         let flushUpload, flushDownload, flushDownloadWithEvent;
         function done() {
-          flushUpload && flushUpload();
-          flushDownload && flushDownload();
+          clearTimeout(timeoutId);
+          try {
+            flushUpload && flushUpload();
+          } catch (err) {
+            setTimeout(() => {
+              throw err;
+            });
+          }
+          try {
+            flushDownload && flushDownload();
+          } catch (err) {
+            setTimeout(() => {
+              throw err;
+            });
+          }
+          if (request) {
+            downloadThrottled && request.removeEventListener("progress", downloadThrottled);
+            if (request.upload) {
+              uploadThrottled && request.upload.removeEventListener("progress", uploadThrottled);
+              flushUpload && request.upload.removeEventListener("loadend", flushUpload);
+            }
+          }
           _config.cancelToken && _config.cancelToken.unsubscribe(onCanceled);
           _config.signal && _config.signal.removeEventListener("abort", onCanceled);
         }
@@ -261802,6 +261374,7 @@ var require_axios = __commonJS({
           request = null;
         };
         request.ontimeout = function handleTimeout() {
+          if (!request) return;
           let timeoutErrorMessage = _config.timeout ? "timeout of " + _config.timeout + "ms exceeded" : "timeout exceeded";
           const transitional = _config.transitional || transitionalDefaults;
           if (_config.timeoutErrorMessage) {
@@ -261812,11 +261385,6 @@ var require_axios = __commonJS({
           request = null;
         };
         requestData === void 0 && requestHeaders.setContentType(null);
-        if ("setRequestHeader" in request) {
-          utils$1.forEach(toByteStringHeaderObject(requestHeaders), function setRequestHeader(val, key) {
-            request.setRequestHeader(key, val);
-          });
-        }
         if (!utils$1.isUndefined(_config.withCredentials)) {
           request.withCredentials = !!_config.withCredentials;
         }
@@ -261838,22 +261406,73 @@ var require_axios = __commonJS({
               return;
             }
             reject(!cancel || cancel.type ? new CanceledError(null, config2, request) : cancel);
-            request.abort();
+            const xhr = request;
             done();
             request = null;
+            xhr.abort();
           };
           _config.cancelToken && _config.cancelToken.subscribe(onCanceled);
+          if (!request) return;
           if (_config.signal) {
             _config.signal.aborted ? onCanceled() : _config.signal.addEventListener("abort", onCanceled);
           }
         }
+        if (!request) return;
         const protocol = parseProtocol(_config.url);
         if (protocol && !platform.protocols.includes(protocol)) {
           reject(new AxiosError("Unsupported protocol " + protocol + ":", AxiosError.ERR_BAD_REQUEST, config2));
           done();
           return;
         }
-        request.send(requestData || null);
+        const sendRequest = () => {
+          if (!request) return;
+          if ("setRequestHeader" in request) {
+            utils$1.forEach(toByteStringHeaderObject(requestHeaders), function setRequestHeader(val, key) {
+              request.setRequestHeader(key, val);
+            });
+          }
+          request.send(requestData || null);
+        };
+        if (xsrfCookieName) {
+          const now = typeof performance !== "undefined" && utils$1.isFunction(performance.now) ? () => performance.now() : Date.now;
+          const deadline = request.timeout > 0 ? now() + Number(request.timeout) : void 0;
+          const abortOnTimeout = () => {
+            if (!request) return;
+            const xhr = request;
+            xhr.ontimeout();
+            xhr.abort();
+          };
+          if (deadline !== void 0) {
+            const scheduleTimeout = () => {
+              const remaining = deadline - now();
+              if (remaining > 0) {
+                timeoutId = setTimeout(scheduleTimeout, Math.min(remaining, 2147483647));
+              } else {
+                abortOnTimeout();
+              }
+            };
+            scheduleTimeout();
+          }
+          cookies.readAsync(xsrfCookieName).then((value) => {
+            if (!request) return;
+            if (deadline !== void 0 && now() >= deadline) {
+              abortOnTimeout();
+              return;
+            }
+            if (value) {
+              const headerName = utils$1.hasOwnProp(_config, "xsrfHeaderName") && _config.xsrfHeaderName;
+              requestHeaders.set(headerName, value);
+            }
+            sendRequest();
+          }).catch((error) => {
+            if (!request) return;
+            reject(AxiosError.from(error, null, config2, request));
+            done();
+            request = null;
+          });
+        } else {
+          sendRequest();
+        }
       });
     };
     var composeSignals = (signals, timeout) => {
@@ -261882,7 +261501,8 @@ var require_axios = __commonJS({
         timer && clearTimeout(timer);
         timer = null;
         signals.forEach((signal2) => {
-          signal2.unsubscribe ? signal2.unsubscribe(onabort) : signal2.removeEventListener("abort", onabort);
+          const unsubscribeSignal = utils$1.getSafeProp(signal2, "unsubscribe");
+          utils$1.isFunction(unsubscribeSignal) ? unsubscribeSignal.call(signal2, onabort) : signal2.removeEventListener("abort", onabort);
         });
         signals = null;
       };
@@ -261973,6 +261593,8 @@ var require_axios = __commonJS({
             }
             controller.enqueue(new Uint8Array(value));
           } catch (err) {
+            iterator2.return().catch(() => {
+            });
             _onFinish(err);
             throw err;
           }
@@ -261985,6 +261607,107 @@ var require_axios = __commonJS({
         highWaterMark: 2
       });
     };
+    var CRLF = "\r\n";
+    var normalizeLines = (value) => String(value).replace(/\r\n|\r|\n/g, CRLF);
+    var escapeName = (value) => String(value).replace(/[\r\n"]/g, (char) => char === "\r" ? "%0D" : char === "\n" ? "%0A" : "%22");
+    var stringBytes = (value, normalize) => {
+      let length = 0;
+      for (let i = 0; i < value.length; i++) {
+        const code = value.charCodeAt(i);
+        if (normalize && (code === 13 || code === 10)) {
+          if (code === 13 && value.charCodeAt(i + 1) === 10) i++;
+          length += 2;
+        } else if (code < 128) {
+          length++;
+        } else if (code < 2048) {
+          length += 2;
+        } else if (code >= 55296 && code <= 56319 && value.charCodeAt(i + 1) >= 56320 && value.charCodeAt(i + 1) <= 57343) {
+          length += 4;
+          i++;
+        } else {
+          length += 3;
+        }
+      }
+      return length;
+    };
+    var FormDataError = class extends TypeError {
+      constructor(message, reason) {
+        super(message);
+        this.name = "FormDataError";
+        this.reason = reason;
+      }
+    };
+    function formDataToBlob(form, Blob2, limit, limitError, boundary) {
+      if (!utils$1.isFunction(Blob2)) {
+        throw new FormDataError("Blob is not supported", "blob");
+      }
+      if (!utils$1.isString(boundary) || !/^[A-Za-z0-9'()+_,./:=? -]{1,70}$/.test(boundary) || / $/.test(boundary)) {
+        throw new FormDataError("Invalid multipart boundary", "boundary");
+      }
+      const footer = "--" + boundary + "--" + CRLF;
+      let length = footer.length;
+      const parts = [];
+      const checkLength = (extra) => {
+        if (length + extra > limit) throw limitError();
+      };
+      checkLength(0);
+      for (const [name, value] of form) {
+        const isString2 = utils$1.isString(value);
+        const valueLength = isString2 ? stringBytes(value, true) : value.size;
+        if (!Number.isFinite(valueLength) || valueLength < 0) {
+          throw new FormDataError("Unsupported FormData part size", "part");
+        }
+        checkLength(valueLength + stringBytes(name, true) + (!isString2 && value.name ? stringBytes(value.name, false) : 0) + (!isString2 && value.type ? stringBytes(value.type, false) : 0));
+        let header = "--" + boundary + CRLF + 'Content-Disposition: form-data; name="' + escapeName(normalizeLines(name)) + '"';
+        if (!isString2) {
+          header += '; filename="' + escapeName(utils$1.isString(value.name) ? value.name : "blob") + '"' + CRLF + "Content-Type: " + String(value.type || "application/octet-stream").replace(/[\r\n]/g, "");
+        }
+        header += CRLF + CRLF;
+        const partLength = stringBytes(header, false) + valueLength + CRLF.length;
+        checkLength(partLength);
+        length += partLength;
+        parts.push({
+          header,
+          value,
+          isString: isString2
+        });
+      }
+      const blobParts = [];
+      for (const part of parts) {
+        blobParts.push(part.header, part.isString ? normalizeLines(part.value) : part.value, CRLF);
+      }
+      blobParts.push(footer);
+      return new Blob2(blobParts, {
+        type: "multipart/form-data; boundary=" + boundary
+      });
+    }
+    function createMultipartBody(form, Blob2, limit, limitError, boundary) {
+      if (!utils$1.isFunction(Blob2)) {
+        throw new AxiosError("Blob is not supported", AxiosError.ERR_NOT_SUPPORT);
+      }
+      if (boundary === void 0) {
+        if (utils$1.isFunction(platform.generateString)) {
+          boundary = "axios-" + platform.generateString(36, "0123456789abcdef");
+        } else {
+          const crypto3 = utils$1.global.crypto;
+          if (!crypto3 || !utils$1.isFunction(crypto3.getRandomValues)) {
+            throw new AxiosError("Random byte generation is not supported", AxiosError.ERR_NOT_SUPPORT);
+          }
+          const random = new Uint8Array(18);
+          crypto3.getRandomValues(random);
+          boundary = "axios-" + Array.from(random, (value) => ("0" + value.toString(16)).slice(-2)).join("");
+        }
+      }
+      try {
+        return formDataToBlob(form, Blob2, limit, limitError, boundary);
+      } catch (error) {
+        if (error instanceof FormDataError) {
+          const code = error.reason === "boundary" ? AxiosError.ERR_BAD_OPTION_VALUE : AxiosError.ERR_BAD_REQUEST;
+          throw new AxiosError(error.message, code);
+        }
+        throw error;
+      }
+    }
     var DEFAULT_CHUNK_SIZE = 64 * 1024;
     var DEFAULT_REQUEST_OPTIONS = {
       cache: "default",
@@ -262018,6 +261741,29 @@ var require_axios = __commonJS({
         return false;
       }
     };
+    var ignoreRejection = (result2) => {
+      try {
+        if (result2 !== null && (typeof result2 === "object" || typeof result2 === "function")) {
+          const then = result2.then;
+          if (isFunction(then)) {
+            then.call(result2, void 0, utils$1.noop);
+          }
+        }
+      } catch (e) {
+      }
+    };
+    var cancelProbeBody = (body) => {
+      if (body == null) {
+        return;
+      }
+      try {
+        const cancel = body.cancel;
+        if (isFunction(cancel)) {
+          ignoreRejection(cancel.call(body));
+        }
+      } catch (e) {
+      }
+    };
     var maybeWithAuthCredentials = (url2) => {
       const protocolIndex = url2.indexOf("://");
       let urlToCheck = url2;
@@ -262036,12 +261782,14 @@ var require_axios = __commonJS({
         skipUndefined: true
       }, {
         Request: globalObject.Request,
-        Response: globalObject.Response
+        Response: globalObject.Response,
+        Blob: globalObject.Blob
       }, env);
+      const envFetch = utils$1.hasOwnProp(env, "fetch") ? env.fetch : void 0;
       const {
-        fetch: envFetch,
         Request,
-        Response
+        Response,
+        Blob: Blob2
       } = env;
       const isFetchSupported = envFetch ? isFunction(envFetch) : typeof fetch === "function";
       const isRequestSupported = isFunction(Request);
@@ -262063,11 +261811,25 @@ var require_axios = __commonJS({
         });
         const hasContentType = request.headers.has("Content-Type");
         if (request.body != null) {
-          request.body.cancel();
+          ignoreRejection(request.body.cancel());
         }
         return duplexAccessed && !hasContentType;
       });
-      const supportsResponseStream = isResponseSupported && isReadableStreamSupported && test(() => utils$1.isReadableStream(new Response("").body));
+      const supportsResponseStream = isResponseSupported && isReadableStreamSupported && test(() => {
+        const probeBody = new Response("").body;
+        try {
+          return utils$1.isReadableStream(probeBody);
+        } finally {
+          cancelProbeBody(probeBody);
+        }
+      });
+      const requestDefaults = Object.assign(/* @__PURE__ */ Object.create(null), DEFAULT_REQUEST_OPTIONS);
+      if (isRequestSupported && !test(() => new Request(platform.origin, requestDefaults))) {
+        delete requestDefaults.cache;
+        if (!test(() => new Request(platform.origin, requestDefaults))) {
+          requestDefaults.cache = DEFAULT_REQUEST_OPTIONS.cache;
+        }
+      }
       const resolvers = {
         stream: supportsResponseStream && ((res) => res.body)
       };
@@ -262088,13 +261850,6 @@ var require_axios = __commonJS({
         }
         if (utils$1.isBlob(body)) {
           return body.size;
-        }
-        if (utils$1.isSpecCompliantForm(body)) {
-          const _request = new Request(platform.origin, {
-            method: "POST",
-            body
-          });
-          return (await _request.arrayBuffer()).byteLength;
         }
         if (utils$1.isArrayBufferView(body) || utils$1.isArrayBuffer(body)) {
           return body.byteLength;
@@ -262140,6 +261895,7 @@ var require_axios = __commonJS({
         });
         let requestContentLength;
         let pendingBodyError = null;
+        let pendingResponseError = null;
         const maxBodyLengthError = () => new AxiosError("Request body larger than maxBodyLength limit", AxiosError.ERR_BAD_REQUEST, config2, request);
         try {
           let auth = void 0;
@@ -262152,8 +261908,9 @@ var require_axios = __commonJS({
               password
             };
           }
+          let parsedURL;
           if (maybeWithAuthCredentials(url2)) {
-            const parsedURL = new URL(url2, platform.origin);
+            parsedURL = new URL(url2, platform.origin);
             if (!auth && (parsedURL.username || parsedURL.password)) {
               const urlUsername = decodeURIComponentSafe(parsedURL.username);
               const urlPassword = decodeURIComponentSafe(parsedURL.password);
@@ -262172,11 +261929,22 @@ var require_axios = __commonJS({
             headers.delete("authorization");
             headers.set("Authorization", "Basic " + btoa(encodeUTF8((auth.username || "") + ":" + (auth.password || ""))));
           }
-          if (hasMaxContentLength && typeof url2 === "string" && url2.startsWith("data:")) {
-            const estimated = estimateDataURLDecodedBytes(url2);
+          if (hasMaxContentLength && parsedURL && parsedURL.protocol === "data:") {
+            const estimated = estimateDataURLDecodedBytes(parsedURL.href);
             if (estimated > maxContentLength) {
               throw new AxiosError("maxContentLength size of " + maxContentLength + " exceeded", AxiosError.ERR_BAD_RESPONSE, config2, request);
             }
+          }
+          const formContentType = utils$1.isSpecCompliantForm(data) && AxiosHeaders.from(own2("headers")).getContentType();
+          let formBoundary;
+          if (utils$1.isString(formContentType) && /^multipart\/form-data(?:\s*;|$)/i.test(formContentType.trim())) {
+            const parameters = AxiosHeaders.parseParameters(formContentType);
+            if (utils$1.hasOwnProp(parameters, "boundary")) formBoundary = parameters.boundary;
+          }
+          if (utils$1.isSpecCompliantForm(data) && method !== "get" && method !== "head" && (hasMaxBodyLength || onUploadProgress && supportsRequestStream || formBoundary !== void 0)) {
+            data = createMultipartBody(data, Blob2, hasMaxBodyLength ? maxBodyLength : Infinity, maxBodyLengthError, formBoundary);
+            headers.setContentType(formBoundary === void 0 ? data.type : formContentType);
+            requestContentLength = data.size;
           }
           if (hasMaxBodyLength && method !== "get" && method !== "head") {
             const outboundLength = await getBodyLength(data);
@@ -262245,7 +262013,7 @@ var require_axios = __commonJS({
             credentials: isCredentialsSupported ? withCredentials : void 0
           });
           if (isRequestSupported) {
-            utils$1.forEach(DEFAULT_REQUEST_OPTIONS, (value, key) => {
+            utils$1.forEach(requestDefaults, (value, key) => {
               if (resolvedOptions[key] === void 0) {
                 resolvedOptions[key] = value;
               }
@@ -262285,7 +262053,7 @@ var require_axios = __commonJS({
               if (hasMaxContentLength) {
                 bytesRead = loadedBytes;
                 if (bytesRead > maxContentLength) {
-                  throw new AxiosError("maxContentLength size of " + maxContentLength + " exceeded", AxiosError.ERR_BAD_RESPONSE, config2, request);
+                  throw pendingResponseError = new AxiosError("maxContentLength size of " + maxContentLength + " exceeded", AxiosError.ERR_BAD_RESPONSE, config2, request);
                 }
               }
               onProgress && onProgress(loadedBytes);
@@ -262344,6 +262112,9 @@ var require_axios = __commonJS({
             request && !pendingBodyError.request && (pendingBodyError.request = request);
             throw pendingBodyError;
           }
+          if (pendingResponseError) {
+            throw pendingResponseError;
+          }
           if (err instanceof AxiosError) {
             request && !err.request && (err.request = request);
             throw err;
@@ -262364,19 +262135,33 @@ var require_axios = __commonJS({
       };
     };
     var seedCache = /* @__PURE__ */ new Map();
+    var createdAdapters = /* @__PURE__ */ new WeakSet();
+    var createAdapter = (env) => {
+      const adapter = factory(env);
+      adapter && createdAdapters.add(adapter);
+      return adapter;
+    };
+    var isFetchAdapter = (adapter) => createdAdapters.has(adapter);
     var getFetch = (config2) => {
-      let env = config2 && config2.env || {};
+      const env = /* @__PURE__ */ Object.create(null);
+      const configuredEnv = config2 && utils$1.hasOwnProp(config2, "env") && config2.env;
+      ["fetch", "Request", "Response", "Blob"].forEach((key) => {
+        if (configuredEnv && utils$1.hasOwnProp(configuredEnv, key)) {
+          env[key] = configuredEnv[key];
+        }
+      });
       const {
         fetch: fetch2,
         Request,
-        Response
+        Response,
+        Blob: Blob2
       } = env;
-      const seeds = [Request, Response, fetch2];
+      const seeds = [Request, Response, fetch2, Blob2];
       let len = seeds.length, i = len, seed, target, map = seedCache;
       while (i--) {
         seed = seeds[i];
         target = map.get(seed);
-        target === void 0 && map.set(seed, target = i ? /* @__PURE__ */ new Map() : factory(env));
+        target === void 0 && map.set(seed, target = i ? /* @__PURE__ */ new Map() : createAdapter(env));
         map = target;
       }
       return target;
@@ -262436,6 +262221,9 @@ var require_axios = __commonJS({
       }
       return adapter;
     }
+    function isBuiltinAdapter(adapter) {
+      return !!adapter && (adapter === knownAdapters.xhr || adapter === knownAdapters.http || isFetchAdapter(adapter));
+    }
     var adapters = {
       /**
        * Resolve an adapter from a list of adapter names or functions.
@@ -262443,11 +262231,34 @@ var require_axios = __commonJS({
        */
       getAdapter,
       /**
+       * Check whether a resolved adapter is a built-in one.
+       * @type {Function}
+       */
+      isBuiltinAdapter,
+      /**
        * Exposes all known adapters
        * @type {Object<string, Function|Object>}
        */
       adapters: knownAdapters
     };
+    function assertValidRequestUrl(config2, resolveAdapter) {
+      const url2 = utils$1.getSafeProp(config2, "url");
+      if (url2 !== null && url2 !== void 0) {
+        return;
+      }
+      if (utils$1.getSafeProp(config2, "baseURL")) {
+        return;
+      }
+      const adapter = resolveAdapter();
+      const httpAdapter2 = adapters.adapters.http;
+      if (httpAdapter2 && adapter === httpAdapter2 && utils$1.getSafeProp(config2, "socketPath")) {
+        return;
+      }
+      if (!adapters.isBuiltinAdapter(adapter)) {
+        return;
+      }
+      throw new AxiosError(`Invalid URL: url cannot be ${url2 === null ? "null" : "undefined"} when baseURL is not set`, AxiosError.ERR_INVALID_URL, config2);
+    }
     function throwIfCancellationRequested(config2) {
       if (config2.cancelToken) {
         config2.cancelToken.throwIfRequested();
@@ -262455,6 +262266,12 @@ var require_axios = __commonJS({
       if (config2.signal && config2.signal.aborted) {
         throw new CanceledError(null, config2);
       }
+    }
+    function resolveClock() {
+      return typeof performance !== "undefined" && utils$1.isFunction(performance.now) ? () => performance.now() : Date.now;
+    }
+    function elapsedSince(now, start) {
+      return Math.max(0, Math.round(now() - start));
     }
     function dispatchRequest(_config) {
       const config2 = utils$1.toSafeFlatObject(_config);
@@ -262465,8 +262282,12 @@ var require_axios = __commonJS({
         config2.headers.setContentType("application/x-www-form-urlencoded", false);
       }
       const adapter = adapters.getAdapter(config2.adapter || defaults.adapter, config2);
+      assertValidRequestUrl(config2, () => adapter);
+      const now = resolveClock();
+      const start = now();
       return adapter(config2).then(function onAdapterResolution(response) {
         throwIfCancellationRequested(config2);
+        response.duration = elapsedSince(now, start);
         config2.response = response;
         try {
           response.data = transformData.call(config2, config2.transformResponse, response);
@@ -262479,6 +262300,7 @@ var require_axios = __commonJS({
         if (!isCancel(reason)) {
           throwIfCancellationRequested(config2);
           if (reason && reason.response) {
+            reason.response.duration = elapsedSince(now, start);
             config2.response = reason.response;
             try {
               reason.response.data = transformData.call(config2, config2.transformResponse, reason.response);
@@ -262546,6 +262368,16 @@ var require_axios = __commonJS({
       validators: validators$1
     };
     var validators = validator.validators;
+    var isHeadersBucket = (value) => {
+      if (value == null || utils$1.isPlainObject(value) || value instanceof AxiosHeaders) {
+        return true;
+      }
+      try {
+        return utils$1.isObject(value) && utils$1.getSafeProp(value, Symbol.toStringTag) === "AxiosHeaders" && ["toJSON", "set", "get", "has", "delete", "clear", "normalize", "concat", "toString", Symbol.iterator].every((method) => utils$1.isFunction(utils$1.getSafeProp(value, method)));
+      } catch (e) {
+        return false;
+      }
+    };
     var Axios = class {
       constructor(instanceConfig) {
         this.defaults = instanceConfig || {};
@@ -262581,9 +262413,13 @@ var require_axios = __commonJS({
               } else if (stack) {
                 const firstNewlineIndex = stack.indexOf("\n");
                 const secondNewlineIndex = firstNewlineIndex === -1 ? -1 : stack.indexOf("\n", firstNewlineIndex + 1);
-                const stackWithoutTwoTopLines = secondNewlineIndex === -1 ? "" : stack.slice(secondNewlineIndex + 1);
-                if (!String(err.stack).endsWith(stackWithoutTwoTopLines)) {
-                  err.stack += "\n" + stack;
+                const duplicateCheckSuffix = secondNewlineIndex === -1 ? stack : stack.slice(secondNewlineIndex + 1);
+                const currentStack = String(err.stack);
+                const causeIndex = getCauseStackIndex(err, currentStack);
+                const stackHead = causeIndex === -1 ? currentStack : currentStack.slice(0, causeIndex);
+                const causeSection = causeIndex === -1 ? "" : currentStack.slice(causeIndex);
+                if (!stackHead.endsWith(duplicateCheckSuffix)) {
+                  err.stack = stackHead + "\n" + stack + causeSection;
                 }
               }
             } catch (e) {
@@ -262612,7 +262448,8 @@ var require_axios = __commonJS({
             clarifyTimeoutError: validators.transitional(validators.boolean),
             legacyInterceptorReqResOrdering: validators.transitional(validators.boolean),
             advertiseZstdAcceptEncoding: validators.transitional(validators.boolean),
-            validateStatusUndefinedResolves: validators.transitional(validators.boolean)
+            validateStatusUndefinedResolves: validators.transitional(validators.boolean),
+            encodeBasicAuthUsername: validators.transitional(validators.boolean)
           }, false);
         }
         if (paramsSerializer != null) {
@@ -262628,7 +262465,7 @@ var require_axios = __commonJS({
           }
         }
         if (config2.allowAbsoluteUrls !== void 0) ;
-        else if (this.defaults.allowAbsoluteUrls !== void 0) {
+        else if (utils$1.hasOwnProp(this.defaults, "allowAbsoluteUrls") && this.defaults.allowAbsoluteUrls !== void 0) {
           config2.allowAbsoluteUrls = this.defaults.allowAbsoluteUrls;
         } else {
           config2.allowAbsoluteUrls = true;
@@ -262638,9 +262475,13 @@ var require_axios = __commonJS({
           withXsrfToken: validators.spelling("withXSRFToken")
         }, true);
         config2.method = (utils$1.getSafeProp(config2, "method") || utils$1.getSafeProp(this.defaults, "method") || "get").toLowerCase();
-        let contextHeaders = headers && utils$1.merge(headers.common, headers[config2.method]);
+        const commonHeaders = utils$1.getSafeProp(headers, "common");
+        const methodHeaders = utils$1.getSafeProp(headers, config2.method);
+        const contextHeaders = headers && utils$1.merge(isHeadersBucket(commonHeaders) ? commonHeaders : void 0, isHeadersBucket(methodHeaders) ? methodHeaders : void 0);
         headers && utils$1.forEach(methodList.concat("common"), (method) => {
-          delete headers[method];
+          if (isHeadersBucket(utils$1.getSafeProp(headers, method))) {
+            delete headers[method];
+          }
         });
         config2.headers = AxiosHeaders.concat(contextHeaders, headers);
         const requestInterceptorChain = [];
@@ -262715,12 +262556,13 @@ var require_axios = __commonJS({
       }
       getUri(config2) {
         config2 = mergeConfig(this.defaults, config2);
+        assertValidRequestUrl(config2, () => adapters.getAdapter(config2.adapter || defaults.adapter, config2));
         const fullPath = buildFullPath(config2.baseURL, config2.url, config2.allowAbsoluteUrls, config2);
         return buildURL(fullPath, config2.params, config2.paramsSerializer);
       }
     };
     utils$1.forEach(["delete", "get", "head", "options"], function forEachMethodNoData(method) {
-      Axios.prototype[method] = function(url2, config2) {
+      Axios.prototype[method] = async function(url2, config2) {
         return this.request(mergeConfig(config2 || {}, {
           method,
           url: url2,
@@ -262730,7 +262572,7 @@ var require_axios = __commonJS({
     });
     utils$1.forEach(["post", "put", "patch", "query"], function forEachMethodWithData(method) {
       function generateHTTPMethod(isForm) {
-        return function httpMethod(url2, data, config2) {
+        return async function httpMethod(url2, data, config2) {
           return this.request(mergeConfig(config2 || {}, {
             method,
             headers: isForm ? {
@@ -262943,7 +262785,7 @@ var require_axios = __commonJS({
       utils$1.extend(instance, context, null, {
         allOwnKeys: true
       });
-      instance.create = function create2(instanceConfig) {
+      instance.create = function create3(instanceConfig) {
         return createInstance(mergeConfig(defaultConfig, instanceConfig));
       };
       return instance;
@@ -262972,9 +262814,9 @@ var require_axios = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/config.json
+// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/config.json
 var require_config = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/config.json"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/config.json"(exports2, module2) {
     module2.exports = {
       resourceTypeMap: {
         "0": "R_SO_4_",
@@ -263005,9 +262847,9 @@ var require_config = __commonJS({
   }
 });
 
-// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/ncbl.js
+// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/ncbl.js
 var require_ncbl = __commonJS({
-  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/ncbl.js"(exports2, module2) {
+  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/ncbl.js"(exports2, module2) {
     var crypto2 = require("crypto");
     var zlib = require("zlib");
     var axios = require_axios();
@@ -263921,7 +263763,7 @@ var require_artist_songs2 = __commonJS({
       return normalized;
     }
     function wrapCreate2(createLegacy, artistSongs2, request, songItem, playbackReporter2) {
-      return function create2(host, options) {
+      return function create3(host, options) {
         const plugin = createLegacy(host, options);
         const dispatch = plugin.dispatchNative.bind(plugin);
         const dispatchRoute = typeof plugin.dispatchRoute === "function" ? plugin.dispatchRoute.bind(plugin) : null;
@@ -264075,6 +263917,140 @@ var require_mv_quality = __commonJS({
   }
 });
 
+// sources/netease/podcast.cjs
+var require_podcast = __commonJS({
+  "sources/netease/podcast.cjs"(exports2, module2) {
+    "use strict";
+    var PREFIX = "podcast:";
+    var PAGE_LIMIT = 30;
+    var text = (value) => value === void 0 || value === null ? "" : String(value);
+    function isPodcastRef2(ref) {
+      return Boolean(ref) && typeof ref.id === "string" && ref.id.startsWith(PREFIX);
+    }
+    function radioIdFromRef(ref) {
+      return String(ref.id).slice(PREFIX.length);
+    }
+    function radioEntity(provider, radio) {
+      if (!radio || !radio.id) {
+        return null;
+      }
+      const creator = radio.creator || {};
+      const entity = {
+        provider,
+        kind: "playlist",
+        id: PREFIX + text(radio.id),
+        key: provider + ":playlist:" + PREFIX + text(radio.id),
+        title: text(radio.name) || "\u672A\u547D\u540D\u64AD\u5BA2",
+        artist: text(creator.nickname),
+        artists: creator.userId ? [{ id: text(creator.userId), name: text(creator.nickname) }] : [],
+        cover: text(radio.picUrl || radio.picURL || radio.coverUrl),
+        trackCount: Math.max(0, Number(radio.programCount) || 0),
+        playCount: Math.max(0, Number(radio.playCount) || 0),
+        extensions: { podcast: true, radioId: text(radio.id) }
+      };
+      const description = text(radio.desc);
+      if (description) {
+        entity.description = description;
+      }
+      return entity;
+    }
+    function programTrack(provider, program) {
+      if (!program) {
+        return null;
+      }
+      const song = program.mainSong || {};
+      const id = text(song.id || program.mainSongId);
+      if (!id) {
+        return null;
+      }
+      const artists = Array.isArray(song.artists) ? song.artists : Array.isArray(song.ar) ? song.ar : [];
+      const album = song.album || song.al || {};
+      return {
+        provider,
+        kind: "song",
+        id,
+        key: provider + ":song:" + id,
+        title: text(program.name || song.name) || "\u672A\u547D\u540D\u8282\u76EE",
+        artist: text((artists[0] || {}).name),
+        artists: artists.map((artist) => ({ id: text(artist.id), name: text(artist.name) })),
+        album: text(album.name),
+        albumID: text(album.id),
+        cover: text(program.coverUrl || program.blurCoverUrl || album.picUrl),
+        duration: Math.max(0, Number(program.duration) || 0),
+        extensions: {
+          podcast: true,
+          programId: text(program.id),
+          radioId: text((program.radio || {}).id)
+        }
+      };
+    }
+    function upstreamFailure(error, body, fallback) {
+      const failure = new Error(fallback);
+      failure.code = body && body.code || error && error.status || 503;
+      if (body && body.code === 301) {
+        failure.authExpired = true;
+      }
+      return failure;
+    }
+    function createPodcastSupport2({ provider, request, djHot: djHot2, djProgram: djProgram2, djDetail: djDetail2 }) {
+      async function read(query, module3, fallback) {
+        const response = await module3(query, request);
+        const body = response && response.body ? response.body : {};
+        if (response && response.status !== 200 || body.code !== 200) {
+          throw upstreamFailure(response, body, fallback);
+        }
+        return { body, cookie: response.cookie };
+      }
+      async function discover(offset, host) {
+        const start = Math.max(0, Number(offset) || 0);
+        const { body, cookie } = await read(
+          { limit: PAGE_LIMIT, offset: start },
+          djHot2,
+          "\u8BFB\u53D6\u64AD\u5BA2\u5217\u8868\u5931\u8D25"
+        );
+        if (cookie && cookie.length) {
+          host.acceptCookies(JSON.stringify(cookie));
+        }
+        const raw = Array.isArray(body.djRadios) ? body.djRadios : [];
+        const items = raw.map((radio) => radioEntity(provider, radio)).filter(Boolean);
+        const page = { items, rawCount: raw.length, more: raw.length >= PAGE_LIMIT };
+        if (Number.isSafeInteger(body.count) && body.count >= 0) {
+          page.total = body.count;
+          page.more = start + raw.length < body.count;
+        }
+        return page;
+      }
+      async function detail(ref, host) {
+        const rid = radioIdFromRef(ref);
+        if (!/^[0-9]{1,20}$/.test(rid)) {
+          const error = new Error("\u64AD\u5BA2\u6807\u8BC6\u65E0\u6548");
+          error.code = 400;
+          throw error;
+        }
+        const [info, programs] = await Promise.all([
+          read({ rid }, djDetail2, "\u8BFB\u53D6\u64AD\u5BA2\u4FE1\u606F\u5931\u8D25").catch(() => null),
+          read({ rid, limit: 100, offset: 0, asc: false }, djProgram2, "\u8BFB\u53D6\u64AD\u5BA2\u8282\u76EE\u5931\u8D25")
+        ]);
+        if (programs.cookie && programs.cookie.length) {
+          host.acceptCookies(JSON.stringify(programs.cookie));
+        }
+        const radio = info && info.body.djRadio || (programs.body.programs[0] || {}).radio || {};
+        const entity = radioEntity(provider, { ...radio, id: radio.id || rid });
+        if (!entity) {
+          const error = new Error("\u64AD\u5BA2\u5DF2\u4E0D\u53EF\u8BFB\u53D6");
+          error.code = 404;
+          throw error;
+        }
+        const raw = Array.isArray(programs.body.programs) ? programs.body.programs : [];
+        const tracks = raw.map((program) => programTrack(provider, program)).filter(Boolean);
+        return [entity, tracks, tracks.map((track) => track.id)];
+      }
+      return { discover, detail };
+    }
+    module2.exports = { createPodcastSupport: createPodcastSupport2, isPodcastRef: isPodcastRef2, radioEntity, programTrack };
+  }
+});
+
 // sources/netease/index.mjs
 var index_exports = {};
 __export(index_exports, {
@@ -264083,6 +264059,9 @@ __export(index_exports, {
 module.exports = __toCommonJS(index_exports);
 var import_legacy = __toESM(require_legacy(), 1);
 var import_artist_songs = __toESM(require_artist_songs(), 1);
+var import_dj_hot = __toESM(require_dj_hot(), 1);
+var import_dj_program = __toESM(require_dj_program(), 1);
+var import_dj_detail = __toESM(require_dj_detail(), 1);
 var import_relay_play_state_submit = __toESM(require_relay_play_state_submit(), 1);
 var import_playlist_update_playcount = __toESM(require_playlist_update_playcount(), 1);
 var import_ncbl = __toESM(require_ncbl(), 1);
@@ -264091,6 +264070,7 @@ var import_system_proxy = __toESM(require_system_proxy(), 1);
 var import_playback_report = __toESM(require_playback_report(), 1);
 var import_artist_songs2 = __toESM(require_artist_songs2(), 1);
 var import_mv_quality = __toESM(require_mv_quality(), 1);
+var import_podcast = __toESM(require_podcast(), 1);
 import_legacy.default.__rhine.Api.prototype.mv = import_mv_quality.resolveMv;
 var playbackReporter = (0, import_playback_report.createPlaybackReporter)({
   ncbl: import_ncbl.default,
@@ -264102,13 +264082,36 @@ var playbackReporter = (0, import_playback_report.createPlaybackReporter)({
   createProxyAgent: import_legacy.default.__rhine.createProxyAgent,
   systemProxy: import_system_proxy.default
 });
-var create = (0, import_artist_songs2.wrapCreate)(
+var podcast = (0, import_podcast.createPodcastSupport)({
+  provider: "netease",
+  request: import_legacy.default.__rhine.request,
+  djHot: import_dj_hot.default,
+  djProgram: import_dj_program.default,
+  djDetail: import_dj_detail.default
+});
+var baseCreate = (0, import_artist_songs2.wrapCreate)(
   import_legacy.default.create,
   import_artist_songs.default,
   import_legacy.default.__rhine.request,
   import_legacy.default.__rhine.songItem,
   playbackReporter
 );
+var create = function create2(host, options) {
+  const plugin = baseCreate(host, options);
+  const dispatch = plugin.dispatchNative.bind(plugin);
+  return {
+    ...plugin,
+    async dispatchNative(operation, args = []) {
+      if (operation === "discover" && args[0] === "podcast") {
+        return podcast.discover(args[1], host);
+      }
+      if (operation === "detail" && (0, import_podcast.isPodcastRef)(args[0])) {
+        return podcast.detail(args[0], host);
+      }
+      return dispatch(operation, args);
+    }
+  };
+};
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   create
@@ -264848,5 +264851,5 @@ mime-types/index.js:
    *)
 
 axios/dist/node/axios.cjs:
-  (*! Axios v1.20.0 Copyright (c) 2026 Matt Zabriskie and contributors *)
+  (*! Axios v1.22.0 Copyright (c) 2026 Matt Zabriskie and contributors *)
 */
