@@ -1,0 +1,392 @@
+{
+    "schemaVersion": 2,
+    "apiVersion": "2.1",
+    "id": "rymusic",
+    "version": "0.5.2",
+    "kind": "third-party",
+    "publisher": "ranrylios",
+    "requiresClient": ">=0.4.0",
+    "requiresHost": ">=2.0 <3.0",
+    "requiresHostFeatures": {
+        "operations": [
+            "search",
+            "suggest",
+            "resolveLink",
+            "songs",
+            "detail",
+            "trackPage",
+            "playback",
+            "preview",
+            "lyrics",
+            "account",
+            "loginBegin",
+            "loginPoll",
+            "loginCancel",
+            "logout",
+            "userPlaylists",
+            "likedIDs",
+            "likedSongs",
+            "likedState",
+            "discover",
+            "categories",
+            "mutate",
+            "mv",
+            "mvVersions",
+            "capabilities"
+        ],
+        "capabilities": [
+            "search",
+            "suggest",
+            "resolveLink",
+            "detail",
+            "playback",
+            "preview",
+            "lyrics",
+            "account",
+            "login",
+            "discover",
+            "categories",
+            "userPlaylists",
+            "likedSongs",
+            "mv",
+            "alternativeSource"
+        ]
+    },
+    "license": "MIT",
+    "attribution": "Bundles youtubei.js (MIT), puppeteer-core (Apache-2.0), and undici (MIT).",
+    "sbom": "sbom.cdx.json",
+    "entry": {
+        "file": "plugin.cjs",
+        "sha256": "25fb10833fbda19da1e1366b54a8193e49c49194d47f33b05584e050b36a7903",
+        "size": 5294555
+    },
+    "runtime": {
+        "platforms": [
+            "windows",
+            "macos",
+            "linux"
+        ],
+        "hosting": [
+            "module",
+            "worker"
+        ],
+        "sourceEntry": "src/index.mjs",
+        "bundled": true,
+        "env": {
+            "RHINE_RYMUSIC_DATA_DIR": "$dataDir",
+            "RHINE_BROWSER_PREFERENCE": "$variant"
+        }
+    },
+    "credentials": {
+        "namespace": "rymusic",
+        "shape": "opaque",
+        "variants": [
+            {
+                "id": "auto",
+                "label": "自动选择浏览器"
+            },
+            {
+                "id": "chrome",
+                "label": "Chrome"
+            },
+            {
+                "id": "edge",
+                "label": "Edge"
+            },
+            {
+                "id": "brave",
+                "label": "Brave"
+            },
+            {
+                "id": "chromium",
+                "label": "Chromium"
+            }
+        ],
+        "variantPreference": "rymusic-browser",
+        "auth": {
+            "anyOf": [
+                {
+                    "cookie": "SESSDATA"
+                },
+                {
+                    "cookie": "YT_OAUTH_AUTH"
+                }
+            ],
+            "expiredCodes": [
+                401
+            ]
+        }
+    },
+    "display": {
+        "name": "B站 & YouTube",
+        "label": "RYMUSIC",
+        "detail": "聚合 B 站与 YouTube 的统一搜索、播放、点赞与跨平台歌单插件",
+        "order": 25
+    },
+    "library": {
+        "columns": [
+            "搜索结果",
+            "喜欢的歌曲",
+            "我的歌单",
+            "收藏歌单"
+        ],
+        "lanes": 4,
+        "likedModel": "likedSongs",
+        "playlistNameMaxLength": 60,
+        "playlistEditableRule": "owned"
+    },
+    "search": {
+        "enabled": true,
+        "maxQueryLength": 120,
+        "suggest": true,
+        "parseLinks": true
+    },
+    "quality": {
+        "default": "hq",
+        "options": [
+            {
+                "id": "hires",
+                "label": "B 站原版 · Hi-Res FLAC",
+                "tier": "hires"
+            },
+            {
+                "id": "dolby",
+                "label": "B 站原版 · 杜比全景声",
+                "tier": "hires"
+            },
+            {
+                "id": "lossless",
+                "label": "B 站原版 · 192K AAC",
+                "tier": "lossless"
+            },
+            {
+                "id": "hq",
+                "label": "B 站原版 · 132K 高清",
+                "tier": "hq"
+            },
+            {
+                "id": "bili-live",
+                "label": "B 站 Live 现场优先",
+                "tier": "hq"
+            },
+            {
+                "id": "yt-first",
+                "label": "YouTube 音频流优先",
+                "tier": "hq"
+            },
+            {
+                "id": "standard",
+                "label": "标准 64K 省流",
+                "tier": "standard"
+            }
+        ],
+        "aliases": {
+            "best": "hires"
+        }
+    },
+    "login": {
+        "required": false,
+        "methods": [
+            {
+                "id": "qr",
+                "type": "qr",
+                "label": "B 站扫码登录"
+            },
+            {
+                "id": "yt-device",
+                "type": "qr",
+                "label": "YouTube 设备授权"
+            }
+        ],
+        "pollIntervalMs": 2000,
+        "pollTimeoutMs": 300000,
+        "failureMessages": {
+            "expired": "授权已过期，请重新生成"
+        }
+    },
+    "discover": {
+        "enabled": true,
+        "defaultTab": "music",
+        "tabs": [
+            {
+                "id": "music",
+                "label": "B 站音乐榜"
+            },
+            {
+                "id": "popular",
+                "label": "B 站综合热门"
+            },
+            {
+                "id": "youtube",
+                "label": "YouTube 音乐"
+            }
+        ]
+    },
+    "capabilities": {
+        "search": true,
+        "suggest": true,
+        "resolveLink": true,
+        "detail": true,
+        "playback": true,
+        "preview": true,
+        "lyrics": true,
+        "account": true,
+        "login": true,
+        "vip": false,
+        "discover": true,
+        "categories": true,
+        "userPlaylists": true,
+        "likedSongs": true,
+        "likedAlbums": false,
+        "mv": true,
+        "officialPlayback": false,
+        "alternativeSource": true,
+        "mutations": {
+            "likeSong": true,
+            "updatePlaylistTracks": true
+        },
+        "playlistManagement": {
+            "createPlaylist": true,
+            "renamePlaylist": true,
+            "deletePlaylist": true
+        }
+    },
+    "operations": {
+        "search": true,
+        "suggest": true,
+        "resolveLink": true,
+        "songs": true,
+        "detail": true,
+        "trackPage": true,
+        "playback": true,
+        "preview": true,
+        "lyrics": true,
+        "account": true,
+        "loginBegin": true,
+        "loginPoll": true,
+        "loginCancel": true,
+        "logout": true,
+        "userPlaylists": true,
+        "likedIDs": true,
+        "likedSongs": true,
+        "likedState": true,
+        "discover": true,
+        "categories": true,
+        "mutate": true,
+        "mv": true,
+        "mvVersions": true,
+        "capabilities": true
+    },
+    "lyrics": {
+        "sources": [
+            "rymusic"
+        ],
+        "fallback": [],
+        "matchMode": "fuzzy",
+        "rateLimitMs": 300,
+        "retryDelaysMs": []
+    },
+    "media": {
+        "hosts": [
+            "127.0.0.1",
+            "*.bilivideo.com",
+            "*.hdslb.com",
+            "*.akamaized.net",
+            "*.googlevideo.com"
+        ],
+        "alternativeHosts": [
+            "127.0.0.1",
+            "*.bilivideo.com",
+            "*.hdslb.com",
+            "*.akamaized.net",
+            "*.googlevideo.com"
+        ],
+        "coverHosts": [
+            "*.hdslb.com",
+            "i0.hdslb.com",
+            "i1.hdslb.com",
+            "i2.hdslb.com",
+            "i.ytimg.com",
+            "lh3.googleusercontent.com",
+            "yt3.ggpht.com",
+            "*.music.126.net",
+            "p1.music.126.net",
+            "p2.music.126.net",
+            "p3.music.126.net",
+            "p4.music.126.net",
+            "y.gtimg.cn"
+        ],
+        "allowHttp": true,
+        "schemePolicy": "http-or-https",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    },
+    "cache": {
+        "namespace": "rymusic",
+        "version": "0.5.2-1",
+        "ttlByOperation": {
+            "search": 300,
+            "detail": 600,
+            "songs": 1800,
+            "discover": 600,
+            "lyrics": 3600,
+            "playback": 0,
+            "preview": 0,
+            "mv": 0,
+            "likedSongs": 0,
+            "likedIDs": 0,
+            "likedState": 0,
+            "userPlaylists": 0
+        },
+        "diskOperations": [
+            "search"
+        ],
+        "disk": "guest",
+        "maxEntries": 64,
+        "invalidateOn": [
+            "login",
+            "logout",
+            "mutation"
+        ]
+    },
+    "links": {
+        "parse": true,
+        "patterns": [
+            "bilibili.com",
+            "b23.tv",
+            "youtube.com",
+            "youtu.be",
+            "music.youtube.com",
+            "music.163.com",
+            "y.music.163.com",
+            "y.qq.com",
+            "i.y.qq.com"
+        ]
+    },
+    "strings": {
+        "loginHint": "支持 B 站扫码登录与 YouTube 设备码授权，两者可单独或同时使用",
+        "scanHint": "请扫码确认登录（YouTube 授权也可在浏览器打开 google.com/device 完成）",
+        "accountNote": "B 站凭据、YouTube 令牌与本地跨平台喜欢/歌单均保存在本机"
+    },
+    "files": [
+        {
+            "path": "plugin.cjs",
+            "sha256": "25fb10833fbda19da1e1366b54a8193e49c49194d47f33b05584e050b36a7903",
+            "size": 5294555
+        },
+        {
+            "path": "LICENSE",
+            "sha256": "e2d3d6f65e1e85cb3d85758b91056dedc30acb02ba5a7bf7081cfa854c5d5041",
+            "size": 1066
+        },
+        {
+            "path": "THIRD-PARTY-NOTICES.md",
+            "sha256": "49914ee0b5f8b6370a74197106a77fdfce32f70589e7a2d2538d1bc1e5d1f8f7",
+            "size": 2317
+        },
+        {
+            "path": "sbom.cdx.json",
+            "sha256": "a67c457e7f4f8cee8aa44edeae15326cbbd43c651af23d5096229da38452e81b",
+            "size": 1474
+        }
+    ]
+}
