@@ -362,5 +362,12 @@
         },
         "officialAppUrl": "https://www.bilibili.com",
         "officialLabel": "哔哩哔哩"
-    }
+    },
+    "files": [
+        {
+            "path": "LICENSE",
+            "sha256": "076b9b1ab45f97dd01034cc0152600fba82892c5e0ccf00833c2a06913eddd75",
+            "size": 1075
+        }
+    ]
 }
