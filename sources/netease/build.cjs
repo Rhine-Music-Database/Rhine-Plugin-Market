@@ -98,7 +98,7 @@ const exposeLegacy = {
         });
         build.onResolve(
             {
-                filter: /^@neteasecloudmusicapienhanced\/api\/(?:module\/(?:artist_songs|dj_hot|dj_program|dj_detail|relay_play_state_submit|playlist_update_playcount)\.js|util\/(?:ncbl\.js|config\.json))$/,
+                filter: /^@neteasecloudmusicapienhanced\/api\/(?:module\/(?:artist_songs|dj_hot|dj_program|dj_detail|dj_radio_hot|dj_catelist|relay_play_state_submit|playlist_update_playcount)\.js|util\/(?:ncbl\.js|config\.json))$/,
             },
             (args) => {
                 const root = process.env.RHINE_PANEL_ROOT || process.cwd();

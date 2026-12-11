@@ -3,9 +3,11 @@
 /**
  * 网易云播客（电台/节目）到 Rhine 统一模型的映射。
  * 电台复用 playlist 条目，节目复用 song 条目，因此不需要宿主新增条目类型。
+ * 分类复用宿主的「分类」页：id 以 podcast: 前缀区分，名称带「播客 ·」。
  */
 
 const PREFIX = 'podcast:';
+const CATEGORY_PREFIX = 'podcast:';
 const PAGE_LIMIT = 30;
 
 const text = (value) => (value === undefined || value === null ? '' : String(value));
@@ -89,7 +91,15 @@ function upstreamFailure(error, body, fallback) {
     return failure;
 }
 
-function createPodcastSupport({ provider, request, djHot, djProgram, djDetail }) {
+function createPodcastSupport({
+    provider,
+    request,
+    djHot,
+    djProgram,
+    djDetail,
+    djRadioHot,
+    djCatelist,
+}) {
     async function read(query, module, fallback) {
         const response = await module(query, request);
         const body = response && response.body ? response.body : {};
@@ -99,6 +109,22 @@ function createPodcastSupport({ provider, request, djHot, djProgram, djDetail })
         return { body, cookie: response.cookie };
     }
 
+    function page(raw, start, total) {
+        const items = raw.map((radio) => radioEntity(provider, radio)).filter(Boolean);
+        const result = { items, rawCount: raw.length, more: raw.length >= PAGE_LIMIT };
+        if (Number.isSafeInteger(total) && total >= 0) {
+            result.total = total;
+            result.more = start + raw.length < total;
+        }
+        return result;
+    }
+
+    function acceptCookies(host, cookie) {
+        if (cookie && cookie.length) {
+            host.acceptCookies(JSON.stringify(cookie));
+        }
+    }
+
     async function discover(offset, host) {
         const start = Math.max(0, Number(offset) || 0);
         const { body, cookie } = await read(
@@ -106,17 +132,40 @@ function createPodcastSupport({ provider, request, djHot, djProgram, djDetail })
             djHot,
             '读取播客列表失败',
         );
-        if (cookie && cookie.length) {
-            host.acceptCookies(JSON.stringify(cookie));
-        }
+        acceptCookies(host, cookie);
         const raw = Array.isArray(body.djRadios) ? body.djRadios : [];
-        const items = raw.map((radio) => radioEntity(provider, radio)).filter(Boolean);
-        const page = { items, rawCount: raw.length, more: raw.length >= PAGE_LIMIT };
-        if (Number.isSafeInteger(body.count) && body.count >= 0) {
-            page.total = body.count;
-            page.more = start + raw.length < body.count;
+        return page(raw, start, body.count);
+    }
+
+    /** 播客分类混入宿主「分类」页，名称带「播客 ·」以免与歌单分类混淆。 */
+    async function categories(host) {
+        const { body, cookie } = await read({}, djCatelist, '读取播客分类失败');
+        acceptCookies(host, cookie);
+        const raw = Array.isArray(body.categories) ? body.categories : [];
+        return raw
+            .filter((category) => category && category.id !== undefined && category.name)
+            .map((category) => ({
+                id: CATEGORY_PREFIX + text(category.id),
+                name: '播客 · ' + text(category.name),
+            }));
+    }
+
+    async function discoverByCategory(offset, category, host) {
+        const cateId = text(category).slice(CATEGORY_PREFIX.length);
+        if (!/^[0-9]{1,20}$/.test(cateId)) {
+            const error = new Error('播客分类无效');
+            error.code = 400;
+            throw error;
         }
-        return page;
+        const start = Math.max(0, Number(offset) || 0);
+        const { body, cookie } = await read(
+            { cateId, limit: PAGE_LIMIT, offset: start },
+            djRadioHot,
+            '读取播客分类电台失败',
+        );
+        acceptCookies(host, cookie);
+        const raw = Array.isArray(body.djRadios) ? body.djRadios : [];
+        return page(raw, start);
     }
 
     async function detail(ref, host) {
@@ -130,9 +179,7 @@ function createPodcastSupport({ provider, request, djHot, djProgram, djDetail })
             read({ rid }, djDetail, '读取播客信息失败').catch(() => null),
             read({ rid, limit: 100, offset: 0, asc: false }, djProgram, '读取播客节目失败'),
         ]);
-        if (programs.cookie && programs.cookie.length) {
-            host.acceptCookies(JSON.stringify(programs.cookie));
-        }
+        acceptCookies(host, programs.cookie);
         const radio = (info && info.body.djRadio) || (programs.body.programs[0] || {}).radio || {};
         const entity = radioEntity(provider, { ...radio, id: radio.id || rid });
         if (!entity) {
@@ -145,7 +192,46 @@ function createPodcastSupport({ provider, request, djHot, djProgram, djDetail })
         return [entity, tracks, tracks.map((track) => track.id)];
     }
 
-    return { discover, detail };
+    return { discover, categories, discoverByCategory, detail };
 }
 
-module.exports = { createPodcastSupport, isPodcastRef, radioEntity, programTrack };
+/** 在插件分派前拦截播客相关 operation，其余原样交给兼容基底。 */
+function wrapDispatch(plugin, host, support) {
+    const dispatch = plugin.dispatchNative.bind(plugin);
+    return {
+        ...plugin,
+        async dispatchNative(operation, args = []) {
+            if (operation === 'discover') {
+                if (args[0] === 'podcast') {
+                    return support.discover(args[1], host);
+                }
+                if (args[0] === 'categories' && typeof args[2] === 'string' &&
+                    args[2].startsWith(CATEGORY_PREFIX)) {
+                    return support.discoverByCategory(args[1], args[2], host);
+                }
+            }
+            if (operation === 'categories') {
+                const base = await dispatch(operation, args);
+                try {
+                    const extra = await support.categories(host);
+                    return [...(Array.isArray(base) ? base : []), ...extra];
+                } catch {
+                    return base;
+                }
+            }
+            if (operation === 'detail' && isPodcastRef(args[0])) {
+                return support.detail(args[0], host);
+            }
+            return dispatch(operation, args);
+        },
+    };
+}
+
+module.exports = {
+    createPodcastSupport,
+    wrapDispatch,
+    isPodcastRef,
+    radioEntity,
+    programTrack,
+    CATEGORY_PREFIX,
+};

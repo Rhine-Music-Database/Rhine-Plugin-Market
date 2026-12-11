@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
     createPodcastSupport,
+    wrapDispatch,
     isPodcastRef,
     radioEntity,
     programTrack,
@@ -235,4 +236,138 @@ test('节目读取失败时 detail 报错而不是返回半截数据', async () 
         assert.equal(error.authExpired, true);
         return true;
     });
+});
+
+function supportWith(overrides = {}) {
+    return createPodcastSupport({
+        provider: PROVIDER,
+        request: async () => ({}),
+        djHot: ok({ code: 200, djRadios: [] }),
+        djProgram: ok({ code: 200, programs: [] }),
+        djDetail: ok({ code: 200, djRadio: radio() }),
+        djRadioHot: ok({ code: 200, djRadios: [radio()] }),
+        djCatelist: ok({
+            code: 200,
+            categories: [
+                { id: 3, name: '情感' },
+                { id: 4, name: '新闻' },
+            ],
+        }),
+        ...overrides,
+    });
+}
+
+test('categories 返回带「播客 ·」前缀的分类并回写 cookie', async () => {
+    const host = fakeHost();
+    const support = supportWith({
+        djCatelist: ok(
+            {
+                code: 200,
+                categories: [
+                    { id: 3, name: '情感' },
+                    { id: 4, name: '新闻' },
+                ],
+            },
+            [{ c: 'd' }],
+        ),
+    });
+    const list = await support.categories(host);
+    assert.deepEqual(list, [
+        { id: 'podcast:3', name: '播客 · 情感' },
+        { id: 'podcast:4', name: '播客 · 新闻' },
+    ]);
+    assert.deepEqual(host.accepted, [[{ c: 'd' }]]);
+});
+
+test('categories 过滤缺少 id 或名称的分类', async () => {
+    const host = fakeHost();
+    const support = supportWith({
+        djCatelist: ok({
+            code: 200,
+            categories: [{ id: 3, name: '情感' }, { id: undefined, name: '坏数据' }, { id: 5 }, null],
+        }),
+    });
+    const list = await support.categories(host);
+    assert.deepEqual(list, [{ id: 'podcast:3', name: '播客 · 情感' }]);
+});
+
+test('categories 上游失败抛业务错误', async () => {
+    const host = fakeHost();
+    const support = supportWith({
+        djCatelist: async () => ({ status: 200, body: { code: 400 } }),
+    });
+    await assert.rejects(() => support.categories(host), (error) => {
+        assert.equal(error.code, 400);
+        return true;
+    });
+});
+
+test('discoverByCategory 返回分类电台分页', async () => {
+    const host = fakeHost();
+    const support = supportWith({
+        djRadioHot: ok({ code: 200, djRadios: [radio(), radio({ id: 2, name: 'B' })] }),
+    });
+    const page = await support.discoverByCategory(0, 'podcast:3', host);
+    assert.equal(page.items.length, 2);
+    assert.equal(page.rawCount, 2);
+    assert.equal(page.more, false);
+});
+
+test('discoverByCategory 拒绝非法分类标识', async () => {
+    const host = fakeHost();
+    const support = supportWith();
+    await assert.rejects(() => support.discoverByCategory(0, 'podcast:abc', host), (error) => {
+        assert.equal(error.code, 400);
+        return true;
+    });
+});
+
+test('wrapDispatch 只拦截播客相关调用', async () => {
+    const host = fakeHost();
+    const base = { async dispatchNative(operation, args) { return { base: operation, args }; } };
+    const support = {
+        discover: async (offset) => ({ podcastDiscover: offset }),
+        categories: async () => [{ id: 'podcast:3', name: '播客 · 情感' }],
+        discoverByCategory: async (offset, category) => ({ podcastCategory: category }),
+        detail: async (ref) => ['podcast-detail', ref.id],
+    };
+    const plugin = wrapDispatch(base, host, support);
+
+    assert.deepEqual(await plugin.dispatchNative('discover', ['podcast', 30, '全部']), {
+        podcastDiscover: 30,
+    });
+    assert.deepEqual(await plugin.dispatchNative('discover', ['categories', 0, 'podcast:3']), {
+        podcastCategory: 'podcast:3',
+    });
+    assert.deepEqual(await plugin.dispatchNative('discover', ['categories', 0, '流行']), {
+        base: 'discover',
+        args: ['categories', 0, '流行'],
+    });
+    assert.deepEqual(await plugin.dispatchNative('detail', [{ id: 'podcast:1' }]), [
+        'podcast-detail',
+        'podcast:1',
+    ]);
+    assert.deepEqual(await plugin.dispatchNative('detail', [{ id: '123', kind: 'song' }]), {
+        base: 'detail',
+        args: [{ id: '123', kind: 'song' }],
+    });
+});
+
+test('wrapDispatch 合并分类并在播客分类失败时保留原分类', async () => {
+    const host = fakeHost();
+    const base = [{ id: '流行', name: '流行' }];
+    const good = wrapDispatch({ async dispatchNative() { return base; } }, host, {
+        categories: async () => [{ id: 'podcast:3', name: '播客 · 情感' }],
+    });
+    assert.deepEqual(await good.dispatchNative('categories', []), [
+        ...base,
+        { id: 'podcast:3', name: '播客 · 情感' },
+    ]);
+
+    const failing = wrapDispatch({ async dispatchNative() { return base; } }, host, {
+        categories: async () => {
+            throw new Error('上游失败');
+        },
+    });
+    assert.deepEqual(await failing.dispatchNative('categories', []), base);
 });

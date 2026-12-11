@@ -244899,6 +244899,31 @@ var require_dj_detail = __commonJS({
   }
 });
 
+// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_radio_hot.js
+var require_dj_radio_hot = __commonJS({
+  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_radio_hot.js"(exports2, module2) {
+    var createOption = require_option();
+    module2.exports = (query, request) => {
+      const data = {
+        cateId: query.cateId,
+        limit: query.limit || 30,
+        offset: query.offset || 0
+      };
+      return request(`/api/djradio/hot`, data, createOption(query, "weapi"));
+    };
+  }
+});
+
+// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_catelist.js
+var require_dj_catelist = __commonJS({
+  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_catelist.js"(exports2, module2) {
+    var createOption = require_option();
+    module2.exports = (query, request) => {
+      return request(`/api/djradio/category/get`, {}, createOption(query, "weapi"));
+    };
+  }
+});
+
 // ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/relay_play_state_submit.js
 var require_relay_play_state_submit = __commonJS({
   "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/relay_play_state_submit.js"(exports2, module2) {
@@ -263922,9 +263947,10 @@ var require_podcast = __commonJS({
   "sources/netease/podcast.cjs"(exports2, module2) {
     "use strict";
     var PREFIX = "podcast:";
+    var CATEGORY_PREFIX = "podcast:";
     var PAGE_LIMIT = 30;
     var text = (value) => value === void 0 || value === null ? "" : String(value);
-    function isPodcastRef2(ref) {
+    function isPodcastRef(ref) {
       return Boolean(ref) && typeof ref.id === "string" && ref.id.startsWith(PREFIX);
     }
     function radioIdFromRef(ref) {
@@ -263992,7 +264018,15 @@ var require_podcast = __commonJS({
       }
       return failure;
     }
-    function createPodcastSupport2({ provider, request, djHot: djHot2, djProgram: djProgram2, djDetail: djDetail2 }) {
+    function createPodcastSupport2({
+      provider,
+      request,
+      djHot: djHot2,
+      djProgram: djProgram2,
+      djDetail: djDetail2,
+      djRadioHot: djRadioHot2,
+      djCatelist: djCatelist2
+    }) {
       async function read(query, module3, fallback) {
         const response = await module3(query, request);
         const body = response && response.body ? response.body : {};
@@ -264001,6 +264035,20 @@ var require_podcast = __commonJS({
         }
         return { body, cookie: response.cookie };
       }
+      function page(raw, start, total) {
+        const items = raw.map((radio) => radioEntity(provider, radio)).filter(Boolean);
+        const result2 = { items, rawCount: raw.length, more: raw.length >= PAGE_LIMIT };
+        if (Number.isSafeInteger(total) && total >= 0) {
+          result2.total = total;
+          result2.more = start + raw.length < total;
+        }
+        return result2;
+      }
+      function acceptCookies(host, cookie) {
+        if (cookie && cookie.length) {
+          host.acceptCookies(JSON.stringify(cookie));
+        }
+      }
       async function discover(offset, host) {
         const start = Math.max(0, Number(offset) || 0);
         const { body, cookie } = await read(
@@ -264008,17 +264056,35 @@ var require_podcast = __commonJS({
           djHot2,
           "\u8BFB\u53D6\u64AD\u5BA2\u5217\u8868\u5931\u8D25"
         );
-        if (cookie && cookie.length) {
-          host.acceptCookies(JSON.stringify(cookie));
-        }
+        acceptCookies(host, cookie);
         const raw = Array.isArray(body.djRadios) ? body.djRadios : [];
-        const items = raw.map((radio) => radioEntity(provider, radio)).filter(Boolean);
-        const page = { items, rawCount: raw.length, more: raw.length >= PAGE_LIMIT };
-        if (Number.isSafeInteger(body.count) && body.count >= 0) {
-          page.total = body.count;
-          page.more = start + raw.length < body.count;
+        return page(raw, start, body.count);
+      }
+      async function categories(host) {
+        const { body, cookie } = await read({}, djCatelist2, "\u8BFB\u53D6\u64AD\u5BA2\u5206\u7C7B\u5931\u8D25");
+        acceptCookies(host, cookie);
+        const raw = Array.isArray(body.categories) ? body.categories : [];
+        return raw.filter((category) => category && category.id !== void 0 && category.name).map((category) => ({
+          id: CATEGORY_PREFIX + text(category.id),
+          name: "\u64AD\u5BA2 \xB7 " + text(category.name)
+        }));
+      }
+      async function discoverByCategory(offset, category, host) {
+        const cateId = text(category).slice(CATEGORY_PREFIX.length);
+        if (!/^[0-9]{1,20}$/.test(cateId)) {
+          const error = new Error("\u64AD\u5BA2\u5206\u7C7B\u65E0\u6548");
+          error.code = 400;
+          throw error;
         }
-        return page;
+        const start = Math.max(0, Number(offset) || 0);
+        const { body, cookie } = await read(
+          { cateId, limit: PAGE_LIMIT, offset: start },
+          djRadioHot2,
+          "\u8BFB\u53D6\u64AD\u5BA2\u5206\u7C7B\u7535\u53F0\u5931\u8D25"
+        );
+        acceptCookies(host, cookie);
+        const raw = Array.isArray(body.djRadios) ? body.djRadios : [];
+        return page(raw, start);
       }
       async function detail(ref, host) {
         const rid = radioIdFromRef(ref);
@@ -264031,9 +264097,7 @@ var require_podcast = __commonJS({
           read({ rid }, djDetail2, "\u8BFB\u53D6\u64AD\u5BA2\u4FE1\u606F\u5931\u8D25").catch(() => null),
           read({ rid, limit: 100, offset: 0, asc: false }, djProgram2, "\u8BFB\u53D6\u64AD\u5BA2\u8282\u76EE\u5931\u8D25")
         ]);
-        if (programs.cookie && programs.cookie.length) {
-          host.acceptCookies(JSON.stringify(programs.cookie));
-        }
+        acceptCookies(host, programs.cookie);
         const radio = info && info.body.djRadio || (programs.body.programs[0] || {}).radio || {};
         const entity = radioEntity(provider, { ...radio, id: radio.id || rid });
         if (!entity) {
@@ -264045,9 +264109,45 @@ var require_podcast = __commonJS({
         const tracks = raw.map((program) => programTrack(provider, program)).filter(Boolean);
         return [entity, tracks, tracks.map((track) => track.id)];
       }
-      return { discover, detail };
+      return { discover, categories, discoverByCategory, detail };
     }
-    module2.exports = { createPodcastSupport: createPodcastSupport2, isPodcastRef: isPodcastRef2, radioEntity, programTrack };
+    function wrapDispatch2(plugin, host, support) {
+      const dispatch = plugin.dispatchNative.bind(plugin);
+      return {
+        ...plugin,
+        async dispatchNative(operation, args = []) {
+          if (operation === "discover") {
+            if (args[0] === "podcast") {
+              return support.discover(args[1], host);
+            }
+            if (args[0] === "categories" && typeof args[2] === "string" && args[2].startsWith(CATEGORY_PREFIX)) {
+              return support.discoverByCategory(args[1], args[2], host);
+            }
+          }
+          if (operation === "categories") {
+            const base = await dispatch(operation, args);
+            try {
+              const extra = await support.categories(host);
+              return [...Array.isArray(base) ? base : [], ...extra];
+            } catch {
+              return base;
+            }
+          }
+          if (operation === "detail" && isPodcastRef(args[0])) {
+            return support.detail(args[0], host);
+          }
+          return dispatch(operation, args);
+        }
+      };
+    }
+    module2.exports = {
+      createPodcastSupport: createPodcastSupport2,
+      wrapDispatch: wrapDispatch2,
+      isPodcastRef,
+      radioEntity,
+      programTrack,
+      CATEGORY_PREFIX
+    };
   }
 });
 
@@ -264062,6 +264162,8 @@ var import_artist_songs = __toESM(require_artist_songs(), 1);
 var import_dj_hot = __toESM(require_dj_hot(), 1);
 var import_dj_program = __toESM(require_dj_program(), 1);
 var import_dj_detail = __toESM(require_dj_detail(), 1);
+var import_dj_radio_hot = __toESM(require_dj_radio_hot(), 1);
+var import_dj_catelist = __toESM(require_dj_catelist(), 1);
 var import_relay_play_state_submit = __toESM(require_relay_play_state_submit(), 1);
 var import_playlist_update_playcount = __toESM(require_playlist_update_playcount(), 1);
 var import_ncbl = __toESM(require_ncbl(), 1);
@@ -264087,7 +264189,9 @@ var podcast = (0, import_podcast.createPodcastSupport)({
   request: import_legacy.default.__rhine.request,
   djHot: import_dj_hot.default,
   djProgram: import_dj_program.default,
-  djDetail: import_dj_detail.default
+  djDetail: import_dj_detail.default,
+  djRadioHot: import_dj_radio_hot.default,
+  djCatelist: import_dj_catelist.default
 });
 var baseCreate = (0, import_artist_songs2.wrapCreate)(
   import_legacy.default.create,
@@ -264097,20 +264201,7 @@ var baseCreate = (0, import_artist_songs2.wrapCreate)(
   playbackReporter
 );
 var create = function create2(host, options) {
-  const plugin = baseCreate(host, options);
-  const dispatch = plugin.dispatchNative.bind(plugin);
-  return {
-    ...plugin,
-    async dispatchNative(operation, args = []) {
-      if (operation === "discover" && args[0] === "podcast") {
-        return podcast.discover(args[1], host);
-      }
-      if (operation === "detail" && (0, import_podcast.isPodcastRef)(args[0])) {
-        return podcast.detail(args[0], host);
-      }
-      return dispatch(operation, args);
-    }
-  };
+  return (0, import_podcast.wrapDispatch)(baseCreate(host, options), host, podcast);
 };
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
