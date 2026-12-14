@@ -18,14 +18,17 @@ const baselineHashes = {
 
 /** 使用已锁定依赖构建市场插件，并保留可重建的兼容基底。 */
 async function build() {
-    const upstreamPath = path.join(panelRoot, 'MusicBridge', 'node_modules',
-        '@neteasecloudmusicapienhanced', 'api', 'package.json');
-    const upstream = JSON.parse(fs.readFileSync(upstreamPath, 'utf8'));
-    if (upstream.version !== '4.41.1') {
-        throw new Error('上游 API 版本与插件锁定版本不一致');
-    }
     const ids = process.argv.slice(2);
-    for (const id of ids.length ? ids : ['netease', 'qq']) {
+    const targets = ids.length ? ids : ['netease', 'qq'];
+    if (targets.includes('netease')) {
+        const upstreamPath = path.join(panelRoot, 'MusicBridge', 'node_modules',
+            '@neteasecloudmusicapienhanced', 'api', 'package.json');
+        const upstream = JSON.parse(fs.readFileSync(upstreamPath, 'utf8'));
+        if (upstream.version !== '4.41.1') {
+            throw new Error('上游 API 版本与插件锁定版本不一致');
+        }
+    }
+    for (const id of targets) {
         if (!Object.hasOwn(baselineHashes, id)) {
             throw new Error('未知插件：' + id);
         }

@@ -34,9 +34,130 @@ var __toESM2 = (mod, isNodeMode, target) => (target = mod != null ? __create2(__
 ));
 var __toCommonJS2 = (mod) => __copyProps2(__defProp2({}, "__esModule", { value: true }), mod);
 
-// sources/qq/legacy.cjs
+// ../RhineMarket/sources/qq/playlist.cjs
+var require_playlist = __commonJS2({
+  "../RhineMarket/sources/qq/playlist.cjs"(exports2, module2) {
+    "use strict";
+    var LIKED_PAGE_SIZE = 100;
+    var OWNED_PAGE_SIZE = 100;
+    var MAX_PAGES = 100;
+    async function loadLikedIDs2(api, _uid, valid = () => true) {
+      const ids = [];
+      const seen = /* @__PURE__ */ new Set();
+      let offset = 0;
+      for (let page = 0; page < MAX_PAGES; page += 1) {
+        const body = await api.request(
+          "/user/liked-songs",
+          { offset, limit: LIKED_PAGE_SIZE },
+          [200],
+          valid
+        );
+        const raw = Array.isArray(body?.songs) ? body.songs : [];
+        const rows = api.rows(raw);
+        let added = 0;
+        for (const song of rows) {
+          if (song?.id && !seen.has(song.id)) {
+            seen.add(song.id);
+            ids.push(song.id);
+            added += 1;
+          }
+        }
+        offset += raw.length;
+        const total = Number(body?.total);
+        if (!body?.more || !raw.length || Number.isSafeInteger(total) && total > 0 && offset >= total || added === 0) {
+          break;
+        }
+      }
+      return ids;
+    }
+    async function readOwnedPlaylistDetail2(api, value, valid = () => true) {
+      const songs = [];
+      const seen = /* @__PURE__ */ new Set();
+      let offset = 0;
+      let total = 0;
+      for (let page = 0; page < MAX_PAGES; page += 1) {
+        const body = await api.request(
+          "/user/playlist-detail",
+          { tid: value.id, offset, limit: OWNED_PAGE_SIZE },
+          [200],
+          valid
+        );
+        const raw = Array.isArray(body?.songs) ? body.songs : [];
+        const rows = api.rows(raw);
+        let added = 0;
+        for (const song of rows) {
+          if (song?.id && !seen.has(song.id)) {
+            seen.add(song.id);
+            songs.push(song);
+            added += 1;
+          }
+        }
+        const reportedTotal = Number(body?.total);
+        if (Number.isSafeInteger(reportedTotal) && reportedTotal >= 0) {
+          total = reportedTotal;
+        } else {
+          total = Math.max(total, songs.length);
+        }
+        offset += raw.length;
+        if (!body?.more || !raw.length || total > 0 && offset >= total || added === 0) {
+          break;
+        }
+      }
+      const trackCount = Math.max(total, songs.length);
+      return [{ ...value, trackCount }, songs, songs.map((song) => song.id)];
+    }
+    async function readPublicPlaylistDetail2(api, value, valid = () => true) {
+      const response = api.response(
+        await api.request("/getSongListDetail", { disstid: value.id }, [200], valid)
+      );
+      const detail2 = (Array.isArray(response.cdlist) ? response.cdlist[0] : null) || {};
+      const songs = api.rows(detail2.songlist);
+      const ids = songs.map((song) => song.id);
+      const trackCount = Math.max(Number(detail2.total_song_num ?? value.trackCount) || 0, songs.length);
+      return [
+        {
+          ...value,
+          description: detail2.desc || value.description,
+          trackCount
+        },
+        songs,
+        ids
+      ];
+    }
+    async function resolveSongListFallback(response, disstid, readWithCredential, readAlgorithmicPlaylist) {
+      if (!response || typeof response !== "object" || Array.isArray(response)) {
+        return null;
+      }
+      const unreadable = Number(response.code) === 10;
+      const cd0 = Array.isArray(response.cdlist) ? response.cdlist[0] : null;
+      const anonCount = Array.isArray(cd0?.songlist) ? cd0.songlist.length : 0;
+      const total = Number(cd0?.total_song_num);
+      const truncated = !unreadable && Number.isSafeInteger(total) && total > anonCount;
+      if (!unreadable && !truncated || !disstid || typeof readWithCredential !== "function") {
+        return null;
+      }
+      const fallback = await readAlgorithmicPlaylist(disstid, readWithCredential);
+      if (unreadable) {
+        return fallback;
+      }
+      const fallbackCount = Array.isArray(fallback?.cdlist?.[0]?.songlist) ? fallback.cdlist[0].songlist.length : 0;
+      return fallbackCount > anonCount ? fallback : null;
+    }
+    module2.exports = {
+      LIKED_PAGE_SIZE,
+      OWNED_PAGE_SIZE,
+      MAX_PAGES,
+      loadLikedIDs: loadLikedIDs2,
+      readOwnedPlaylistDetail: readOwnedPlaylistDetail2,
+      readPublicPlaylistDetail: readPublicPlaylistDetail2,
+      resolveSongListFallback
+    };
+  }
+});
+
+// ../RhineMarket/sources/qq/legacy.cjs
 var require_legacy = __commonJS2({
-  "sources/qq/legacy.cjs"(exports, module) {
+  "../RhineMarket/sources/qq/legacy.cjs"(exports, module) {
     var __create = Object.create;
     var __defProp = Object.defineProperty;
     var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -53780,8 +53901,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
               disstid: data.disstid
             });
             const disstid = (0, values_1.identifierOf)(data.disstid);
-            const unreadable = (0, values_1.isDictionary)(response) && (0, values_1.numberOf)(response.code) === ANONYMOUS_UNREADABLE_CODE;
-            const fallback = unreadable && disstid && readWithCredential ? await readAlgorithmicPlaylist(disstid, readWithCredential) : null;
+            const fallback = await require_playlist().resolveSongListFallback(response, disstid, readWithCredential, readAlgorithmicPlaylist);
             return {
               status: 200,
               body: {
@@ -80740,13 +80860,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         }
       };
     }
-    module.exports = { ...module.exports, __rhine: { singerSongs: require_catalog3().singerSongsResult, songItem: qqItem } };
+    module.exports = { ...module.exports, __rhine: { Api: QQAPI, singerSongs: require_catalog3().singerSongsResult, songItem: qqItem } };
   }
 });
 
-// sources/qq/artist-songs.cjs
+// ../RhineMarket/sources/qq/artist-songs.cjs
 var require_artist_songs = __commonJS2({
-  "sources/qq/artist-songs.cjs"(exports2, module2) {
+  "../RhineMarket/sources/qq/artist-songs.cjs"(exports2, module2) {
     "use strict";
     var PAGE_SIZE = 30;
     function wrapCreate2(createLegacy, singerSongs, songItem) {
@@ -80796,7 +80916,7 @@ var require_artist_songs = __commonJS2({
   }
 });
 
-// sources/qq/index.mjs
+// ../RhineMarket/sources/qq/index.mjs
 var index_exports2 = {};
 __export2(index_exports2, {
   create: () => create2
@@ -80804,6 +80924,17 @@ __export2(index_exports2, {
 module.exports = __toCommonJS2(index_exports2);
 var import_legacy = __toESM2(require_legacy(), 1);
 var import_artist_songs = __toESM2(require_artist_songs(), 1);
+var import_playlist = __toESM2(require_playlist(), 1);
+import_legacy.default.__rhine.Api.prototype.likedIDs = function likedIDs(uid, valid = () => true) {
+  return (0, import_playlist.loadLikedIDs)(this, uid, valid);
+};
+var legacyDetail = import_legacy.default.__rhine.Api.prototype.detail;
+import_legacy.default.__rhine.Api.prototype.detail = function detail(value, valid = () => true) {
+  if (value?.kind === "playlist" && !value.chart) {
+    return value.owned ? (0, import_playlist.readOwnedPlaylistDetail)(this, value, valid) : (0, import_playlist.readPublicPlaylistDetail)(this, value, valid);
+  }
+  return legacyDetail.call(this, value, valid);
+};
 var create2 = (0, import_artist_songs.wrapCreate)(import_legacy.default.create, import_legacy.default.__rhine.singerSongs, import_legacy.default.__rhine.songItem);
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
