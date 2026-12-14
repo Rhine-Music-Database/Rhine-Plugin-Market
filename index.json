@@ -6,7 +6,7 @@
             "name": "网易云音乐",
             "description": "搜索 · 个人音乐 · 推荐 · 播放 · 歌单编辑",
             "version": "2.1.8",
-            "publisher": "local-p1",
+            "publisher": "Rhine Lab",
             "license": "MIT",
             "path": "plugins/netease",
             "entry": {
@@ -46,7 +46,7 @@
             "name": "QQ 音乐",
             "description": "全类搜索 · 每日推荐 · 个人音乐 · 歌单编辑",
             "version": "2.0.2",
-            "publisher": "local-p1",
+            "publisher": "Rhine Lab",
             "license": "MIT",
             "path": "plugins/qq",
             "entry": {
@@ -69,7 +69,7 @@
             "name": "酷狗音乐",
             "description": "标准版 / 概念版 · 搜索 · 收藏 · 评论 · 播放",
             "version": "2.0.10",
-            "publisher": "local-p1",
+            "publisher": "Rhine Lab",
             "license": "MIT",
             "path": "plugins/kugou",
             "entry": {
@@ -92,7 +92,7 @@
             "name": "波点音乐",
             "description": "搜索 · 播放 · 歌词 · 歌单",
             "version": "0.1.8",
-            "publisher": "local",
+            "publisher": "Rhine Lab",
             "license": "MIT",
             "path": "plugins/bodian",
             "entry": {

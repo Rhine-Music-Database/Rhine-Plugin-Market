@@ -4,7 +4,7 @@
     "id": "qq",
     "version": "2.0.2",
     "kind": "official",
-    "publisher": "local-p1",
+    "publisher": "Rhine Lab",
     "requiresHost": ">=2.0 <3.0",
     "requiresClient": ">=1.3.25",
     "entry": {
