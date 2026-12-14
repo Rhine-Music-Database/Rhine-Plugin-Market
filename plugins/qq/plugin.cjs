@@ -34,9 +34,9 @@ var __toESM2 = (mod, isNodeMode, target) => (target = mod != null ? __create2(__
 ));
 var __toCommonJS2 = (mod) => __copyProps2(__defProp2({}, "__esModule", { value: true }), mod);
 
-// ../RhineMarket/sources/qq/playlist.cjs
+// sources/qq/playlist.cjs
 var require_playlist = __commonJS2({
-  "../RhineMarket/sources/qq/playlist.cjs"(exports2, module2) {
+  "sources/qq/playlist.cjs"(exports2, module2) {
     "use strict";
     var LIKED_PAGE_SIZE = 100;
     var OWNED_PAGE_SIZE = 100;
@@ -155,9 +155,9 @@ var require_playlist = __commonJS2({
   }
 });
 
-// ../RhineMarket/sources/qq/legacy.cjs
+// sources/qq/legacy.cjs
 var require_legacy = __commonJS2({
-  "../RhineMarket/sources/qq/legacy.cjs"(exports, module) {
+  "sources/qq/legacy.cjs"(exports, module) {
     var __create = Object.create;
     var __defProp = Object.defineProperty;
     var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -48711,6 +48711,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           return (0, values_1.dictionaryOf)(item.data);
         };
         exports2.callMusicu = callMusicu;
+        var callMusicuWithCodes = async (http, device, phase, module3, method, param, credential, overrides = {}, allowedCodes = []) => {
+          const credentialCookies = credential ? (0, exports2.credentialCookieHeader)(credential) : "";
+          const request = {
+            comm: (0, androidDevice_1.buildAndroidComm)(device, credential, overrides),
+            req_0: { module: module3, method, param }
+          };
+          const exact = hasExactInteger(param);
+          const response = await http.post(exports2.MUSICU_URL, exact ? (0, exports2.serializeWithExactIntegers)(request) : request, {
+            headers: {
+              "User-Agent": `QQMusic 14090008(android ${device.osRelease})`,
+              ...exact ? { "Content-Type": "application/json" } : {},
+              ...credentialCookies ? { Cookie: credentialCookies } : {}
+            }
+          });
+          const body = (0, values_1.dictionaryOf)(response.data);
+          const item = (0, values_1.dictionaryOf)(body.req_0);
+          const globalCode = (0, values_1.numberOf)(body.code) ?? 0;
+          const upstreamCode = (0, values_1.numberOf)(item.code);
+          logger_1.logger.info("qq-auth.upstream-result", {
+            phase,
+            httpStatus: response.status,
+            globalCode,
+            upstreamCode
+          });
+          if (!Object.keys(item).length || globalCode !== 0 || (upstreamCode ?? 0) !== 0 && !allowedCodes.includes(upstreamCode)) {
+            throw new QqProtocolError(phase, upstreamCode, globalCode, response.status);
+          }
+          return { code: upstreamCode ?? 0, data: (0, values_1.dictionaryOf)(item.data) };
+        };
+        exports2.callMusicuWithCodes = callMusicuWithCodes;
       }
     });
     var require_bootstrap = __commonJS({
@@ -51377,6 +51407,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         exports2.QR_CLAIM_MS = 60 * 1e3;
         var LOGIN_RATE_LIMITED_CODE = 104604;
         var isRateLimitedFailure = (details) => details.upstreamCode === LOGIN_RATE_LIMITED_CODE || details.upstreamHttpStatus === 429 || details.primaryFailure?.upstreamCode === LOGIN_RATE_LIMITED_CODE;
+        var PHONE_LOGIN_CODE_MESSAGES = {
+          20276: "QQ \u97F3\u4E50\u8981\u6C42\u5B8C\u6210\u5B89\u5168\u9A8C\u8BC1\uFF08\u6ED1\u5757\uFF09\uFF0C\u8BF7\u5B8C\u6210\u5B89\u5168\u9A8C\u8BC1\u540E\u91CD\u8BD5",
+          100001: "\u64CD\u4F5C\u8FC7\u4E8E\u9891\u7E41\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5",
+          104604: "\u64CD\u4F5C\u8FC7\u4E8E\u9891\u7E41\uFF0C\u8BF7\u7A0D\u540E\u518D\u8BD5",
+          1e3: "\u767B\u5F55\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u83B7\u53D6\u9A8C\u8BC1\u7801",
+          104401: "\u767B\u5F55\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u83B7\u53D6\u9A8C\u8BC1\u7801",
+          104400: "\u767B\u5F55\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u91CD\u65B0\u83B7\u53D6\u9A8C\u8BC1\u7801",
+          20261: "\u767B\u5F55\u53C2\u6570\u9519\u8BEF\uFF0C\u8BF7\u91CD\u65B0\u8F93\u5165\u624B\u673A\u53F7\u7801\u548C\u9A8C\u8BC1\u7801",
+          20271: "\u9A8C\u8BC1\u7801\u9519\u8BEF\uFF0C\u8BF7\u91CD\u65B0\u8F93\u5165",
+          20272: "\u8D26\u53F7\u7ED1\u5B9A\u5F02\u5E38\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5",
+          20274: "\u8D26\u53F7\u7ED1\u5B9A\u7F3A\u5931\uFF0C\u8BF7\u5148\u5B8C\u6210\u8D26\u53F7\u7ED1\u5B9A",
+          20277: "\u8D26\u53F7\u53D7\u9650\uFF0C\u6682\u65F6\u65E0\u6CD5\u767B\u5F55",
+          20278: "\u8D26\u53F7\u53D7\u9650\uFF0C\u6682\u65F6\u65E0\u6CD5\u767B\u5F55",
+          20279: "\u767B\u5F55\u8BBE\u5907\u6570\u91CF\u8D85\u9650\uFF0C\u8BF7\u5148\u79FB\u9664\u8BBE\u5907",
+          20450: "\u8D26\u53F7\u5DF2\u88AB\u5C01\u7981"
+        };
         var QrLoginServiceImpl = class {
           http;
           playbackHintsEnabled;
@@ -51947,6 +51993,75 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           }
           async resolveSession(token) {
             return this.authFor(token);
+          }
+          async sendPhoneAuthCode(phone) {
+            const number = String(phone ?? "").trim();
+            if (!/^1[0-9]{10}$/.test(number))
+              return { code: 400, message: "\u8BF7\u8F93\u5165\u6709\u6548\u7684\u624B\u673A\u53F7\u7801" };
+            try {
+              const device = this.deviceStore.get();
+              if (await (0, bootstrap_1.ensureQimei)(this.http, device, this.now()))
+                this.deviceStore.persist();
+              await (0, bootstrap_1.refreshAndroidSession)(this.http, device);
+              this.deviceStore.persist();
+              const result = await (0, musicuProtocol_1.callMusicuWithCodes)(this.http, device, "phone-auth-code", "music.login.LoginServer", "SendPhoneAuthCode", {
+                tmeAppid: "qqmusic",
+                areaCode: "86",
+                phoneNo: number
+              }, void 0, { tmeLoginMethod: 3 }, [20276, 100001]);
+              if (result.code === 0)
+                return { code: 200, message: "\u9A8C\u8BC1\u7801\u5DF2\u53D1\u9001\uFF0C\u8BF7\u67E5\u770B\u624B\u673A\u77ED\u4FE1" };
+              logger_1.logger.warn("qq-auth.phone-auth-code-failed", { upstreamCode: result.code });
+              if (result.code === 20276 || result.code === 100001)
+                return { code: result.code, message: PHONE_LOGIN_CODE_MESSAGES[result.code] };
+              return { code: result.code, message: "\u9A8C\u8BC1\u7801\u53D1\u9001\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" };
+            } catch (error) {
+              logger_1.logger.warn("qq-auth.phone-auth-code-error", {
+                phase: "phone-auth-code",
+                upstreamCode: error instanceof musicuProtocol_1.QqProtocolError ? error.upstreamCode : void 0
+              });
+              return { code: 502, message: "\u9A8C\u8BC1\u7801\u53D1\u9001\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" };
+            }
+          }
+          async submitPhoneLogin(phone, code) {
+            const number = String(phone ?? "").trim();
+            const captcha = String(code ?? "").trim();
+            if (!/^1[0-9]{10}$/.test(number) || !/^[0-9]{4,8}$/.test(captcha))
+              return { code: 400, message: "\u8BF7\u8F93\u5165\u624B\u673A\u53F7\u7801\u548C\u77ED\u4FE1\u9A8C\u8BC1\u7801" };
+            try {
+              const device = this.deviceStore.get();
+              if (await (0, bootstrap_1.ensureQimei)(this.http, device, this.now()))
+                this.deviceStore.persist();
+              await (0, bootstrap_1.refreshAndroidSession)(this.http, device);
+              this.deviceStore.persist();
+              const result = await (0, musicuProtocol_1.callMusicuWithCodes)(this.http, device, "phone-login", "music.login.LoginServer", "Login", {
+                code: captcha,
+                loginMode: 1,
+                phoneNo: number
+              }, void 0, { tmeLoginType: 0, tmeLoginMethod: 3 }, [20276, 100001, 104604, 1e3, 104401, 104400, 20261, 20271, 20272, 20274, 20277, 20278, 20279, 20450]);
+              if (result.code !== 0) {
+                logger_1.logger.warn("qq-auth.phone-login-failed", { upstreamCode: result.code });
+                return { code: result.code, message: PHONE_LOGIN_CODE_MESSAGES[result.code] ?? "\u767B\u5F55\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" };
+              }
+              const credential = (0, credentialWire_1.credentialFrom)(result.data, 0);
+              await (0, authenticatedReads_1.getLoginUserWithCredential)(this.http, device, credential);
+              const token = await this.sessionResolver.issue({
+                credential,
+                device: this.deviceStore.get(),
+                expiresAt: (0, authenticatedReads_1.authSessionExpiryAt)(credential, this.now())
+              });
+              logger_1.logger.info("qq-auth.phone-login-confirmed", {
+                hasCredential: true,
+                credentialLoginType: credential.loginType
+              });
+              return { code: 200, message: "\u767B\u5F55\u6210\u529F", token };
+            } catch (error) {
+              logger_1.logger.warn("qq-auth.phone-login-error", {
+                phase: "phone-login",
+                upstreamCode: error instanceof musicuProtocol_1.QqProtocolError ? error.upstreamCode : void 0
+              });
+              return { code: 502, message: "\u767B\u5F55\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" };
+            }
           }
           /**
            * `POST /login/refresh`. Resolving already runs the stored silent refresh, which keeps the same
@@ -52710,6 +52825,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           "/login/qr/cancel",
           "/login/status",
           "/login/channels",
+          "/login/phone/sms",
+          "/login/phone/login",
           "/logout",
           "/user/playlist/create",
           "/user/playlist/rename",
@@ -52860,7 +52977,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         var compactRecord = (record) => Object.fromEntries(Object.entries(record).filter(([, value]) => value !== void 0 && value !== null));
         var summarizeRequestContext = (ctx) => {
           const requestBody = ctx.request.body;
-          const queryExtras = ctx.path.startsWith("/login/qr/") ? /* @__PURE__ */ new Set(["key"]) : /* @__PURE__ */ new Set();
+          const queryExtras = ctx.path.startsWith("/login/qr/") ? /* @__PURE__ */ new Set(["key"]) : ctx.path.startsWith("/login/phone/") ? /* @__PURE__ */ new Set(["phone", "code"]) : /* @__PURE__ */ new Set();
           const query = redactRecord(ctx.query, queryExtras);
           const requestFields = (value) => Object.fromEntries(Object.entries(value).map(([key, item]) => [
             key,
@@ -57503,6 +57620,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         exports2.userVip = userVip;
       }
     });
+    var require_phoneLogin = __commonJS({
+      "MusicBridge/local-plugins/qq/node_modules/@yakult-green-tea/qq-music-api/dist/src/controllers/phoneLogin.js"(exports2) {
+        "use strict";
+        Object.defineProperty(exports2, "__esModule", { value: true });
+        exports2.phoneLogin = exports2.phoneSms = void 0;
+        var phoneSms = async (request) => {
+          const phone = request.queryRaw("phone");
+          try {
+            const result = await (await request.service()).sendPhoneAuthCode(phone);
+            return { status: 200, headers: {}, body: { code: result.code, message: result.message } };
+          } catch (error) {
+            return { status: 200, headers: {}, body: { code: 502, message: "\u9A8C\u8BC1\u7801\u53D1\u9001\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" } };
+          }
+        };
+        exports2.phoneSms = phoneSms;
+        var phoneLogin = async (request) => {
+          const phone = request.queryRaw("phone");
+          const code = request.queryRaw("code");
+          try {
+            const result = await (await request.service()).submitPhoneLogin(phone, code);
+            if (result.code === 200 && result.token) {
+              return {
+                status: 200,
+                headers: {},
+                body: { code: 200, message: "\u767B\u5F55\u6210\u529F", cookie: `qqmusic_session=${result.token}` }
+              };
+            }
+            return { status: 200, headers: {}, body: { code: result.code, message: result.message } };
+          } catch (error) {
+            return { status: 200, headers: {}, body: { code: 502, message: "\u767B\u5F55\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5" } };
+          }
+        };
+        exports2.phoneLogin = phoneLogin;
+      }
+    });
     var require_manifest = __commonJS({
       "MusicBridge/local-plugins/qq/node_modules/@yakult-green-tea/qq-music-api/dist/src/routes/manifest.js"(exports2) {
         "use strict";
@@ -57526,6 +57678,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         var loginRefresh_1 = require_loginRefresh();
         var loginStatus_1 = require_loginStatus();
         var logout_1 = require_logout();
+        var phoneLogin_1 = require_phoneLogin();
         var mediaCatalog_1 = require_mediaCatalog();
         var playlistManagement_1 = require_playlistManagement2();
         var playlistTracks_1 = require_playlistTracks2();
@@ -57664,6 +57817,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             path: "/login/channels",
             category: "Login",
             handler: loginChannels_1.loginChannels
+          },
+          {
+            name: "phoneSms",
+            method: "GET",
+            path: "/login/phone/sms",
+            category: "Login",
+            handler: phoneLogin_1.phoneSms,
+            needsSecret: true
+          },
+          {
+            name: "phoneLogin",
+            method: "GET",
+            path: "/login/phone/login",
+            category: "Login",
+            handler: phoneLogin_1.phoneLogin,
+            needsSecret: true
           },
           {
             name: "logout",
@@ -79554,6 +79723,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           "/login/qr/cancel",
           "/login/status",
           "/login/channels",
+          "/login/phone/sms",
+          "/login/phone/login",
           "/logout",
           "/user/detail",
           "/user/playlist",
@@ -80078,6 +80249,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
       async loginCancel(token, valid = () => true) {
         return this.request("/login/qr/cancel", { key: token }, [200], valid);
+      }
+      async loginSms(phone, valid = () => true) {
+        const body = await this.request(
+          "/login/phone/sms",
+          { phone },
+          [200, 400, 502, 20276, 100001, 104604],
+          valid
+        );
+        if (Number(body.code) !== 200) {
+          throw new Error(body.message || "\u9A8C\u8BC1\u7801\u53D1\u9001\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5");
+        }
+        return body;
+      }
+      async loginSubmit(phone, code, valid = () => true) {
+        const body = await this.request(
+          "/login/phone/login",
+          { phone, code },
+          [200, 400, 502, 20276, 100001, 104604, 1e3, 104401, 104400, 20261, 20271, 20272, 20274, 20277, 20278, 20279, 20450],
+          valid
+        );
+        if (Number(body.code) !== 200) {
+          throw new Error(body.message || "\u767B\u5F55\u5931\u8D25\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5");
+        }
+        return body;
       }
       async suggest(text, valid = () => true) {
         const body = await this.request("/search/suggest", { keyword: text }, [200], valid);
@@ -80864,9 +81059,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
 });
 
-// ../RhineMarket/sources/qq/artist-songs.cjs
+// sources/qq/artist-songs.cjs
 var require_artist_songs = __commonJS2({
-  "../RhineMarket/sources/qq/artist-songs.cjs"(exports2, module2) {
+  "sources/qq/artist-songs.cjs"(exports2, module2) {
     "use strict";
     var PAGE_SIZE = 30;
     function wrapCreate2(createLegacy, singerSongs, songItem) {
@@ -80916,7 +81111,7 @@ var require_artist_songs = __commonJS2({
   }
 });
 
-// ../RhineMarket/sources/qq/index.mjs
+// sources/qq/index.mjs
 var index_exports2 = {};
 __export2(index_exports2, {
   create: () => create2

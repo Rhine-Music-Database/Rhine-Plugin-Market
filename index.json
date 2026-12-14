@@ -45,7 +45,7 @@
             "id": "qq",
             "name": "QQ 音乐",
             "description": "全类搜索 · 每日推荐 · 个人音乐 · 歌单编辑",
-            "version": "2.0.2",
+            "version": "2.1.0",
             "publisher": "Rhine Lab",
             "license": "MIT",
             "path": "plugins/qq",
