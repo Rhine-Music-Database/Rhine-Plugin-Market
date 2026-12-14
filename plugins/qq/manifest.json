@@ -2,15 +2,15 @@
     "schemaVersion": 2,
     "apiVersion": "2.0",
     "id": "qq",
-    "version": "2.0.2",
+    "version": "2.1.0",
     "kind": "official",
     "publisher": "Rhine Lab",
     "requiresHost": ">=2.0 <3.0",
     "requiresClient": ">=1.3.25",
     "entry": {
         "file": "plugin.cjs",
-        "sha256": "4b4f15c23162ebada3dd4e741f25e28633253265fca2b534a6e0780f4d0cd00d",
-        "size": 3756126
+        "sha256": "2cdc247dcacb56fd620926978570a1cd60cb0af79dfe3a447a644719a263a496",
+        "size": 3767057
     },
     "files": [
         {
@@ -285,6 +285,13 @@
                 "type": "qr",
                 "label": "微信扫码",
                 "channel": "wechat"
+            },
+            {
+                "id": "phone",
+                "type": "sms",
+                "label": "手机号登录",
+                "phonePattern": "^1[0-9]{10}$",
+                "countryCode": "86"
             }
         ],
         "pollIntervalMs": 1000,
@@ -415,6 +422,8 @@
         "loginBegin": true,
         "loginPoll": true,
         "loginCancel": true,
+        "loginSms": true,
+        "loginSubmit": true,
         "likedState": true,
         "trackPage": true
     },
