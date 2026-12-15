@@ -54348,12 +54348,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             const entries = listOf(list.Comments);
             if (!entries.length)
               throw new errors_1.QqApiError("not-found");
-            const comments = entries.map(toComment).filter(Boolean);
-            if (!comments.length)
+            const comments2 = entries.map(toComment).filter(Boolean);
+            if (!comments2.length)
               throw new errors_1.QqApiError("invalid-response");
             const total = countOf(list.Total);
             return (0, newRouteResult_1.okResult)({
-              comments,
+              comments: comments2,
               ...total === void 0 ? {} : { total },
               more: list.HasMore === 1 || list.HasMore === true
             });
@@ -79580,7 +79580,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           "/getSingerHotsong",
           "/getSingerAlbum",
           "/getMusicPlay",
-          "/getLyric"
+          "/getLyric",
+          "/comment/hot",
+          "/comment/new"
         ]);
         var writes = /* @__PURE__ */ new Set([
           "/user/song/like",
@@ -80916,6 +80918,112 @@ var require_artist_songs = __commonJS2({
   }
 });
 
+// ../RhineMarket/sources/qq/comments.cjs
+var require_comments = __commonJS2({
+  "../RhineMarket/sources/qq/comments.cjs"(exports2, module2) {
+    "use strict";
+    var PAGE_SIZE = 20;
+    var NUMERIC_ID_PATTERN = /^\d{1,15}$/;
+    function normalizeAvatar(raw) {
+      if (typeof raw !== "string") {
+        return void 0;
+      }
+      const trimmed = raw.trim().replace(/^http:\/\//i, "https://");
+      if (!trimmed.startsWith("https://") || trimmed.length > 2e3) {
+        return void 0;
+      }
+      return trimmed;
+    }
+    function normalizeTime(raw) {
+      const value = Number(raw);
+      if (!Number.isFinite(value) || value < 0) {
+        return void 0;
+      }
+      return value > 0 && value < 1e12 ? Math.round(value * 1e3) : Math.round(value);
+    }
+    function normalizeComment(raw) {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+        return null;
+      }
+      const id = String(raw.id ?? "").trim().slice(0, 200);
+      const content = String(raw.content ?? "").trim().slice(0, 4e3);
+      if (!id || !content) {
+        return null;
+      }
+      const nickname = String(raw.nick ?? "").trim().slice(0, 240) || "QQ \u97F3\u4E50\u7528\u6237";
+      const item = { id, content, nickname };
+      const avatarUrl = normalizeAvatar(raw.avatar);
+      if (avatarUrl) {
+        item.avatarUrl = avatarUrl;
+      }
+      const time = normalizeTime(raw.time);
+      if (time !== void 0) {
+        item.time = time;
+      }
+      if (Number.isSafeInteger(raw.praiseCount) && raw.praiseCount >= 0) {
+        item.likedCount = raw.praiseCount;
+      }
+      if (typeof raw.location === "string") {
+        const location2 = raw.location.trim().slice(0, 120);
+        if (location2) {
+          item.location = location2;
+        }
+      }
+      return item;
+    }
+    async function resolveSongId(api, track, id, valid = () => true) {
+      if (Number.isSafeInteger(track?.songID) && track.songID > 0) {
+        return String(track.songID);
+      }
+      const candidate = String(id ?? "").trim();
+      if (NUMERIC_ID_PATTERN.test(candidate) && Number(candidate) > 0) {
+        return String(Number(candidate));
+      }
+      const mid = candidate || String(track?.id ?? "").trim();
+      if (mid) {
+        const resolved = (await api.songs([mid], valid))[0];
+        if (Number.isSafeInteger(resolved?.songID) && resolved.songID > 0) {
+          return String(resolved.songID);
+        }
+      }
+      throw new Error("\u65E0\u6CD5\u83B7\u53D6\u6B4C\u66F2\u6570\u5B57\u7F16\u53F7\uFF0C\u6682\u4E0D\u652F\u6301\u8BFB\u53D6\u8BC4\u8BBA");
+    }
+    async function readComments2(api, track, id, sort = "hot", page = 0, _cursor = "", valid = () => true) {
+      const songId = await resolveSongId(api, track, id, valid);
+      const route = sort === "new" ? "/comment/new" : "/comment/hot";
+      const pageIndex = Math.max(0, Math.floor(Number(page) || 0));
+      const offset = pageIndex * PAGE_SIZE;
+      const body = await api.request(route, { id: songId, offset, limit: PAGE_SIZE }, [200, 422], valid);
+      if (body?.code === 422) {
+        if (body?.errorKey === "resource.not-found") {
+          return { comments: [], totalCount: 0, hasMore: false };
+        }
+        throw new Error(String(body?.message || "\u8BFB\u53D6\u8BC4\u8BBA\u5931\u8D25"));
+      }
+      const rawList = Array.isArray(body?.comments) ? body.comments : [];
+      const comments2 = [];
+      const seen = /* @__PURE__ */ new Set();
+      for (const entry of rawList) {
+        const item = normalizeComment(entry);
+        if (item && !seen.has(item.id)) {
+          seen.add(item.id);
+          comments2.push(item);
+        }
+      }
+      const reportedTotal = Number(body?.total);
+      const totalCount = Number.isSafeInteger(reportedTotal) && reportedTotal >= 0 ? reportedTotal : offset + comments2.length;
+      const hasMore = comments2.length > 0 && Boolean(body?.more);
+      return { comments: comments2, totalCount, hasMore };
+    }
+    module2.exports = {
+      PAGE_SIZE,
+      normalizeComment,
+      resolveSongId,
+      readComments: readComments2
+    };
+  }
+});
+
 // ../RhineMarket/sources/qq/index.mjs
 var index_exports2 = {};
 __export2(index_exports2, {
@@ -80924,9 +81032,13 @@ __export2(index_exports2, {
 module.exports = __toCommonJS2(index_exports2);
 var import_legacy = __toESM2(require_legacy(), 1);
 var import_artist_songs = __toESM2(require_artist_songs(), 1);
+var import_comments = __toESM2(require_comments(), 1);
 var import_playlist = __toESM2(require_playlist(), 1);
 import_legacy.default.__rhine.Api.prototype.likedIDs = function likedIDs(uid, valid = () => true) {
   return (0, import_playlist.loadLikedIDs)(this, uid, valid);
+};
+import_legacy.default.__rhine.Api.prototype.comments = function comments(track, id, sort = "hot", page = 0, cursor = "", valid = () => true) {
+  return (0, import_comments.readComments)(this, track, id, sort, page, cursor, valid);
 };
 var legacyDetail = import_legacy.default.__rhine.Api.prototype.detail;
 import_legacy.default.__rhine.Api.prototype.detail = function detail(value, valid = () => true) {
