@@ -381,7 +381,7 @@
     "strings": {
         "dailyTitle": "每日 30 首",
         "officialEntry": "来源网页 ↗",
-        "loginHint": "可选登录；搜索与个人音乐需要登录",
+        "loginHint": "QQ 音乐 7 天内最多 5 台设备登录，失败请在设备管理删除无用设备。",
         "accountNote": "各平台账号独立保存",
         "vipFree": "免费账号",
         "vipGreen": "绿钻会员",

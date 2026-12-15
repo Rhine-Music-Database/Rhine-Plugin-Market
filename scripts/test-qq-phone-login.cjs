@@ -2,6 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
@@ -488,6 +489,22 @@ function registerTests() {
         assert.equal(qq.operations.loginSms, true);
         assert.equal(qq.operations.loginSubmit, true);
         assert.equal(qq.version, '2.1.0');
+    });
+
+    test('QQ 插件 manifest 登录提示文案包含设备限制与设备管理入口', () => {
+        const manifestPath = path.join(root, 'plugins', 'qq', 'manifest.json');
+        const qq = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+        assert.equal(qq.version, '2.1.0');
+        assert.equal(typeof qq.strings, 'object');
+        assert.equal(typeof qq.strings.loginHint, 'string');
+        for (const keyword of ['7 天', '5 台设备', '设备管理']) {
+            assert.ok(qq.strings.loginHint.includes(keyword), `loginHint 缺少关键字「${keyword}」: ${qq.strings.loginHint}`);
+        }
+        assert.equal(typeof qq.strings.deviceNotice, 'string');
+        assert.ok(qq.strings.deviceNotice.trim().length > 0, 'deviceNotice 不应被删除');
+        const pluginPath = path.join(root, 'plugins', 'qq', 'plugin.cjs');
+        const actual = crypto.createHash('sha256').update(fs.readFileSync(pluginPath)).digest('hex');
+        assert.equal(qq.entry.sha256, actual);
     });
 
     test('QQ loginSms 发送短信并保持请求参数', async () => {
