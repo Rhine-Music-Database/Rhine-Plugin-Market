@@ -15,15 +15,32 @@ function withCompletePlaylist(source) {
     );
 }
 
+function withCommentRoutes(source) {
+    const target = `      "/getMusicPlay",
+      "/getLyric"
+    ]);`;
+    if (source.split(target).length !== 2) {
+        throw new Error('QQ 评论路由白名单接入点与锁定基底不一致');
+    }
+    return source.replace(
+        target,
+        `      "/getMusicPlay",
+      "/getLyric",
+      "/comment/hot",
+      "/comment/new"
+    ]);`,
+    );
+}
+
 const exposeLegacy = {
     name: 'expose-legacy-qq-artist-songs',
     setup(build) {
         build.onLoad({ filter: /[/\\]legacy\.cjs$/ }, async (args) => {
             const source = await fs.promises.readFile(args.path, 'utf8');
-            const contents = withCompletePlaylist(source.replace(
+            const contents = withCommentRoutes(withCompletePlaylist(source.replace(
                 /(?<!__rhineTmpdir \|\| )require\(["'](?:node:)?os["']\)\.tmpdir\(\)/g,
                 '(globalThis.__rhineTmpdir || require("os").tmpdir())',
-            ));
+            )));
             const exports = '\nmodule.exports = { ...module.exports, __rhine: {' +
                 ' Api: QQAPI, singerSongs: require_catalog3().singerSongsResult, songItem: qqItem } };\n';
             return { contents: contents + exports, loader: 'js', resolveDir: require('node:path').dirname(args.path) };
