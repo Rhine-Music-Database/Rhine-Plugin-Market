@@ -686,6 +686,126 @@ test('歌词优先逐字 KRC，无逐字结果时走 LRC', async () => {
     assert.equal(await run('lyrics', song), null);
 });
 
+test('酷狗 KRC 逐字歌词与 Base64 翻译轨道按行对齐且过滤署名不错位', async () => {
+    const { createBridge } = require('../sources/kugou/kugou-transport.cjs');
+    const language = Buffer.from(
+        JSON.stringify({
+            content: [
+                { type: 0, lyricContent: [['romaji 0'], ['romaji 1'], [''], ['romaji 3']] },
+                {
+                    type: 1,
+                    lyricContent: [
+                        ['作词：测试'],
+                        ['第一句&lt;译文&gt;'],
+                        ['空行占位'],
+                        ['第二句译文'],
+                    ],
+                },
+            ],
+        }),
+        'utf8',
+    ).toString('base64');
+    const decodeContent = [
+        '\uFEFF[ti:测试曲]',
+        '[ar:测试歌手]',
+        '[offset:120]',
+        `[language:${language}]`,
+        '[100,400]<0,200,0>作词：<200,200,0>测试',
+        '[1000,800]<0,400,0>First &lt;A&gt;<400,400,0> line',
+        '[2000,200]',
+        '[3000,600]<0,300,0>Second<300,300,0> line',
+    ].join('\n');
+    const transport = createBridge(
+        {
+            search_lyric: async () => ({ status: 200, body: { status: 1, candidates: [{ id: '5', accesskey: 'x' }] } }),
+            lyric: async ({ fmt }) => {
+                assert.equal(fmt, 'krc');
+                return { status: 200, body: { status: 1, fmt: 'krc', decodeContent } };
+            },
+        },
+        {},
+    );
+    const plugin = create(
+        { manifest, cookies: () => ({}), acceptCookies() {}, secretState: () => ({}) },
+        { transport },
+    );
+    const document = assertValid('lyrics', await plugin.dispatchNative('lyrics', [song]));
+    assert.equal(document.source, 'kugou');
+    assert.equal(document.timing, 'word');
+    assert.equal(document.offsetMs, 120);
+    assert.equal(document.lines.length, 3);
+    assert.deepEqual(document.lines[0], {
+        startMs: 1000,
+        endMs: 1800,
+        text: 'First <A> line',
+        translation: '第一句<译文>',
+        words: [
+            { startMs: 1000, endMs: 1400, text: 'First <A>' },
+            { startMs: 1400, endMs: 1800, text: ' line' },
+        ],
+    });
+    assert.deepEqual(document.lines[1], {
+        startMs: 2000,
+        endMs: 2200,
+        text: '',
+        translation: '',
+        words: [],
+    });
+    assert.deepEqual(document.lines[2], {
+        startMs: 3000,
+        endMs: 3600,
+        text: 'Second line',
+        translation: '第二句译文',
+        words: [
+            { startMs: 3000, endMs: 3300, text: 'Second' },
+            { startMs: 3300, endMs: 3600, text: ' line' },
+        ],
+    });
+});
+
+test('酷狗 KRC 翻译轨道损坏时保留逐字原文，LRC 回退时保留内联译文', async () => {
+    const { createBridge } = require('../sources/kugou/kugou-transport.cjs');
+    const brokenKrc = [
+        '[language:not-valid-base64!!!]',
+        '[1000,500]<0,500,0>Hello',
+        '[2000,500]<0,500,0>World',
+    ].join('\n');
+    const krcTransport = createBridge(
+        {
+            lyric: async () => ({ status: 200, body: { status: 1, decodeContent: brokenKrc } }),
+        },
+        {},
+    );
+    const krcReply = await krcTransport.dispatch({ route: '/kugou/lyric', params: { fmt: 'krc' }, cookies: {} });
+    const krcDoc = assertValid('lyrics', krcReply.body.document);
+    assert.equal(krcDoc.timing, 'word');
+    assert.equal(krcDoc.lines[0].text, 'Hello');
+    assert.equal(krcDoc.lines[0].translation, '');
+
+    const lrcTransport = createBridge(
+        {
+            lyric: async () => ({
+                status: 200,
+                body: { status: 1, decodeContent: '[00:01.00]Hello【你好】\n[00:02.00]World【世界】' },
+            }),
+        },
+        {},
+    );
+    const lrcReply = await lrcTransport.dispatch({ route: '/kugou/lyric', params: { fmt: 'lrc' }, cookies: {} });
+    const lrcDoc = assertValid('lyrics', lrcReply.body.document);
+    assert.equal(lrcDoc.timing, 'line');
+    assert.equal(lrcDoc.lines[0].translation, '你好');
+    assert.equal(lrcDoc.lines[1].translation, '世界');
+});
+
+test('打包后的酷狗插件包含 KRC 歌词与翻译解析逻辑', () => {
+    const fs = require('node:fs');
+    const bundle = fs.readFileSync(path.join(__dirname, '../plugins/kugou/plugin.cjs'), 'utf8');
+    assert.match(bundle, /normalizeKugouLyrics/);
+    assert.match(bundle, /parseKrcTranslation/);
+    assert.doesNotMatch(bundle, /rhine-panel\/lyrics-format\.cjs/);
+});
+
 test('账号、扫码开始、等待确认、取消与资料提示', async () => {
     const account = fixture(['/user/detail', {}, { profile: { id: '42', nickname: '用户' } }]);
     assert.equal((await account.run('account')).uid, '42');

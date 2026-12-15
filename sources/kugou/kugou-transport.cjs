@@ -166,10 +166,7 @@ function createBridge(modules, device, createRequest) {
                 const { raw, updated } = await call(route, params);
                 let body = { ...publicBody(raw), code: 200 };
                 if (route === '/lyric') {
-                    body = {
-                        ...require('rhine-panel/lyrics-format.cjs').normalizeLyrics('kugou', raw, params),
-                        code: 200,
-                    };
+                    body = require('./lyrics-format.cjs').normalizeKugouLyrics(raw, params);
                 } else if (route === '/login/qr/key') {
                     body = { code: 200, data: { unikey: raw.data?.qrcode } };
                 } else if (route === '/login/qr/create') {

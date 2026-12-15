@@ -10,7 +10,7 @@
   - 许可原文：`KuGouMusicApi-LICENSE`
 - **LyricsKit**（commit `bb255842eb8fe48880e15c23c0a7704599dd3504`，MPL-2.0）
   - 来源：https://github.com/MxIris-LyricsX-Project/LyricsKit
-  - 用途：改编自 LyricsKit 的歌词格式归一化模块（`lyrics-format.cjs`）打包进 `plugin.cjs`。可编辑源码位于主仓库 `Rhine-Music-Database` 的 `MusicBridge/lyrics-format.cjs`。
+  - 用途：改编自 LyricsKit 的歌词格式归一化模块（`sources/kugou/lyrics-format.cjs`）打包进 `plugin.cjs`。
   - 许可原文：`LyricsKit-LICENSE`（该改编文件单独保留 MPL-2.0 许可）。
 - **直接与传递运行依赖**（版本锁定于本仓库 `sources/kugou/package.json` 与 `sources/kugou/package-lock.json`）：
   - `axios` `1.21.0`（MIT）
