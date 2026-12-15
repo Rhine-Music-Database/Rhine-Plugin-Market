@@ -13,7 +13,7 @@ const mobilePlugin = require(path.join(panelRoot, 'scripts', 'mobile-bridge-plug
 process.env.RHINE_PANEL_ROOT = panelRoot;
 const baselineHashes = {
     netease: 'b61deaabf9619e794be9867bda25db39b73fa3c06608ed4f13e2cfab269df094',
-    qq: '0de0341dd4f3d4622020f05bb292e699a8188a27c588baac5007bd74085819f3',
+    qq: 'a5430466535c1649ce051062049abe6c26d19e0a7b0b45823fac00aaba32e839',
 };
 
 /** 使用已锁定依赖构建市场插件，并保留可重建的兼容基底。 */

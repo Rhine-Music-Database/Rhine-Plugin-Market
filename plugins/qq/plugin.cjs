@@ -742,6 +742,12 @@ var require_legacy = __commonJS2({
           return (stringId && stringId !== "0" ? stringId : "") || (rawId && rawId !== "0" ? rawId : "") || stringId || rawId;
         };
         exports2.credentialMusicId = credentialMusicId;
+        var loginTypeOfCredential = (credential) => {
+          const declared = credential.loginType;
+          if (typeof declared === "number" && Number.isSafeInteger(declared) && declared > 0)
+            return declared;
+          return (0, values_1.stringOf)(credential.musickey).startsWith("W_X") ? 1 : 2;
+        };
         var buildAndroidComm = (device, credential, overrides = {}) => ({
           ct: 11,
           cv: 14090008,
@@ -764,7 +770,7 @@ var require_legacy = __commonJS2({
           ...credential ? {
             qq: (0, exports2.credentialMusicId)(credential),
             authst: credential.musickey,
-            tmeLoginType: credential.loginType
+            tmeLoginType: loginTypeOfCredential(credential)
           } : {},
           ...overrides
         });
@@ -49919,18 +49925,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           return BigInt(musicid) <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(musicid) : new musicuProtocol_1.ExactInteger(musicid);
         };
         exports2.exchangeMusicIdOf = exchangeMusicIdOf;
+        var validLoginType = (value) => typeof value === "number" && Number.isSafeInteger(value) && value > 0;
+        var inferLoginType = (musickey) => musickey.startsWith("W_X") ? wechatLogin_1.WECHAT_LOGIN_TYPE : 2;
         var credentialFrom = (value, defaultLoginType) => {
           const musicid = value.musicid ?? value.str_musicid;
           const musickey = (0, values_1.stringOf)(value.musickey);
           if (!(0, values_1.stringOf)(musicid) && typeof musicid !== "number" || !musickey)
             throw new Error("Login response missing credential");
+          const declared = (0, values_1.numberOf)(value.loginType);
           return {
             ...value,
             musicid,
             musickey,
-            // The channel that produced the credential is the fallback, never a fixed 6: a WeChat
-            // credential sent back with `tmeLoginType: 6` would be rejected on every later request.
-            loginType: (0, values_1.numberOf)(value.loginType) ?? defaultLoginType
+            // 0 不是有效的账号类型；响应没给出有效类型时用调用方默认值，再不行按 musickey 推断
+            // （W_X → 1，否则 → 2），避免把 0 发给后续请求。
+            loginType: validLoginType(declared) ? declared : validLoginType(defaultLoginType) ? defaultLoginType : inferLoginType(musickey)
           };
         };
         exports2.credentialFrom = credentialFrom;
@@ -50175,15 +50184,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           ...await (0, exports2.getLoginUser)(http, auth)
         });
         exports2.getLoginProfile = getLoginProfile;
-        var refreshCredentialAs = async (http, device, credential, loginType) => (0, credentialWire_1.credentialFrom)(await (0, musicuProtocol_1.callMusicu)(http, device, "credential-refresh", "music.login.LoginServer", "Login", {
-          openid: (0, values_1.stringOf)(credential.openid),
-          refresh_token: (0, values_1.stringOf)(credential.refresh_token),
-          str_musicid: (0, values_1.stringOf)(credential.str_musicid) || String(credential.musicid),
-          musickey: credential.musickey,
-          unionid: (0, values_1.stringOf)(credential.unionid),
-          refresh_key: (0, values_1.stringOf)(credential.refresh_key),
-          loginMode: 2
-        }, credential, { tmeLoginType: loginType }), loginType);
+        var refreshCredentialAs = async (http, device, credential, loginType) => {
+          const effectiveLoginType = typeof loginType === "number" && Number.isSafeInteger(loginType) && loginType > 0 ? loginType : (0, values_1.stringOf)(credential.musickey).startsWith("W_X") ? 1 : 2;
+          return (0, credentialWire_1.credentialFrom)(await (0, musicuProtocol_1.callMusicu)(http, device, "credential-refresh", "music.login.LoginServer", "Login", {
+            openid: (0, values_1.stringOf)(credential.openid),
+            refresh_token: (0, values_1.stringOf)(credential.refresh_token),
+            str_musicid: (0, values_1.stringOf)(credential.str_musicid) || String(credential.musicid),
+            musickey: credential.musickey,
+            unionid: (0, values_1.stringOf)(credential.unionid),
+            refresh_key: (0, values_1.stringOf)(credential.refresh_key),
+            loginMode: 2
+          }, credential, { tmeLoginType: effectiveLoginType }), effectiveLoginType);
+        };
         var refreshWechatCredential = (http, device, credential) => refreshCredentialAs(http, device, credential, wechatLogin_1.WECHAT_LOGIN_TYPE);
         exports2.refreshWechatCredential = refreshWechatCredential;
         var refreshLoginCredential = (http, device, credential) => refreshCredentialAs(http, device, credential, credential.loginType);

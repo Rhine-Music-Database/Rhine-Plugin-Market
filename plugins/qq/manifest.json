@@ -9,8 +9,8 @@
     "requiresClient": ">=1.3.25",
     "entry": {
         "file": "plugin.cjs",
-        "sha256": "2cdc247dcacb56fd620926978570a1cd60cb0af79dfe3a447a644719a263a496",
-        "size": 3767057
+        "sha256": "91746775a63c756dedc2f9d44cba7376813cfcc7db56a1bf58c53175560c969f",
+        "size": 3768020
     },
     "files": [
         {

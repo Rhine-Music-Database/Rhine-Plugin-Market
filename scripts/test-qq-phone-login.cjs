@@ -41,72 +41,234 @@ function manifest() {
 }
 
 async function runChildProbe() {
-    process.env.RHINE_TEST_BRIDGE = '1';
+    process.env.NODE_ENV = 'test';
     process.env.QQ_AUTH_STATE_PATH = 'memory';
-    let axiosTransport;
-    globalThis.__rhinePluginTestSetup = ({ axios }) => {
-        axiosTransport = axios;
-    };
-    const entry = require(path.join(root, 'plugins', 'qq', 'plugin.cjs'));
-    delete globalThis.__rhinePluginTestSetup;
-    delete process.env.RHINE_TEST_BRIDGE;
-    assert.ok(axiosTransport, 'RHINE_TEST_BRIDGE 未触发 axios 钩子');
-    const axiosInstance = axiosTransport.defaults ? axiosTransport : axiosTransport.default;
-    assert.ok(axiosInstance && axiosInstance.defaults, '未取得 axios 实例');
-
+    const pluginPath = path.join(root, 'plugins', 'qq', 'plugin.cjs');
     const phone = '13900002222';
     const code = '654321';
+    const songMid = 'SONGMID1001';
+    const likedMid = 'SONGMID1002';
     const requests = [];
-    let scenario = { sendCode: 0, loginCode: 0 };
 
-    axiosInstance.defaults.adapter = async (config) => {
+    const songFixture = {
+        type: 0,
+        mid: songMid,
+        name: 'Probe Song',
+        title: 'Probe Song',
+        singer: [{ name: 'Probe Singer' }],
+        interval: 180,
+        file: { media_mid: songMid, mediaMid: songMid },
+        album: { name: 'Probe Album' },
+        id: 88001,
+        songid: 88001,
+    };
+    const likedFixture = {
+        type: 0,
+        mid: likedMid,
+        name: 'Liked Probe Song',
+        title: 'Liked Probe Song',
+        singer: [{ name: 'Probe Singer' }],
+        interval: 200,
+        file: { media_mid: likedMid, mediaMid: likedMid },
+        album: { name: 'Probe Album' },
+        id: 88002,
+        songid: 88002,
+    };
+
+    function defaultScenario() {
+        return { sendCode: 0, loginCode: 0, loginType: 0, musickey: 'MUSICKEY_RAW_SECRET_ABC' };
+    }
+    let scenario = defaultScenario();
+
+    function headerValue(headers, name) {
+        if (!headers) return undefined;
+        if (typeof headers.get === 'function') {
+            const value = headers.get(name);
+            if (value !== undefined) return value;
+        }
+        const target = String(name).toLowerCase();
+        for (const key of Object.keys(headers)) {
+            if (key.toLowerCase() === target) return headers[key];
+        }
+        return undefined;
+    }
+
+    function summarizeRequests(list) {
+        return list.map((item) => {
+            const summary = {
+                url: item.url,
+                method: item.method,
+                methodName: item.methodName,
+            };
+            if (item.param) summary.param = item.param;
+            if (item.comm) summary.comm = item.comm;
+            if (item.cookie) summary.cookie = item.cookie;
+            return summary;
+        });
+    }
+
+    async function axiosAdapter(config) {
         const url = String(config.url || '');
+        const method = String(config.method || 'get').toUpperCase();
         const rawBody = config.data;
         let body = rawBody;
         if (typeof rawBody === 'string') {
             try { body = JSON.parse(rawBody); } catch { body = rawBody; }
         }
-        const request = {
-            url,
-            methodName: body && body.req_0 && body.req_0.method,
-        };
+        let methodName;
+        let param;
+        let comm;
+        if (body && body.req_0 && body.req_0.method) {
+            methodName = body.req_0.method;
+            param = body.req_0.param;
+            comm = body.comm;
+        } else if (body && body.songinfo && body.songinfo.method) {
+            methodName = body.songinfo.method;
+            param = body.songinfo.param;
+            comm = body.comm;
+        }
+        if (!methodName && config.params && typeof config.params.data === 'string') {
+            let parsed;
+            try { parsed = JSON.parse(config.params.data); } catch { parsed = undefined; }
+            if (parsed && parsed.songinfo && parsed.songinfo.method) {
+                methodName = parsed.songinfo.method;
+                param = parsed.songinfo.param;
+                comm = parsed.comm;
+            }
+        }
+        const request = { url, method, methodName };
+        if (param && typeof param === 'object') request.param = param;
+        if (comm && typeof comm === 'object') {
+            request.comm = {
+                qq: comm.qq,
+                authst: comm.authst,
+                tmeLoginType: comm.tmeLoginType,
+                tmeLoginMethod: comm.tmeLoginMethod,
+                uin: comm.uin,
+            };
+        }
+        const cookie = headerValue(config.headers, 'cookie');
+        if (cookie) request.cookie = cookie;
         requests.push(request);
+
         const reply = (data) => ({ status: 200, statusText: 'OK', headers: {}, config, data });
         if (url.startsWith('https://api.tencentmusic.com/')) {
             return reply({ code: 0, data: { code: 0, data: { q16: 'q16fixture', q36: 'q36fixture' } } });
         }
+        if (url.startsWith('https://c.y.qq.com/rsc/fcgi-bin/fcg_user_created_diss')) {
+            return reply({ code: 0, data: { totoal: 1, disslist: [{ tid: 1001, listen_num: 77 }] } });
+        }
+        if (url.startsWith('https://c.y.qq.com/fav/fcgi-bin/fcg_get_profile_order_asset.fcg')) {
+            return reply({ code: 0, data: { cdlist: [], has_more: 0 } });
+        }
         if (url.startsWith('https://u.y.qq.com/cgi-bin/musicu.fcg')) {
-            if (request.methodName === 'GetSession') {
+            if (methodName === 'get_song_detail_yqq') {
+                const track = param && param.song_mid === likedMid ? likedFixture : songFixture;
+                return reply({ code: 0, songinfo: { code: 0, data: { track_info: track } } });
+            }
+            if (methodName === 'GetSession') {
                 return reply({ code: 0, req_0: { code: 0, data: { session: { uid: '10001', sid: 'sidfixture', vkey: 'vkeyfixture' } } } });
             }
-            if (request.methodName === 'SendPhoneAuthCode') {
+            if (methodName === 'SendPhoneAuthCode') {
                 return reply({ code: 0, req_0: { code: scenario.sendCode, msg: RAW_UPSTREAM_MESSAGE, data: {} } });
             }
-            if (request.methodName === 'Login') {
+            if (methodName === 'Login') {
                 const credential = scenario.loginCode === 0 ? {
                     musicid: 10001,
-                    musickey: 'MUSICKEY_RAW_SECRET_ABC',
-                    loginType: 0,
+                    str_musicid: '10001',
+                    nick: 'Probe Nick',
+                    musickey: scenario.musickey,
+                    encryptUin: 'ENC_UIN_FIXTURE',
                     keyExpiresIn: 3600,
                     musickeyCreateTime: Math.floor(Date.now() / 1000),
+                    ...(scenario.loginType !== undefined ? { loginType: scenario.loginType } : {}),
                 } : {};
                 return reply({ code: 0, req_0: { code: scenario.loginCode, msg: RAW_UPSTREAM_MESSAGE, data: credential } });
             }
-            if (request.methodName === 'GetLoginUserInfo') {
-                return reply({ code: 0, req_0: { code: 0, data: {} } });
+            if (methodName === 'UrlGetVkey') {
+                const mids = Array.isArray(param?.songmid) ? param.songmid : [songMid];
+                return reply({
+                    code: 0,
+                    req_0: {
+                        code: 0,
+                        data: {
+                            sip: ['https://dl.stream.qqmusic.qq.com/'],
+                            midurlinfo: mids.map((mid) => ({
+                                songmid: String(mid),
+                                purl: `M500${String(mid).toLowerCase()}.mp3`,
+                                filename: `M500${String(mid).toLowerCase()}.mp3`,
+                            })),
+                        },
+                    },
+                });
+            }
+            if (methodName === 'GetLoginUserInfo') {
+                return reply({
+                    code: 0,
+                    req_0: {
+                        code: 0,
+                        data: { musicid: 10001, str_musicid: '10001', nick: 'Probe Nick', nickname: 'Probe Nick', uin: 10001 },
+                    },
+                });
+            }
+            if (methodName === 'GetPlaylistByUin') {
+                return reply({
+                    code: 0,
+                    req_0: {
+                        code: 0,
+                        data: {
+                            v_playlist: [{
+                                tid: 1001,
+                                dirId: 1001,
+                                dirName: 'Probe Created',
+                                songNum: 1,
+                                uin: 10001,
+                                owned: true,
+                                creator: { uin: 10001, name: 'Probe Nick' },
+                            }],
+                        },
+                    },
+                });
+            }
+            if (methodName === 'CgiGetPlaylistFavInfo') {
+                return reply({ code: 0, req_0: { code: 0, data: { v_list: [], total: 0, hasmore: 0 } } });
+            }
+            if (methodName === 'CgiGetDiss') {
+                const isLiked = param && String(param.dirid) === '201';
+                const songs = isLiked ? [likedFixture] : [songFixture];
+                return reply({
+                    code: 0,
+                    req_0: {
+                        code: 0,
+                        data: { songlist: songs, total_song_num: songs.length, hasmore: 0 },
+                    },
+                });
             }
         }
         return reply({ code: 500, msg: 'unmatched ' + url, data: {} });
-    };
-
-    function count(methodName) {
-        return requests.filter((item) => item.methodName === methodName).length;
     }
 
-    async function invoke(operation, args) {
-        const jar = { fixture: '1' };
-        const secrets = {};
-        const host = {
+    function loadPlugin() {
+        const previousBridge = process.env.RHINE_TEST_BRIDGE;
+        process.env.RHINE_TEST_BRIDGE = '1';
+        let axiosTransport;
+        globalThis.__rhinePluginTestSetup = ({ axios }) => {
+            axiosTransport = axios;
+        };
+        delete require.cache[require.resolve(pluginPath)];
+        const entry = require(pluginPath);
+        delete globalThis.__rhinePluginTestSetup;
+        if (previousBridge === undefined) delete process.env.RHINE_TEST_BRIDGE;
+        else process.env.RHINE_TEST_BRIDGE = previousBridge;
+        assert.ok(axiosTransport, 'RHINE_TEST_BRIDGE 未触发 axios 钩子');
+        const axiosInstance = axiosTransport.defaults ? axiosTransport : axiosTransport.default;
+        assert.ok(axiosInstance && axiosInstance.defaults, '未取得 axios 实例');
+        axiosInstance.defaults.adapter = axiosAdapter;
+        return { entry, axiosInstance };
+    }
+
+    function createHost(jar = {}, secrets = {}) {
+        return {
             manifest: manifest(),
             cookies: () => ({ ...jar }),
             acceptCookies(value) {
@@ -119,13 +281,121 @@ async function runChildProbe() {
             secretState: () => secrets,
             env: () => ({}),
         };
-        const instance = entry.create(host);
+    }
+
+    async function callInstance(instance, operation, args) {
         try {
             const value = await instance.dispatchNative(operation, args);
             return { ok: true, value };
         } catch (error) {
             return { ok: false, error: String(error && error.message ? error.message : error) };
         }
+    }
+
+    const initial = loadPlugin();
+    const entry = initial.entry;
+
+    async function invoke(operation, args) {
+        const jar = { fixture: '1' };
+        const secrets = {};
+        const host = createHost(jar, secrets);
+        return callInstance(entry.create(host), operation, args);
+    }
+
+    async function performLogin(overrides = {}) {
+        scenario = { ...defaultScenario(), ...overrides };
+        const loaded = loadPlugin();
+        const jar = {};
+        const secrets = {};
+        const instance = loaded.entry.create(createHost(jar, secrets));
+        const mark = requests.length;
+        const sms = await callInstance(instance, 'loginSms', [phone]);
+        const submit = await callInstance(instance, 'loginSubmit', [phone, code]);
+        return { instance, jar, secrets, sms, submit, mark };
+    }
+
+    const e2e = {};
+    const primary = await performLogin();
+    e2e.sms = primary.sms;
+    e2e.submit = primary.submit;
+    e2e.token = primary.jar.qqmusic_session || '';
+    const primarySessions = Array.isArray(primary.secrets.qqSessions) ? primary.secrets.qqSessions : [];
+    e2e.sessionCount = primarySessions.length;
+    e2e.sessionTokenMatches = primarySessions[0]?.token === primary.jar.qqmusic_session;
+    e2e.credentialLoginType = primarySessions[0]?.credential?.loginType;
+    e2e.hasDevice = !!(primarySessions[0]?.device && typeof primarySessions[0].device === 'object');
+    e2e.expiresAtFuture = Number(primarySessions[0]?.expiresAt) > Date.now();
+    e2e.account = await callInstance(primary.instance, 'account', []);
+    e2e.playlists = await callInstance(primary.instance, 'userPlaylists', ['10001']);
+    e2e.liked = await callInstance(primary.instance, 'likedSongs', [0]);
+    e2e.detail = await callInstance(primary.instance, 'detail', [{ kind: 'playlist', owned: true, id: '1001', title: 'Probe Created' }]);
+    e2e.playback = await callInstance(primary.instance, 'playback', [{ id: songMid }, 'standard', null]);
+    e2e.requests = summarizeRequests(requests.slice(primary.mark));
+
+    const missingRun = await performLogin({ loginType: undefined });
+    const missingAccount = await callInstance(missingRun.instance, 'account', []);
+    const missingPlaylists = await callInstance(missingRun.instance, 'userPlaylists', ['10001']);
+    const missingPlayback = await callInstance(missingRun.instance, 'playback', [{ id: songMid }, 'standard', null]);
+    const missingRequests = summarizeRequests(requests.slice(missingRun.mark));
+    e2e.missingDownstream = {
+        account: missingAccount,
+        playlists: missingPlaylists,
+        playback: missingPlayback,
+        requests: missingRequests,
+    };
+
+    const savedToken = primary.jar.qqmusic_session || '';
+    const savedSessions = JSON.parse(JSON.stringify(primary.secrets.qqSessions || []));
+    const restartLoaded = loadPlugin();
+    const restartJar = { qqmusic_session: savedToken, __qqSessions: savedSessions };
+    const restartSecrets = { qqSessions: savedSessions };
+    const restartInstance = restartLoaded.entry.create(createHost(restartJar, restartSecrets));
+    const restartMark = requests.length;
+    e2e.restart = {
+        account: await callInstance(restartInstance, 'account', []),
+        tokenPreserved: restartJar.qqmusic_session === savedToken,
+        requests: summarizeRequests(requests.slice(restartMark)),
+    };
+
+    const loginTypes = {};
+    for (const [label, overrides] of [
+        ['normalDefault', { loginType: 0, musickey: 'MUSICKEY_RAW_SECRET_ABC' }],
+        ['wX', { loginType: 0, musickey: 'W_X_SECRET_ABC' }],
+        ['explicit', { loginType: 6, musickey: 'MUSICKEY_RAW_SECRET_ABC' }],
+        ['missing', { loginType: undefined, musickey: 'MUSICKEY_RAW_SECRET_ABC' }],
+        ['string2', { loginType: '2', musickey: 'MUSICKEY_RAW_SECRET_ABC' }],
+        ['invalidString', { loginType: 'not-a-number', musickey: 'MUSICKEY_RAW_SECRET_ABC' }],
+        ['invalidStringWx', { loginType: 'not-a-number', musickey: 'W_X_SECRET_ABC' }],
+    ]) {
+        const run = await performLogin(overrides);
+        const runRequests = requests.slice(run.mark);
+        const loginUser = runRequests.find((item) => item.methodName === 'GetLoginUserInfo');
+        const loginCall = runRequests.find((item) => item.methodName === 'Login');
+        const sessions = Array.isArray(run.secrets.qqSessions) ? run.secrets.qqSessions : [];
+        loginTypes[label] = {
+            sms: run.sms.ok,
+            submit: run.submit.ok,
+            error: run.submit.error,
+            loginRequestLoginType: loginCall && loginCall.comm ? loginCall.comm.tmeLoginType : undefined,
+            observedLoginType: loginUser && loginUser.comm ? loginUser.comm.tmeLoginType : undefined,
+            credentialLoginType: sessions[0] && sessions[0].credential ? sessions[0].credential.loginType : undefined,
+            sessionCount: sessions.length,
+            loginUserCalls: runRequests.filter((item) => item.methodName === 'GetLoginUserInfo').length,
+        };
+    }
+
+    const missingEntry = loadPlugin().entry;
+    const missing = await callInstance(missingEntry.create(createHost({}, {})), 'account', []);
+    const forgedEntry = loadPlugin().entry;
+    const forged = await callInstance(
+        forgedEntry.create(createHost({ qqmusic_session: 'forged-token', __qqSessions: [] }, { qqSessions: [] })),
+        'account',
+        [],
+    );
+    const unauthorized = { missing, forged };
+
+    function count(methodName) {
+        return requests.filter((item) => item.methodName === methodName).length;
     }
 
     async function capture(operation, args) {
@@ -145,7 +415,7 @@ async function runChildProbe() {
     };
     const phoneResults = {};
     for (const [label, value] of Object.entries(phoneCases)) {
-        scenario = { sendCode: 0, loginCode: 0 };
+        scenario = defaultScenario();
         phoneResults[label] = await capture('loginSms', [value]);
     }
 
@@ -161,24 +431,24 @@ async function runChildProbe() {
     };
     const codeResults = {};
     for (const [label, value] of Object.entries(codeCases)) {
-        scenario = { sendCode: 0, loginCode: 0 };
+        scenario = defaultScenario();
         codeResults[label] = await capture('loginSubmit', [phone, value]);
     }
 
     const submitResults = {};
     for (const upstreamCode of [20276, 100001, 104604, 1000, 104401, 104400, 20261, 20271, 20272, 20274, 20277, 20278, 20279, 20450, 999999]) {
-        scenario = { sendCode: 0, loginCode: upstreamCode };
+        scenario = { ...defaultScenario(), sendCode: 0, loginCode: upstreamCode };
         const out = await capture('loginSubmit', [phone, code]);
         submitResults[String(upstreamCode)] = out;
     }
 
     const smsResults = {};
     for (const upstreamCode of [20276, 100001, 104604, 20271, 999999]) {
-        scenario = { sendCode: upstreamCode, loginCode: 0 };
+        scenario = { ...defaultScenario(), sendCode: upstreamCode, loginCode: 0 };
         smsResults[String(upstreamCode)] = await capture('loginSms', [phone]);
     }
 
-    const result = { phone: phoneResults, code: codeResults, submit: submitResults, sms: smsResults };
+    const result = { phone: phoneResults, code: codeResults, submit: submitResults, sms: smsResults, e2e, loginTypes, unauthorized };
     const line = PROBE_MARKER + JSON.stringify(result);
     process.stdout.write('\n' + line + '\n', () => process.exit(0));
 }
@@ -287,7 +557,7 @@ function registerTests() {
         const child = spawnSync(process.execPath, [__filename], {
             encoding: 'utf8',
             env,
-            timeout: 60000,
+            timeout: 90000,
             maxBuffer: 16 * 1024 * 1024,
         });
         assert.equal(child.status, 0, `子进程探针失败 status=${child.status} signal=${child.signal}\n${child.stderr || ''}`);
@@ -357,5 +627,134 @@ function registerTests() {
             assert.equal(sms[upstreamCode].error, '验证码发送失败，请稍后重试', upstreamCode);
             assert.equal(sms[upstreamCode].error.includes(RAW_UPSTREAM_MESSAGE), false, upstreamCode);
         }
+    });
+
+    test('QQ 真实 qq-transport 完整登录链路：登录、读接口与 /api/qq 会话', () => {
+        const { e2e } = transportProbe();
+        assert.equal(e2e.sms.ok, true, JSON.stringify(e2e.sms));
+        assert.equal(e2e.sms.value.code, 200);
+        assert.equal(e2e.submit.ok, true, JSON.stringify(e2e.submit));
+        assert.equal(e2e.submit.value.code, 200);
+        assert.ok(e2e.token.length > 0, '登录后 host jar 缺少 qqmusic_session');
+        assert.equal(e2e.sessionCount, 1);
+        assert.equal(e2e.sessionTokenMatches, true);
+        assert.equal(e2e.hasDevice, true);
+        assert.equal(e2e.expiresAtFuture, true);
+        assert.equal(e2e.credentialLoginType, 2);
+
+        assert.equal(e2e.account.ok, true, JSON.stringify(e2e.account));
+        assert.equal(e2e.account.value.uid, '10001');
+        assert.equal(e2e.account.value.nickname, 'Probe Nick');
+
+        assert.equal(e2e.playlists.ok, true, JSON.stringify(e2e.playlists));
+        const playlist = e2e.playlists.value.items.find((item) => item.id === '1001');
+        assert.ok(playlist, JSON.stringify(e2e.playlists));
+        assert.equal(playlist.title, 'Probe Created');
+        assert.equal(playlist.creatorID, '10001');
+        assert.equal(playlist.owned, true);
+        assert.equal(playlist.playCount, 77);
+
+        assert.equal(e2e.liked.ok, true, JSON.stringify(e2e.liked));
+        const liked = e2e.liked.value.items.find((item) => item.id === 'SONGMID1002');
+        assert.ok(liked, JSON.stringify(e2e.liked));
+        assert.equal(liked.title, 'Liked Probe Song');
+
+        assert.equal(e2e.detail.ok, true, JSON.stringify(e2e.detail));
+        assert.ok(e2e.detail.value[1].some((item) => item.id === 'SONGMID1001'), JSON.stringify(e2e.detail));
+
+        assert.equal(e2e.playback.ok, true, JSON.stringify(e2e.playback));
+        assert.equal(e2e.playback.value.url, 'https://dl.stream.qqmusic.qq.com/M500songmid1001.mp3');
+        assert.equal(e2e.playback.value.tier, 'standard');
+        assert.equal(e2e.playback.value.providerTier, 'standard');
+
+        const loginCall = e2e.requests.find((item) => item.methodName === 'Login');
+        assert.ok(loginCall, JSON.stringify(e2e.requests));
+        assert.equal(loginCall.comm.tmeLoginType, 0, 'Login 请求本身应保持 tmeLoginType 0');
+        const loginUserCall = e2e.requests.find((item) => item.methodName === 'GetLoginUserInfo');
+        assert.ok(loginUserCall, JSON.stringify(e2e.requests));
+        assert.equal(String(loginUserCall.comm.qq), '10001');
+        assert.equal(loginUserCall.comm.authst, 'MUSICKEY_RAW_SECRET_ABC');
+        assert.equal(loginUserCall.comm.tmeLoginType, 2);
+        const playlistCall = e2e.requests.find((item) => item.methodName === 'GetPlaylistByUin');
+        assert.ok(playlistCall, JSON.stringify(e2e.requests));
+        assert.equal(String(playlistCall.param.uin), '10001');
+        assert.equal(playlistCall.comm.tmeLoginType, 2);
+        const favCall = e2e.requests.find((item) => item.methodName === 'CgiGetPlaylistFavInfo');
+        assert.ok(favCall, JSON.stringify(e2e.requests));
+        assert.equal(favCall.comm.tmeLoginType, 2);
+        const dissCalls = e2e.requests.filter((item) => item.methodName === 'CgiGetDiss');
+        assert.ok(dissCalls.some((item) => String(item.param.dirid) === '201'), JSON.stringify(dissCalls));
+        assert.ok(dissCalls.some((item) => String(item.param.disstid) === '1001'), JSON.stringify(dissCalls));
+        assert.ok(dissCalls.every((item) => item.param.enc_host_uin === 'ENC_UIN_FIXTURE'), JSON.stringify(dissCalls));
+        assert.ok(dissCalls.every((item) => item.comm && item.comm.tmeLoginType === 2), JSON.stringify(dissCalls));
+        const createdCountCall = e2e.requests.find((item) => item.url.includes('fcg_user_created_diss'));
+        assert.ok(createdCountCall, JSON.stringify(e2e.requests));
+        const vkeyCall = e2e.requests.find((item) => item.methodName === 'UrlGetVkey');
+        assert.ok(vkeyCall, JSON.stringify(e2e.requests));
+        assert.equal(String(vkeyCall.comm.qq), '10001');
+        assert.equal(vkeyCall.comm.authst, 'MUSICKEY_RAW_SECRET_ABC');
+        assert.equal(vkeyCall.comm.tmeLoginType, 2);
+        assert.equal(String(vkeyCall.param.uin), '10001');
+
+        const md = e2e.missingDownstream;
+        assert.ok(md, '缺少 loginType 缺失场景的下游结果');
+        assert.equal(md.account.ok, true, JSON.stringify(md.account));
+        assert.equal(md.account.value.uid, '10001');
+        assert.equal(md.playlists.ok, true, JSON.stringify(md.playlists));
+        assert.equal(md.playback.ok, true, JSON.stringify(md.playback));
+        assert.equal(md.playback.value.url, 'https://dl.stream.qqmusic.qq.com/M500songmid1001.mp3');
+        const missingLoginCall = md.requests.find((item) => item.methodName === 'Login');
+        assert.ok(missingLoginCall, JSON.stringify(md.requests));
+        assert.equal(missingLoginCall.comm.tmeLoginType, 0, '缺失场景 Login 请求本身应保持 tmeLoginType 0');
+        const missingLoginUserCall = md.requests.find((item) => item.methodName === 'GetLoginUserInfo');
+        assert.ok(missingLoginUserCall, JSON.stringify(md.requests));
+        assert.equal(missingLoginUserCall.comm.tmeLoginType, 2);
+        const missingPlaylistCall = md.requests.find((item) => item.methodName === 'GetPlaylistByUin');
+        assert.ok(missingPlaylistCall, JSON.stringify(md.requests));
+        assert.equal(missingPlaylistCall.comm.tmeLoginType, 2);
+        const missingVkeyCall = md.requests.find((item) => item.methodName === 'UrlGetVkey');
+        assert.ok(missingVkeyCall, JSON.stringify(md.requests));
+        assert.equal(missingVkeyCall.comm.tmeLoginType, 2);
+
+        assert.equal(e2e.restart.tokenPreserved, true);
+        assert.equal(e2e.restart.account.ok, true, JSON.stringify(e2e.restart.account));
+        assert.equal(e2e.restart.account.value.uid, '10001');
+        assert.equal(e2e.restart.account.value.nickname, 'Probe Nick');
+        const restartLoginUser = e2e.restart.requests.find((item) => item.methodName === 'GetLoginUserInfo');
+        assert.ok(restartLoginUser, JSON.stringify(e2e.restart.requests));
+        assert.equal(restartLoginUser.comm.authst, 'MUSICKEY_RAW_SECRET_ABC');
+        assert.equal(restartLoginUser.comm.tmeLoginType, 2);
+    });
+
+    test('QQ loginType 0/缺失/W_X/显式正值/字符串与非法值的下游传递', () => {
+        const { loginTypes } = transportProbe();
+        const expected = {
+            normalDefault: 2,
+            wX: 1,
+            explicit: 6,
+            missing: 2,
+            string2: 2,
+            invalidString: 2,
+            invalidStringWx: 1,
+        };
+        for (const [label, value] of Object.entries(expected)) {
+            const out = loginTypes[label];
+            assert.ok(out, `缺少 loginType 结果 ${label}`);
+            assert.equal(out.sms, true, label);
+            assert.equal(out.submit, true, `${label}: ${JSON.stringify(out)}`);
+            assert.equal(out.loginUserCalls, 1, label);
+            assert.equal(out.sessionCount, 1, label);
+            assert.equal(out.loginRequestLoginType, 0, `${label}: Login 请求本身应保持 tmeLoginType 0`);
+            assert.equal(out.observedLoginType, value, `${label}: ${JSON.stringify(out)}`);
+            assert.equal(out.credentialLoginType, value, `${label}: ${JSON.stringify(out)}`);
+        }
+    });
+
+    test('QQ 缺失或伪造 token 的读取接口返回 401', () => {
+        const { unauthorized } = transportProbe();
+        assert.equal(unauthorized.missing.ok, false);
+        assert.match(unauthorized.missing.error, /401/);
+        assert.equal(unauthorized.forged.ok, false);
+        assert.match(unauthorized.forged.error, /401/);
     });
 }
