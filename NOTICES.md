@@ -25,7 +25,7 @@
 
 ### 2.1 网易云音乐插件（`plugins/netease`）
 
-- **@neteasecloudmusicapienhanced/api** `4.41.1`
+- **@neteasecloudmusicapienhanced/api** `4.42.0`
   - **来源**：https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced
   - **许可证**：`MIT`（`Copyright (c) 2013-2022 Binaryify`）
   - **使用方式**：构建时打包进 `plugins/netease/plugin.cjs`；其附带的 IP 分流数据保留于 `plugins/netease/data/china_ip_ranges.txt`。

@@ -4,7 +4,7 @@
 
 ## 上游与第三方组件
 
-- **@neteasecloudmusicapienhanced/api** `4.41.1`（MIT，Copyright (c) 2013-2022 Binaryify）
+- **@neteasecloudmusicapienhanced/api** `4.42.0`（MIT，Copyright (c) 2013-2022 Binaryify）
   - 来源：https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced
   - 用途：搜索、详情、播放、歌词、登录、评论与写操作实现；构建时打包进 `plugin.cjs`，其附带的 IP 分流数据保留于 `data/china_ip_ranges.txt`。
   - 许可原文：`NeteaseCloudMusicApiEnhanced-LICENSE`

@@ -2,17 +2,29 @@
   "repository": "https://github.com/qier222/YesPlayMusic",
   "commit": "df075cca247eab7bf8686155cb8cc9a1f4c7e271",
   "apiPackage": "@neteasecloudmusicapienhanced/api",
-  "apiVersion": "4.41.1",
+  "apiVersion": "4.42.0",
   "files": {
     "auth.js": "b598012b381a21c2f3d4e71892192c520168f7d117da9bf6bf4756a4715893f9",
     "user.js": "f122789b3a8529b7b72de308e74612b488bcbf5f2202fb3def69e83b3fe0b278",
     "LICENSE": "c33378c6fd12e6d040cedd06dc0d1bedfca74fd66bc46cc2cf10cc10e0906be6"
   },
   "apiRepository": "https://github.com/NeteaseCloudMusicApiEnhanced/api-enhanced",
+  "apiRepositoryStatus": {
+    "archived": true,
+    "verifiedAt": "2026-12-15",
+    "onlyCommit": "24f06bf7",
+    "note": "README: 本仓库由于版权原因, 不再维护"
+  },
+  "apiSnapshot": {
+    "path": "sources/netease/upstream/api",
+    "files": 486,
+    "filesize": 1773814,
+    "source": "npm @neteasecloudmusicapienhanced/api@4.42.0 (public/ excluded)"
+  },
   "qqPackage": "@yakult-green-tea/qq-music-api",
   "qqVersion": "3.3.5",
   "qqRepository": "https://github.com/yakult-green-tea/qq-music-api",
-  "apiIntegrity": "sha512-0QDKtLrSLfz4iP2M57nQTqRQuJkzJV2AUOjHSCSBgqOFQEoGkw4zSue8bbfkzz/lFRLvnIr9SjsrPj95BThxUQ==",
+  "apiIntegrity": "sha512-ph2XiHgqvzCF0R00Umq63eOF6esvOtK8dL5WadKUTimHgq3Cy61lDv8V5KvzCRfs5Hih5JacgK+aFsT+H4BA7g==",
   "qqIntegrity": "sha512-w3yVwh899Dug9XFFc9C266xpDRPy2h0P3d0ZKFLAxk7hBCW89LjmNxsh0f2ebCr8YDdIb5QtNGz6gjiiMDcrwA==",
   "kugouPackage": "kugoumusicapi",
   "kugouVersion": "1.6.2",

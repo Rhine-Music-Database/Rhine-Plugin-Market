@@ -244658,64 +244658,9 @@ unblockmusic-utils - \u89E3\u9501\u7F51\u6613\u4E91\u97F3\u4E50\u5185\u5BB9\u768
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js
-var require_option = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js"(exports2, module2) {
-    var createOption = (query, crypto2 = "", checkToken = false) => {
-      return {
-        crypto: query.crypto || crypto2 || "",
-        cookie: query.cookie || process.env.NETEASE_COOKIE,
-        ua: query.ua || "",
-        proxy: query.proxy,
-        realIP: query.realIP,
-        randomCNIP: process.env.ENABLE_RANDOM_CN_IP === "true" ? !["false", false].includes(query.randomCNIP) : ["true", true].includes(query.randomCNIP),
-        e_r: query.e_r || void 0,
-        domain: query.domain || "",
-        checkToken: query.checkToken || checkToken,
-        headers: query.headers || {},
-        timeout: query.timeout || 0
-      };
-    };
-    module2.exports = createOption;
-  }
-});
-
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js
-var require_artist_songs = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js"(exports2, module2) {
-    var createOption = require_option();
-    module2.exports = (query, request) => {
-      const data = {
-        id: query.id,
-        private_cloud: "true",
-        work_type: 1,
-        order: query.order || "hot",
-        //hot,time
-        offset: query.offset || 0,
-        limit: query.limit || 100
-      };
-      return request(`/api/v1/artist/songs`, data, createOption(query));
-    };
-  }
-});
-
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_hot.js
-var require_dj_hot = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_hot.js"(exports2, module2) {
-    var createOption = require_option();
-    module2.exports = (query, request) => {
-      const data = {
-        limit: query.limit || 30,
-        offset: query.offset || 0
-      };
-      return request(`/api/djradio/hot/v1`, data, createOption(query, "weapi"));
-    };
-  }
-});
-
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/logger.js
+// sources/netease/upstream/api/util/logger.js
 var require_logger = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/logger.js"(exports2, module2) {
+  "sources/netease/upstream/api/util/logger.js"(exports2, module2) {
     var colors = {
       reset: "\x1B[0m",
       bright: "\x1B[1m",
@@ -244752,9 +244697,9 @@ var require_logger = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/index.js
+// sources/netease/upstream/api/util/index.js
 var require_util = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/index.js"(exports2, module2) {
+  "sources/netease/upstream/api/util/index.js"(exports2, module2) {
     var logger = require_logger();
     var fs = require("fs");
     var path = require("path");
@@ -244822,12 +244767,30 @@ var require_util = __commonJS({
         let obj = {};
         for (let i = 0, len = cookieArr.length; i < len; i++) {
           let item = cookieArr[i];
-          let arr = item.split("=");
-          if (arr.length === 2) {
-            obj[arr[0].trim()] = arr[1].trim();
+          let separator = item.indexOf("=");
+          if (separator > 0) {
+            obj[item.slice(0, separator).trim()] = item.slice(separator + 1).trim();
           }
         }
         return obj;
+      },
+      hasCookie(cookie) {
+        if (typeof cookie === "string") return cookie.length > 0;
+        return cookie !== null && typeof cookie === "object" && Object.keys(cookie).length > 0;
+      },
+      getCookieHeader(headers) {
+        if (!headers || typeof headers !== "object") return "";
+        if (typeof headers.get === "function") {
+          const cookie2 = headers.get("cookie");
+          if (typeof cookie2 === "string") return cookie2;
+        }
+        const headerName = Object.keys(headers).find(
+          (name) => name.toLowerCase() === "cookie"
+        );
+        if (!headerName) return "";
+        const cookie = headers[headerName];
+        if (Array.isArray(cookie)) return cookie.join("; ");
+        return typeof cookie === "string" ? cookie : "";
       },
       cookieObjToString(cookie) {
         const cookieKeys = keys(cookie);
@@ -244897,6 +244860,7 @@ var require_util = __commonJS({
     }
     function getCookieValue(cookieStr, name) {
       if (!cookieStr) return "";
+      if (typeof cookieStr === "object") return cookieStr[name] || "";
       const cookies = "; " + cookieStr;
       const parts = cookies.split("; " + name + "=");
       if (parts.length === 2) return parts.pop().split(";").shift();
@@ -244905,9 +244869,66 @@ var require_util = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_program.js
+// sources/netease/upstream/api/util/option.js
+var require_option = __commonJS({
+  "sources/netease/upstream/api/util/option.js"(exports2, module2) {
+    var { getCookieHeader, hasCookie } = require_util();
+    var createOption = (query, crypto2 = "", checkToken = false) => {
+      const headerCookie = getCookieHeader(query.headers);
+      return {
+        crypto: query.crypto || crypto2 || "",
+        cookie: hasCookie(query.cookie) ? query.cookie : hasCookie(headerCookie) ? headerCookie : process.env.NETEASE_COOKIE,
+        ua: query.ua || "",
+        proxy: query.proxy,
+        realIP: query.realIP,
+        randomCNIP: process.env.ENABLE_RANDOM_CN_IP === "true" ? !["false", false].includes(query.randomCNIP) : ["true", true].includes(query.randomCNIP),
+        e_r: query.e_r || void 0,
+        domain: query.domain || "",
+        checkToken: query.checkToken || checkToken,
+        headers: query.headers || {},
+        timeout: query.timeout || 0
+      };
+    };
+    module2.exports = createOption;
+  }
+});
+
+// sources/netease/upstream/api/module/artist_songs.js
+var require_artist_songs = __commonJS({
+  "sources/netease/upstream/api/module/artist_songs.js"(exports2, module2) {
+    var createOption = require_option();
+    module2.exports = (query, request) => {
+      const data = {
+        id: query.id,
+        private_cloud: "true",
+        work_type: 1,
+        order: query.order || "hot",
+        //hot,time
+        offset: query.offset || 0,
+        limit: query.limit || 100
+      };
+      return request(`/api/v1/artist/songs`, data, createOption(query));
+    };
+  }
+});
+
+// sources/netease/upstream/api/module/dj_hot.js
+var require_dj_hot = __commonJS({
+  "sources/netease/upstream/api/module/dj_hot.js"(exports2, module2) {
+    var createOption = require_option();
+    module2.exports = (query, request) => {
+      const data = {
+        limit: query.limit || 30,
+        offset: query.offset || 0
+      };
+      return request(`/api/djradio/hot/v1`, data, createOption(query, "weapi"));
+    };
+  }
+});
+
+// sources/netease/upstream/api/module/dj_program.js
 var require_dj_program = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_program.js"(exports2, module2) {
+  "sources/netease/upstream/api/module/dj_program.js"(exports2, module2) {
     var { toBoolean } = require_util();
     var createOption = require_option();
     module2.exports = (query, request) => {
@@ -244922,9 +244943,9 @@ var require_dj_program = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_detail.js
+// sources/netease/upstream/api/module/dj_detail.js
 var require_dj_detail = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_detail.js"(exports2, module2) {
+  "sources/netease/upstream/api/module/dj_detail.js"(exports2, module2) {
     var createOption = require_option();
     module2.exports = (query, request) => {
       const data = {
@@ -244935,9 +244956,9 @@ var require_dj_detail = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_radio_hot.js
+// sources/netease/upstream/api/module/dj_radio_hot.js
 var require_dj_radio_hot = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_radio_hot.js"(exports2, module2) {
+  "sources/netease/upstream/api/module/dj_radio_hot.js"(exports2, module2) {
     var createOption = require_option();
     module2.exports = (query, request) => {
       const data = {
@@ -244950,9 +244971,9 @@ var require_dj_radio_hot = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_catelist.js
+// sources/netease/upstream/api/module/dj_catelist.js
 var require_dj_catelist = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_catelist.js"(exports2, module2) {
+  "sources/netease/upstream/api/module/dj_catelist.js"(exports2, module2) {
     var createOption = require_option();
     module2.exports = (query, request) => {
       return request(`/api/djradio/category/get`, {}, createOption(query, "weapi"));
@@ -244960,9 +244981,9 @@ var require_dj_catelist = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/relay_play_state_submit.js
+// sources/netease/upstream/api/module/relay_play_state_submit.js
 var require_relay_play_state_submit = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/relay_play_state_submit.js"(exports2, module2) {
+  "sources/netease/upstream/api/module/relay_play_state_submit.js"(exports2, module2) {
     var createOption = require_option();
     var generateSessionId = () => Array.from(
       { length: 12 },
@@ -245006,9 +245027,9 @@ var require_relay_play_state_submit = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/playlist_update_playcount.js
+// sources/netease/upstream/api/module/playlist_update_playcount.js
 var require_playlist_update_playcount = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/playlist_update_playcount.js"(exports2, module2) {
+  "sources/netease/upstream/api/module/playlist_update_playcount.js"(exports2, module2) {
     var createOption = require_option();
     module2.exports = (query, request) => {
       const data = {
@@ -262875,9 +262896,9 @@ var require_axios = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/config.json
+// sources/netease/upstream/api/util/config.json
 var require_config = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/config.json"(exports2, module2) {
+  "sources/netease/upstream/api/util/config.json"(exports2, module2) {
     module2.exports = {
       resourceTypeMap: {
         "0": "R_SO_4_",
@@ -262908,9 +262929,9 @@ var require_config = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/ncbl.js
+// sources/netease/upstream/api/util/ncbl.js
 var require_ncbl = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/ncbl.js"(exports2, module2) {
+  "sources/netease/upstream/api/util/ncbl.js"(exports2, module2) {
     var crypto2 = require("crypto");
     var zlib = require("zlib");
     var axios = require_axios();

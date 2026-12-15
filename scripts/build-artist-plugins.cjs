@@ -21,10 +21,9 @@ async function build() {
     const ids = process.argv.slice(2);
     const targets = ids.length ? ids : ['netease', 'qq'];
     if (targets.includes('netease')) {
-        const upstreamPath = path.join(panelRoot, 'MusicBridge', 'node_modules',
-            '@neteasecloudmusicapienhanced', 'api', 'package.json');
+        const upstreamPath = path.join(marketRoot, 'sources', 'netease', 'upstream', 'api', 'package.json');
         const upstream = JSON.parse(fs.readFileSync(upstreamPath, 'utf8'));
-        if (upstream.version !== '4.41.1') {
+        if (upstream.version !== '4.42.0') {
             throw new Error('上游 API 版本与插件锁定版本不一致');
         }
     }
@@ -48,6 +47,7 @@ async function build() {
             platform: 'node',
             format: 'cjs',
             target: 'node18',
+            nodePaths: id === 'netease' ? [path.join(panelRoot, 'MusicBridge', 'node_modules')] : [],
             logLevel: 'warning',
             logOverride: { 'require-resolve-not-external': 'silent' },
             plugins: [mobilePlugin('ios-web-apis.cjs'), ...pluginBuild.plugins],

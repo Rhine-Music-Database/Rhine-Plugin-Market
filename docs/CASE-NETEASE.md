@@ -33,7 +33,7 @@ Qt /native/netease/<operation>
 
 | 上游 | 许可证 | 作用 | 打包方式 |
 | --- | --- | --- | --- |
-| `@neteasecloudmusicapienhanced/api` `4.41.1` | MIT | 搜索、详情、播放、歌词、登录、写操作 | esbuild 打进 `plugin.cjs` |
+| `@neteasecloudmusicapienhanced/api` `4.42.0`（仓库内快照 `sources/netease/upstream/api/`） | MIT | 搜索、详情、播放、歌词、登录、写操作 | esbuild 从快照打进 `plugin.cjs` |
 | `@neteasecloudmusicapienhanced/unblockmusic-utils` `0.4.5` | MIT | 替代音源模块 | 传递依赖，构建时打入 |
 | `@unblockneteasemusic/server` `0.28.0` | LGPL-3.0-only | 可选替代音源匹配 | 传递依赖，构建时打入；随包保留 `COPYING` / `COPYING.LESSER` |
 | `qier222/YesPlayMusic`（`upstream/auth.js` / `user.js`） | MIT | 登录/用户 VM 脚本 | 作为运行时文件发布；随包保留 `upstream/LICENSE` |
@@ -43,6 +43,17 @@ Qt /native/netease/<operation>
 
 关键原则：不要把上游 HTTP 服务原样跑起来。优先直接 require 上游 module，把 cookie、请求函数和参数显式传入。
 这样插件能控制类型、错误和凭据边界，也不会额外暴露本地端口。
+
+### 上游归档后的依赖来源
+
+2026-12-15 核实：上游仓库 `NeteaseCloudMusicApiEnhanced/api-enhanced` 已归档（`archived: true`），只剩 1 个提交 `24f06bf7`（2026-12-11），README 写明「本仓库由于版权原因, 不再维护」。
+
+npm 包 `@neteasecloudmusicapienhanced/api@4.42.0` 仍可下载。为避免上游仓库不可用导致无法构建，插件仓库把 4.42.0 源码快照收进 `sources/netease/upstream/api/`（486 个文件、1,773,814 B，排除 `public/`，随快照保留 `LICENSE` 原文），由本仓库自行维护，不新建仓库。
+
+- `sources/netease/build.cjs` 的 esbuild `onResolve` 改为从该快照解析 `@neteasecloudmusicapienhanced/api/...`。
+- `scripts/build-artist-plugins.cjs` 的版本校验改读 `sources/netease/upstream/api/package.json`，期望 `4.42.0`。
+- `plugins/netease/upstream/source.json` 记录 `apiVersion`、`apiIntegrity`、`apiRepositoryStatus` 与 `apiSnapshot`（路径、文件数、大小、来源）。
+- `RHINE_PANEL_ROOT` 仍然必需：esbuild、mobile-bridge-plugin 以及 axios 等 bare 依赖仍从面板的 `MusicBridge/node_modules` 经 `nodePaths` 解析。
 
 ## 3. 市场目录
 
