@@ -2,7 +2,7 @@
     "schemaVersion": 2,
     "apiVersion": "2.0",
     "id": "kugou",
-    "version": "2.0.10",
+    "version": "2.1.0",
     "kind": "official",
     "publisher": "Rhine Lab",
     "requiresHost": ">=2.0 <3.0",
