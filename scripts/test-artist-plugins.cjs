@@ -147,6 +147,24 @@ test('原有详情操作仍由兼容基底处理', async () => {
     }
 });
 
+test('网易云允许排练分析并保留播放响应中的试听限制', async () => {
+    const { capabilities } = require('../plugins/netease/manifest.json');
+    assert.equal(capabilities.rehearsalAnalysis, true);
+    assert.equal(validate('capabilities', capabilities), true);
+    const song = { provider: 'netease', kind: 'song', id: '123' };
+    for (const freeTrialInfo of [null, { start: 0, end: 30 }]) {
+        const { instance } = plugin('netease', undefined, undefined, undefined, async ({ route, params }) => {
+            assert.equal(route, '/song/url/v1');
+            assert.equal(params.unblock, 'false');
+            const track = { id: 123, url: 'https://m1.music.126.net/track.mp3', level: 'standard', freeTrialInfo };
+            return { body: { code: 200, data: [track] }, cookies: [] };
+        });
+        const audio = await instance.dispatchNative('playback', [song, 'standard', false]);
+        assert.equal(validate('playback', audio), true);
+        assert.deepEqual(audio.freeTrialInfo, freeTrialInfo);
+    }
+});
+
 test('网易云歌单首屏保留完整有序 ID 并沿用普通详情默认值', async () => {
     const requests = [];
     const tracks = Array.from({ length: 60 }, (_, index) => ({ id: index + 1, name: '歌曲', ar: [] }));
