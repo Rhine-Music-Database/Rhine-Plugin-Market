@@ -96,18 +96,12 @@ const exposeLegacy = {
                 resolveDir: path.dirname(args.path),
             };
         });
+        const apiSnapshot = path.join(__dirname, 'upstream', 'api');
         build.onResolve(
-            {
-                filter: /^@neteasecloudmusicapienhanced\/api\/(?:module\/(?:artist_songs|dj_hot|dj_program|dj_detail|dj_radio_hot|dj_catelist|relay_play_state_submit|playlist_update_playcount)\.js|util\/(?:ncbl\.js|config\.json))$/,
-            },
-            (args) => {
-                const root = process.env.RHINE_PANEL_ROOT || process.cwd();
-                return {
-                    path: require.resolve(args.path, {
-                        paths: [path.join(root, 'MusicBridge')],
-                    }),
-                };
-            },
+            { filter: /^@neteasecloudmusicapienhanced\/api\/(.+)$/ },
+            (args) => ({
+                path: path.join(apiSnapshot, args.path.slice('@neteasecloudmusicapienhanced/api/'.length)),
+            }),
         );
     },
 };
