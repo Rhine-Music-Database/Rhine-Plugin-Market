@@ -2,36 +2,36 @@
     "schemaVersion": 2,
     "apiVersion": "2.0",
     "id": "kugou",
-    "version": "2.1.0",
+    "version": "2.1.1",
     "kind": "official",
     "publisher": "Rhine Lab",
     "requiresHost": ">=2.0 <3.0",
     "requiresClient": ">=1.3.25",
     "entry": {
         "file": "plugin.cjs",
-        "sha256": "8b3dd170c5cc10e0177c1ca18bac46b743ab8b6e25d3a0bf73784b6aaa91a8e6",
-        "size": 1182651
+        "sha256": "cec1b368f215096fa459012c0c5d1eb11ba694d612fd67e3fe36f2b1fadd0baf",
+        "size": 1177228
     },
     "files": [
         {
             "path": "LICENSE",
-            "sha256": "32bfe4ce40739c8665cd198bed643cbef02a848ca6ec0799b50cc9df6fd2420b",
-            "size": 1470
+            "sha256": "8390ae146f4fb6c37be3ed8eb07f12e14975c47d7772424a9af5e457ae28c0dd",
+            "size": 1498
         },
         {
             "path": "LyricsKit-LICENSE",
-            "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
-            "size": 16725
+            "sha256": "2684de17300e0a434686f1ec7f8af6045207a4b457a3fe04b2b9ce655e7c5d50",
+            "size": 17098
         },
         {
             "path": "THIRD-PARTY-NOTICES.md",
-            "sha256": "e0f693999d915ee62e8d74509facdd8607ba25aa9cfd3e684d2a7e73181214af",
-            "size": 1874
+            "sha256": "f6b2386a6c6caa4a8c890b5c27e47a0f5b34e34f0e12d607de6e5b4e3855fc08",
+            "size": 1900
         },
         {
             "path": "sbom.cdx.json",
-            "sha256": "8f13babf2bf2106e29eeab8d27e540ac538296ee7a051323c100dc3bb7c06d16",
-            "size": 3169
+            "sha256": "acc15c1c73c9546f26890039c65dc6f9e49f3015a8e594acc194c89663961db9",
+            "size": 3294
         },
         {
             "path": "assets/quality/sq.png",
@@ -50,8 +50,8 @@
         },
         {
             "path": "KuGouMusicApi-LICENSE",
-            "sha256": "1002dfdd55aac5e31b39e840c6db2f9f7c25924d1e61a11bbb33343d5d6d324f",
-            "size": 1063
+            "sha256": "dbe234e08301f87473ed9fce39362e49a02d90034a9d2bcc6754c4faecd24c2b",
+            "size": 1077
         }
     ],
     "license": "MIT",
@@ -157,7 +157,7 @@
         "resolveLink": false,
         "detail": true,
         "playback": true,
-        "preview": false,
+        "preview": true,
         "lyrics": true,
         "account": true,
         "login": true,
@@ -387,6 +387,7 @@
         "userPlaylists": true,
         "likedSongs": true,
         "playback": true,
+        "preview": true,
         "trackPage": true,
         "discover": true,
         "categories": true,

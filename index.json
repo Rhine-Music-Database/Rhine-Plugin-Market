@@ -68,7 +68,7 @@
             "id": "kugou",
             "name": "酷狗音乐",
             "description": "标准版 / 概念版 · 搜索 · 收藏 · 评论 · 播放",
-            "version": "2.1.0",
+            "version": "2.1.1",
             "publisher": "Rhine Lab",
             "license": "MIT",
             "path": "plugins/kugou",

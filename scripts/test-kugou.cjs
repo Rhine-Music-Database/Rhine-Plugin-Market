@@ -840,6 +840,34 @@ test('播放请求保留 album_audio_id 并显式传播上游验证拦截', asyn
     }
 });
 
+test('试听请求使用 free_part=1 返回带 trial 标记的播放信息并校验异常', async () => {
+    const previewUrl = 'https://fs.ios.kugou.com/202612210000/preview.mp3';
+    const { run } = fixture([
+        '/song/url',
+        { hash: HASH, album_id: song.albumID, album_audio_id: song.albumAudioID, quality: '128', free_part: 1 },
+        { url: [previewUrl], extName: 'mp3', bitRate: 128000, fileSize: 480000 },
+    ]);
+    const audio = assertValid('preview', await run('preview', song, 'lossless', false));
+    assert.equal(audio.trial, true);
+    assert.equal(audio.preview, true);
+    assert.equal(audio.tier, 'standard');
+    assert.ok(audio.url.startsWith('http://127.0.0.1:'));
+
+    const empty = fixture([
+        '/song/url',
+        { hash: HASH, album_id: song.albumID, album_audio_id: song.albumAudioID, quality: '128', free_part: 1 },
+        { url: [] },
+    ]);
+    await assert.rejects(empty.run('preview', song, 'standard', false), /酷狗未返回可试听地址/);
+
+    const blocked = fixture([
+        '/song/url',
+        { hash: HASH, album_id: song.albumID, album_audio_id: song.albumAudioID, quality: '128', free_part: 1 },
+        { code: 502, upstreamCode: 20028 },
+    ]);
+    await assert.rejects(blocked.run('preview', song, 'standard', false), { code: 502, upstreamCode: 20028 });
+});
+
 test('原始路由可读且真正的打包入口拒绝公开调用写路由', async () => {
     const app = create({ manifest, cookies: () => ({}), acceptCookies() {}, secretState: () => ({}) });
     assert.equal((await app.dispatchRoute('/playlist/add', { name: '不会写入' })).code, 400);
