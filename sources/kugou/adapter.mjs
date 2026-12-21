@@ -399,6 +399,66 @@ export class KugouAPI {
             size: Number(track.size || 0),
         };
     }
+    async preview(value, quality = 'standard', alternative = false, valid = () => true) {
+        let body;
+        try {
+            body = await this.request(
+                '/song/url',
+                {
+                    hash: value.id,
+                    album_id: value.albumID || 0,
+                    album_audio_id: value.albumAudioID || 0,
+                    quality: '128',
+                    free_part: 1,
+                },
+                [200],
+                valid,
+            );
+        } catch (error) {
+            if (
+                error?.code === 401 ||
+                error?.authExpired ||
+                error?.upstreamCode === 20028 ||
+                error?.code === 503
+            ) {
+                throw error;
+            }
+            throw new Error('酷狗未返回可试听地址');
+        }
+        const url = array(body.url).find((entry) => {
+            if (typeof entry !== 'string') {
+                return false;
+            }
+            try {
+                return isAllowedUpstreamMediaUrl(new URL(entry), this.allowedProxyHosts);
+            } catch {
+                return false;
+            }
+        });
+        if (!url) {
+            throw new Error('酷狗未返回可试听地址');
+        }
+        const track = {
+            url: await playbackProxyUrl(url, body.extName, this.allowedProxyHosts),
+            size: Number(body.fileSize || 0),
+            br: Number(body.bitRate || 0),
+            extName: String(body.extName || ''),
+            sampleRate: Number(body.sampleRate || 0),
+            bitDepth: Number(body.bitDepth || 0),
+        };
+        const tier = playbackTier(track) || 'standard';
+        return {
+            ...track,
+            tier,
+            providerTier: providerTierFor(tier),
+            format: track.extName || '',
+            bitrate: Number(track.br || 0),
+            br: Number(track.br || 0),
+            size: Number(track.size || 0),
+            trial: true,
+            preview: true,
+        };
+    }
     async discover(tab, offset = 0, category = '全部', valid = () => true) {
         const params = { page: Math.floor(offset / 30) + 1, pagesize: 30 };
         let route;
