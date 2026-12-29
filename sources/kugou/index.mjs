@@ -71,7 +71,17 @@ export function create(host, options = {}) {
         likedIDs: () => likedIDs(api),
         likedSongs: (offset) => likedSongs(api, offset),
         likedState: (ids) => likedState(api, ids),
-        mutate: (route, values) => mutate(api, write, route, values),
+        mutate: (route, values) => {
+            if (
+                route === '/playlist/tracks/order' &&
+                (!manifest.capabilities?.playlistManagement?.reorderPlaylistTracks ||
+                    !localHost.authenticated() ||
+                    String(cookies.__kugou.userid) !== values.uid)
+            ) {
+                throw new Error('请登录后编辑自己的歌单');
+            }
+            return mutate(api, write, route, values);
+        },
     };
     return {
         async dispatchNative(operation, args = []) {

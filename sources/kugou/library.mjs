@@ -1,3 +1,4 @@
+import checkedOrder from '../playlist-order.cjs';
 import { kugouItem, trackHash } from './items.mjs';
 
 const ACCOUNT_PLAYLIST_PAGE_SIZE = 30;
@@ -87,24 +88,37 @@ export async function userPlaylists(api, uid = '') {
 }
 
 async function cloudTracks(api, listid, page) {
-    const { data } = await api.request('/playlist/track/all/new', {
+    const body = await api.request('/playlist/track/all/new', {
         listid,
         type: 0,
         page,
         pagesize: PAGE_SIZE,
     });
+    const { data } = body;
     const rows = Array.isArray(data) ? data : (data?.songs ?? data?.songlist ?? data?.info);
-    const total = data?.total ?? data?.count ?? data?.list_count;
+    const total = data?.total ?? data?.count ?? data?.list_count ?? body.total;
+    const version = data?.list_ver ?? data?.list_info?.list_ver ?? body.list_ver;
     ensure(Array.isArray(rows) || Number(total) === 0, '酷狗未返回云歌单歌曲', 502);
-    return { rows: rows ?? [], total: total === undefined ? undefined : Number(total) };
+    return { rows: rows ?? [], version, total: total === undefined ? undefined : Number(total) };
 }
 
-async function allCloudTracks(api, listid) {
+async function allCloudTracks(api, listid, snapshot) {
     const rows = [];
     let previousPage;
     for (let page = 1; ; page++) {
         const result = await cloudTracks(api, listid, page);
         rows.push(...result.rows);
+        if (snapshot) {
+            snapshot.version ??= result.version;
+            snapshot.total ??= result.total;
+            ensure(
+                (result.version == null || String(result.version) === String(snapshot.version)) &&
+                    (result.total == null ||
+                        (result.total === snapshot.total && rows.length <= result.total)),
+                '酷狗歌单已变化，请刷新后重试',
+                409,
+            );
+        }
         if (result.total !== undefined && rows.length >= result.total) {
             return rows;
         }
@@ -274,6 +288,30 @@ export async function mutate(api, write, route, values) {
             tags: row.tags,
             intro: row.intro,
             pic: String(row.pic || '').startsWith('custom/') ? row.pic : undefined,
+        });
+    } else if (route === '/playlist/tracks/order') {
+        const snapshot = {};
+        const tracks = await allCloudTracks(api, row.listid, snapshot);
+        const version = snapshot.version ?? row.list_ver;
+        ensure(
+            /^\d+$/.test(String(version)) && Number.isSafeInteger(Number(version)),
+            '酷狗未返回歌单版本号，无法安全排序',
+            502,
+        );
+        const ids = checkedOrder(values, tracks.map(trackHash));
+        const files = new Map(
+            tracks.map((track) => [trackHash(track), String(track.fileid ?? track.file_id)]),
+        );
+        ensure(
+            [...files.values()].every(isSafeId) && new Set(files.values()).size === tracks.length,
+            '酷狗未返回唯一的歌单文件 ID',
+            502,
+        );
+        await write('/playlist/tracks/sort', {
+            listid: row.listid,
+            list_ver: Number(version),
+            type: 0,
+            data: ids.map((id, index) => files.get(id) + '|' + index).join(','),
         });
     } else if (route === '/playlist/tracks') {
         ensure(['add', 'del'].includes(values.op), '无效的歌单歌曲操作');

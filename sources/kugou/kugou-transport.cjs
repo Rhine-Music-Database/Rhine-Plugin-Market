@@ -42,6 +42,7 @@ const WRITE_ROUTES = new Set([
     '/playlist/update',
     '/playlist/tracks/add',
     '/playlist/tracks/del',
+    '/playlist/tracks/sort',
 ]);
 const AUTH_ROUTES = new Set([
     '/user/detail',

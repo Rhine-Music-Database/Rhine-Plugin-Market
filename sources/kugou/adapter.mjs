@@ -198,6 +198,7 @@ export class KugouAPI {
                         ...metadata,
                         id: value.id,
                         key: value.key,
+                        creatorID: value.owned && value.creatorID ? value.creatorID : metadata.creatorID,
                         owned: value.owned === true,
                         listid: value.listid || '',
                         listType: value.listType ?? 0,

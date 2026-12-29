@@ -34,6 +34,60 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 ));
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js
+var require_option = __commonJS({
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js"(exports2, module2) {
+    var createOption = (query, crypto2 = "", checkToken = false) => {
+      return {
+        crypto: query.crypto || crypto2 || "",
+        cookie: query.cookie || process.env.NETEASE_COOKIE,
+        ua: query.ua || "",
+        proxy: query.proxy,
+        realIP: query.realIP,
+        randomCNIP: process.env.ENABLE_RANDOM_CN_IP === "true" ? !["false", false].includes(query.randomCNIP) : ["true", true].includes(query.randomCNIP),
+        e_r: query.e_r || void 0,
+        domain: query.domain || "",
+        checkToken: query.checkToken || checkToken,
+        headers: query.headers || {},
+        timeout: query.timeout || 0
+      };
+    };
+    module2.exports = createOption;
+  }
+});
+
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/song_order_update.js
+var require_song_order_update = __commonJS({
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/song_order_update.js"(exports2, module2) {
+    var createOption = require_option();
+    module2.exports = (query, request) => {
+      const data = {
+        pid: query.pid,
+        trackIds: query.ids,
+        op: "update"
+      };
+      return request(`/api/playlist/manipulate/tracks`, data, createOption(query));
+    };
+  }
+});
+
+// sources/playlist-order.cjs
+var require_playlist_order = __commonJS({
+  "sources/playlist-order.cjs"(exports2, module2) {
+    "use strict";
+    module2.exports = function checkedOrder2({ expected, ids }, current) {
+      if (!Array.isArray(expected) || !Array.isArray(ids) || ids.length < 2 || ids.length !== current.length || expected.length !== current.length || current.some((id, index) => !id || id !== expected[index])) {
+        throw Object.assign(new Error("\u6B4C\u5355\u5DF2\u53D8\u5316\uFF0C\u8BF7\u5237\u65B0\u540E\u518D\u6392\u5E8F"), { code: 409 });
+      }
+      const remaining = new Set(current);
+      if (remaining.size !== current.length || ids.some((id) => !remaining.delete(id)) || remaining.size) {
+        throw Object.assign(new Error("\u66F2\u76EE\u91CD\u590D\u6216\u4E0D\u5B8C\u6574\uFF0C\u65E0\u6CD5\u5B89\u5168\u6392\u5E8F"), { code: 400 });
+      }
+      return ids;
+    };
+  }
+});
+
 // sources/netease/romanization.cjs
 var require_romanization = __commonJS({
   "sources/netease/romanization.cjs"(exports2, module2) {
@@ -10862,7 +10916,7 @@ var require_legacy = __commonJS({
         };
       }
     });
-    var require_has_flag2 = __commonJS2({
+    var require_has_flag = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/has-flag/index.js"(exports22, module22) {
         "use strict";
         module22.exports = (flag, argv) => {
@@ -10874,11 +10928,11 @@ var require_legacy = __commonJS({
         };
       }
     });
-    var require_supports_color2 = __commonJS2({
+    var require_supports_color = __commonJS2({
       "MusicBridge/local-plugins/netease/node_modules/supports-color/index.js"(exports22, module22) {
         "use strict";
         var os = require("os");
-        var hasFlag = require_has_flag2();
+        var hasFlag = require_has_flag();
         var env = process.env;
         var forceColor;
         if (hasFlag("no-color") || hasFlag("no-colors") || hasFlag("color=false")) {
@@ -10984,7 +11038,7 @@ var require_legacy = __commonJS({
         );
         exports22.colors = [6, 2, 3, 4, 5, 1];
         try {
-          const supportsColor = require_supports_color2();
+          const supportsColor = require_supports_color();
           if (supportsColor && (supportsColor.stderr || supportsColor).level >= 2) {
             exports22.colors = [
               20,
@@ -244658,31 +244712,9 @@ unblockmusic-utils - \u89E3\u9501\u7F51\u6613\u4E91\u97F3\u4E50\u5185\u5BB9\u768
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js
-var require_option = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/option.js"(exports2, module2) {
-    var createOption = (query, crypto2 = "", checkToken = false) => {
-      return {
-        crypto: query.crypto || crypto2 || "",
-        cookie: query.cookie || process.env.NETEASE_COOKIE,
-        ua: query.ua || "",
-        proxy: query.proxy,
-        realIP: query.realIP,
-        randomCNIP: process.env.ENABLE_RANDOM_CN_IP === "true" ? !["false", false].includes(query.randomCNIP) : ["true", true].includes(query.randomCNIP),
-        e_r: query.e_r || void 0,
-        domain: query.domain || "",
-        checkToken: query.checkToken || checkToken,
-        headers: query.headers || {},
-        timeout: query.timeout || 0
-      };
-    };
-    module2.exports = createOption;
-  }
-});
-
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js
 var require_artist_songs = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/artist_songs.js"(exports2, module2) {
     var createOption = require_option();
     module2.exports = (query, request) => {
       const data = {
@@ -244699,9 +244731,9 @@ var require_artist_songs = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_hot.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_hot.js
 var require_dj_hot = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_hot.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_hot.js"(exports2, module2) {
     var createOption = require_option();
     module2.exports = (query, request) => {
       const data = {
@@ -244713,9 +244745,9 @@ var require_dj_hot = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/logger.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/logger.js
 var require_logger = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/logger.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/logger.js"(exports2, module2) {
     var colors = {
       reset: "\x1B[0m",
       bright: "\x1B[1m",
@@ -244752,9 +244784,9 @@ var require_logger = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/index.js
 var require_util = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/index.js"(exports2, module2) {
     var logger = require_logger();
     var fs = require("fs");
     var path = require("path");
@@ -244905,9 +244937,9 @@ var require_util = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_program.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_program.js
 var require_dj_program = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_program.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_program.js"(exports2, module2) {
     var { toBoolean } = require_util();
     var createOption = require_option();
     module2.exports = (query, request) => {
@@ -244922,9 +244954,9 @@ var require_dj_program = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_detail.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_detail.js
 var require_dj_detail = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_detail.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_detail.js"(exports2, module2) {
     var createOption = require_option();
     module2.exports = (query, request) => {
       const data = {
@@ -244935,9 +244967,9 @@ var require_dj_detail = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_radio_hot.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_radio_hot.js
 var require_dj_radio_hot = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_radio_hot.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_radio_hot.js"(exports2, module2) {
     var createOption = require_option();
     module2.exports = (query, request) => {
       const data = {
@@ -244950,9 +244982,9 @@ var require_dj_radio_hot = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_catelist.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_catelist.js
 var require_dj_catelist = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_catelist.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/dj_catelist.js"(exports2, module2) {
     var createOption = require_option();
     module2.exports = (query, request) => {
       return request(`/api/djradio/category/get`, {}, createOption(query, "weapi"));
@@ -244960,9 +244992,9 @@ var require_dj_catelist = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/relay_play_state_submit.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/relay_play_state_submit.js
 var require_relay_play_state_submit = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/relay_play_state_submit.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/relay_play_state_submit.js"(exports2, module2) {
     var createOption = require_option();
     var generateSessionId = () => Array.from(
       { length: 12 },
@@ -245006,9 +245038,9 @@ var require_relay_play_state_submit = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/playlist_update_playcount.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/playlist_update_playcount.js
 var require_playlist_update_playcount = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/playlist_update_playcount.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/module/playlist_update_playcount.js"(exports2, module2) {
     var createOption = require_option();
     module2.exports = (query, request) => {
       const data = {
@@ -245019,9 +245051,9 @@ var require_playlist_update_playcount = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/delayed-stream/lib/delayed_stream.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/delayed-stream/lib/delayed_stream.js
 var require_delayed_stream = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/delayed-stream/lib/delayed_stream.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/delayed-stream/lib/delayed_stream.js"(exports2, module2) {
     var Stream = require("stream").Stream;
     var util = require("util");
     module2.exports = DelayedStream;
@@ -245110,9 +245142,9 @@ var require_delayed_stream = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/combined-stream/lib/combined_stream.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/combined-stream/lib/combined_stream.js
 var require_combined_stream = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/combined-stream/lib/combined_stream.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/combined-stream/lib/combined_stream.js"(exports2, module2) {
     var util = require("util");
     var Stream = require("stream").Stream;
     var DelayedStream = require_delayed_stream();
@@ -245279,9 +245311,9 @@ var require_combined_stream = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/mime-db/db.json
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/mime-db/db.json
 var require_db = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/mime-db/db.json"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/mime-db/db.json"(exports2, module2) {
     module2.exports = {
       "application/1d-interleaved-parityfec": {
         source: "iana"
@@ -253804,16 +253836,16 @@ var require_db = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/mime-db/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/mime-db/index.js
 var require_mime_db = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/mime-db/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/mime-db/index.js"(exports2, module2) {
     module2.exports = require_db();
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/mime-types/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/mime-types/index.js
 var require_mime_types = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/mime-types/index.js"(exports2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/mime-types/index.js"(exports2) {
     "use strict";
     var db = require_mime_db();
     var extname = require("path").extname;
@@ -253901,9 +253933,9 @@ var require_mime_types = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/defer.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/lib/defer.js
 var require_defer = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/defer.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/lib/defer.js"(exports2, module2) {
     module2.exports = defer;
     function defer(fn) {
       var nextTick = typeof setImmediate == "function" ? setImmediate : typeof process == "object" && typeof process.nextTick == "function" ? process.nextTick : null;
@@ -253916,9 +253948,9 @@ var require_defer = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/async.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/lib/async.js
 var require_async = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/async.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/lib/async.js"(exports2, module2) {
     var defer = require_defer();
     module2.exports = async;
     function async(callback) {
@@ -253939,9 +253971,9 @@ var require_async = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/abort.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/lib/abort.js
 var require_abort = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/abort.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/lib/abort.js"(exports2, module2) {
     module2.exports = abort;
     function abort(state) {
       Object.keys(state.jobs).forEach(clean.bind(state));
@@ -253955,9 +253987,9 @@ var require_abort = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/iterate.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/lib/iterate.js
 var require_iterate = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/iterate.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/lib/iterate.js"(exports2, module2) {
     var async = require_async();
     var abort = require_abort();
     module2.exports = iterate;
@@ -253988,9 +254020,9 @@ var require_iterate = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/state.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/lib/state.js
 var require_state = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/state.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/lib/state.js"(exports2, module2) {
     module2.exports = state;
     function state(list, sortMethod) {
       var isNamedList = !Array.isArray(list), initState = {
@@ -254010,9 +254042,9 @@ var require_state = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/terminator.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/lib/terminator.js
 var require_terminator = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/lib/terminator.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/lib/terminator.js"(exports2, module2) {
     var abort = require_abort();
     var async = require_async();
     module2.exports = terminator;
@@ -254027,9 +254059,9 @@ var require_terminator = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/parallel.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/parallel.js
 var require_parallel = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/parallel.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/parallel.js"(exports2, module2) {
     var iterate = require_iterate();
     var initState = require_state();
     var terminator = require_terminator();
@@ -254054,9 +254086,9 @@ var require_parallel = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/serialOrdered.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/serialOrdered.js
 var require_serialOrdered = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/serialOrdered.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/serialOrdered.js"(exports2, module2) {
     var iterate = require_iterate();
     var initState = require_state();
     var terminator = require_terminator();
@@ -254088,9 +254120,9 @@ var require_serialOrdered = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/serial.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/serial.js
 var require_serial = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/serial.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/serial.js"(exports2, module2) {
     var serialOrdered = require_serialOrdered();
     module2.exports = serial;
     function serial(list, iterator, callback) {
@@ -254099,9 +254131,9 @@ var require_serial = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/asynckit/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/index.js
 var require_asynckit = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/asynckit/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/asynckit/index.js"(exports2, module2) {
     module2.exports = {
       parallel: require_parallel(),
       serial: require_serial(),
@@ -254110,121 +254142,121 @@ var require_asynckit = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/es-object-atoms/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-object-atoms/index.js
 var require_es_object_atoms = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/es-object-atoms/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-object-atoms/index.js"(exports2, module2) {
     "use strict";
     module2.exports = Object;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/es-errors/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-errors/index.js
 var require_es_errors = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/es-errors/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-errors/index.js"(exports2, module2) {
     "use strict";
     module2.exports = Error;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/es-errors/eval.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-errors/eval.js
 var require_eval = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/es-errors/eval.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-errors/eval.js"(exports2, module2) {
     "use strict";
     module2.exports = EvalError;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/es-errors/range.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-errors/range.js
 var require_range = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/es-errors/range.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-errors/range.js"(exports2, module2) {
     "use strict";
     module2.exports = RangeError;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/es-errors/ref.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-errors/ref.js
 var require_ref = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/es-errors/ref.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-errors/ref.js"(exports2, module2) {
     "use strict";
     module2.exports = ReferenceError;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/es-errors/syntax.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-errors/syntax.js
 var require_syntax = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/es-errors/syntax.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-errors/syntax.js"(exports2, module2) {
     "use strict";
     module2.exports = SyntaxError;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/es-errors/type.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-errors/type.js
 var require_type = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/es-errors/type.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-errors/type.js"(exports2, module2) {
     "use strict";
     module2.exports = TypeError;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/es-errors/uri.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-errors/uri.js
 var require_uri = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/es-errors/uri.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-errors/uri.js"(exports2, module2) {
     "use strict";
     module2.exports = URIError;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/abs.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/math-intrinsics/abs.js
 var require_abs = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/abs.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/math-intrinsics/abs.js"(exports2, module2) {
     "use strict";
     module2.exports = Math.abs;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/floor.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/math-intrinsics/floor.js
 var require_floor = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/floor.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/math-intrinsics/floor.js"(exports2, module2) {
     "use strict";
     module2.exports = Math.floor;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/max.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/math-intrinsics/max.js
 var require_max = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/max.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/math-intrinsics/max.js"(exports2, module2) {
     "use strict";
     module2.exports = Math.max;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/min.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/math-intrinsics/min.js
 var require_min = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/min.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/math-intrinsics/min.js"(exports2, module2) {
     "use strict";
     module2.exports = Math.min;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/pow.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/math-intrinsics/pow.js
 var require_pow = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/pow.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/math-intrinsics/pow.js"(exports2, module2) {
     "use strict";
     module2.exports = Math.pow;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/round.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/math-intrinsics/round.js
 var require_round = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/round.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/math-intrinsics/round.js"(exports2, module2) {
     "use strict";
     module2.exports = Math.round;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/isNaN.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/math-intrinsics/isNaN.js
 var require_isNaN = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/isNaN.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/math-intrinsics/isNaN.js"(exports2, module2) {
     "use strict";
     module2.exports = Number.isNaN || function isNaN2(a) {
       return a !== a;
@@ -254232,9 +254264,9 @@ var require_isNaN = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/sign.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/math-intrinsics/sign.js
 var require_sign = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/math-intrinsics/sign.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/math-intrinsics/sign.js"(exports2, module2) {
     "use strict";
     var $isNaN = require_isNaN();
     module2.exports = function sign(number) {
@@ -254246,17 +254278,17 @@ var require_sign = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/gopd/gOPD.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/gopd/gOPD.js
 var require_gOPD = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/gopd/gOPD.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/gopd/gOPD.js"(exports2, module2) {
     "use strict";
     module2.exports = Object.getOwnPropertyDescriptor;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/gopd/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/gopd/index.js
 var require_gopd = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/gopd/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/gopd/index.js"(exports2, module2) {
     "use strict";
     var $gOPD = require_gOPD();
     if ($gOPD) {
@@ -254270,9 +254302,9 @@ var require_gopd = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/es-define-property/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-define-property/index.js
 var require_es_define_property = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/es-define-property/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-define-property/index.js"(exports2, module2) {
     "use strict";
     var $defineProperty = Object.defineProperty || false;
     if ($defineProperty) {
@@ -254286,9 +254318,9 @@ var require_es_define_property = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/has-symbols/shams.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/has-symbols/shams.js
 var require_shams = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/has-symbols/shams.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/has-symbols/shams.js"(exports2, module2) {
     "use strict";
     module2.exports = function hasSymbols() {
       if (typeof Symbol !== "function" || typeof Object.getOwnPropertySymbols !== "function") {
@@ -254341,9 +254373,9 @@ var require_shams = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/has-symbols/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/has-symbols/index.js
 var require_has_symbols = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/has-symbols/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/has-symbols/index.js"(exports2, module2) {
     "use strict";
     var origSymbol = typeof Symbol !== "undefined" && Symbol;
     var hasSymbolSham = require_shams();
@@ -254365,26 +254397,26 @@ var require_has_symbols = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/get-proto/Reflect.getPrototypeOf.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/get-proto/Reflect.getPrototypeOf.js
 var require_Reflect_getPrototypeOf = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/get-proto/Reflect.getPrototypeOf.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/get-proto/Reflect.getPrototypeOf.js"(exports2, module2) {
     "use strict";
     module2.exports = typeof Reflect !== "undefined" && Reflect.getPrototypeOf || null;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/get-proto/Object.getPrototypeOf.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/get-proto/Object.getPrototypeOf.js
 var require_Object_getPrototypeOf = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/get-proto/Object.getPrototypeOf.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/get-proto/Object.getPrototypeOf.js"(exports2, module2) {
     "use strict";
     var $Object = require_es_object_atoms();
     module2.exports = $Object.getPrototypeOf || null;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/function-bind/implementation.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/function-bind/implementation.js
 var require_implementation = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/function-bind/implementation.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/function-bind/implementation.js"(exports2, module2) {
     "use strict";
     var ERROR_MESSAGE = "Function.prototype.bind called on incompatible ";
     var toStr = Object.prototype.toString;
@@ -254458,42 +254490,42 @@ var require_implementation = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/function-bind/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/function-bind/index.js
 var require_function_bind = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/function-bind/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/function-bind/index.js"(exports2, module2) {
     "use strict";
     var implementation = require_implementation();
     module2.exports = Function.prototype.bind || implementation;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/functionCall.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/call-bind-apply-helpers/functionCall.js
 var require_functionCall = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/functionCall.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/call-bind-apply-helpers/functionCall.js"(exports2, module2) {
     "use strict";
     module2.exports = Function.prototype.call;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/functionApply.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/call-bind-apply-helpers/functionApply.js
 var require_functionApply = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/functionApply.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/call-bind-apply-helpers/functionApply.js"(exports2, module2) {
     "use strict";
     module2.exports = Function.prototype.apply;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/reflectApply.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/call-bind-apply-helpers/reflectApply.js
 var require_reflectApply = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/reflectApply.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/call-bind-apply-helpers/reflectApply.js"(exports2, module2) {
     "use strict";
     module2.exports = typeof Reflect !== "undefined" && Reflect && Reflect.apply;
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/actualApply.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/call-bind-apply-helpers/actualApply.js
 var require_actualApply = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/actualApply.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/call-bind-apply-helpers/actualApply.js"(exports2, module2) {
     "use strict";
     var bind = require_function_bind();
     var $apply = require_functionApply();
@@ -254503,9 +254535,9 @@ var require_actualApply = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/call-bind-apply-helpers/index.js
 var require_call_bind_apply_helpers = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/call-bind-apply-helpers/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/call-bind-apply-helpers/index.js"(exports2, module2) {
     "use strict";
     var bind = require_function_bind();
     var $TypeError = require_type();
@@ -254520,9 +254552,9 @@ var require_call_bind_apply_helpers = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/dunder-proto/get.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/dunder-proto/get.js
 var require_get = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/dunder-proto/get.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/dunder-proto/get.js"(exports2, module2) {
     "use strict";
     var callBind = require_call_bind_apply_helpers();
     var gOPD = require_gopd();
@@ -254551,9 +254583,9 @@ var require_get = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/get-proto/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/get-proto/index.js
 var require_get_proto = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/get-proto/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/get-proto/index.js"(exports2, module2) {
     "use strict";
     var reflectGetProto = require_Reflect_getPrototypeOf();
     var originalGetProto = require_Object_getPrototypeOf();
@@ -254571,9 +254603,48 @@ var require_get_proto = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/hasown/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/async-function/index.js
+var require_async_function = __commonJS({
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/async-function/index.js"(exports2, module2) {
+    "use strict";
+    var cached = (
+      /** @type {import('.').AsyncFunctionConstructor} */
+      async function() {
+      }.constructor
+    );
+    module2.exports = () => cached;
+  }
+});
+
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/generator-function/index.js
+var require_generator_function = __commonJS({
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/generator-function/index.js"(exports2, module2) {
+    "use strict";
+    var cached = (
+      /** @type {GeneratorFunctionConstructor} */
+      function* () {
+      }.constructor
+    );
+    module2.exports = () => cached;
+  }
+});
+
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/async-generator-function/index.js
+var require_async_generator_function = __commonJS({
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/async-generator-function/index.js"(exports2, module2) {
+    "use strict";
+    var cached = (
+      /** @type {import('.').AsyncGeneratorFunctionConstructor} */
+      async function* () {
+      }.constructor
+    );
+    module2.exports = () => cached;
+  }
+});
+
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/hasown/index.js
 var require_hasown = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/hasown/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/hasown/index.js"(exports2, module2) {
     "use strict";
     var call = Function.prototype.call;
     var $hasOwn = Object.prototype.hasOwnProperty;
@@ -254582,9 +254653,9 @@ var require_hasown = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/get-intrinsic/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/get-intrinsic/index.js
 var require_get_intrinsic = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/get-intrinsic/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/get-intrinsic/index.js"(exports2, module2) {
     "use strict";
     var undefined2;
     var $Object = require_es_object_atoms();
@@ -254602,13 +254673,6 @@ var require_get_intrinsic = __commonJS({
     var pow = require_pow();
     var round = require_round();
     var sign = require_sign();
-    var $Function = Function;
-    var getEvalledConstructor = function(expressionSyntax) {
-      try {
-        return $Function('"use strict"; return (' + expressionSyntax + ").constructor;")();
-      } catch (e) {
-      }
-    };
     var $gOPD = require_gopd();
     var $defineProperty = require_es_define_property();
     var throwTypeError = function() {
@@ -254664,7 +254728,7 @@ var require_get_intrinsic = __commonJS({
       "%Float32Array%": typeof Float32Array === "undefined" ? undefined2 : Float32Array,
       "%Float64Array%": typeof Float64Array === "undefined" ? undefined2 : Float64Array,
       "%FinalizationRegistry%": typeof FinalizationRegistry === "undefined" ? undefined2 : FinalizationRegistry,
-      "%Function%": $Function,
+      "%Function%": Function,
       "%GeneratorFunction%": needsEval,
       "%Int8Array%": typeof Int8Array === "undefined" ? undefined2 : Int8Array,
       "%Int16Array%": typeof Int16Array === "undefined" ? undefined2 : Int16Array,
@@ -254727,14 +254791,17 @@ var require_get_intrinsic = __commonJS({
       }
     }
     var errorProto;
+    var getAsyncFunction = require_async_function();
+    var getGeneratorFunction = require_generator_function();
+    var getAsyncGeneratorFunction = require_async_generator_function();
     var doEval = function doEval2(name) {
       var value;
       if (name === "%AsyncFunction%") {
-        value = getEvalledConstructor("async function () {}");
+        value = getAsyncFunction() || void undefined2;
       } else if (name === "%GeneratorFunction%") {
-        value = getEvalledConstructor("function* () {}");
+        value = getGeneratorFunction() || void undefined2;
       } else if (name === "%AsyncGeneratorFunction%") {
-        value = getEvalledConstructor("async function* () {}");
+        value = getAsyncGeneratorFunction() || void undefined2;
       } else if (name === "%AsyncGenerator%") {
         var fn = doEval2("%AsyncGeneratorFunction%");
         if (fn) {
@@ -254862,7 +254929,7 @@ var require_get_intrinsic = __commonJS({
       var parts = stringToPath(name);
       var intrinsicBaseName = parts.length > 0 ? parts[0] : "";
       var intrinsic = getBaseIntrinsic("%" + intrinsicBaseName + "%", allowMissing);
-      var intrinsicRealName = intrinsic.name;
+      var intrinsicRealName;
       var value = intrinsic.value;
       var skipFurtherCaching = false;
       var alias = intrinsic.alias;
@@ -254894,7 +254961,7 @@ var require_get_intrinsic = __commonJS({
           if ($gOPD && i + 1 >= parts.length) {
             var desc = $gOPD(value, part);
             isOwn = !!desc;
-            if (isOwn && "get" in desc && !("originalValue" in desc.get)) {
+            if (isOwn && "get" in desc && !("originalValue" in desc.get) && !hasOwn(desc.get, "value")) {
               value = desc.get;
             } else {
               value = value[part];
@@ -254913,9 +254980,9 @@ var require_get_intrinsic = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/has-tostringtag/shams.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/has-tostringtag/shams.js
 var require_shams2 = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/has-tostringtag/shams.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/has-tostringtag/shams.js"(exports2, module2) {
     "use strict";
     var hasSymbols = require_shams();
     module2.exports = function hasToStringTagShams() {
@@ -254924,9 +254991,9 @@ var require_shams2 = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/es-set-tostringtag/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-set-tostringtag/index.js
 var require_es_set_tostringtag = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/es-set-tostringtag/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/es-set-tostringtag/index.js"(exports2, module2) {
     "use strict";
     var GetIntrinsic = require_get_intrinsic();
     var $defineProperty = GetIntrinsic("%Object.defineProperty%", true);
@@ -254956,9 +255023,9 @@ var require_es_set_tostringtag = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/form-data/lib/populate.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/form-data/lib/populate.js
 var require_populate = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/form-data/lib/populate.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/form-data/lib/populate.js"(exports2, module2) {
     "use strict";
     module2.exports = function(dst, src) {
       Object.keys(src).forEach(function(prop) {
@@ -254969,9 +255036,9 @@ var require_populate = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/form-data/lib/form_data.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/form-data/lib/form_data.js
 var require_form_data = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/form-data/lib/form_data.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/form-data/lib/form_data.js"(exports2, module2) {
     "use strict";
     var CombinedStream = require_combined_stream();
     var util = require("util");
@@ -254987,8 +255054,11 @@ var require_form_data = __commonJS({
     var setToStringTag = require_es_set_tostringtag();
     var hasOwn = require_hasown();
     var populate = require_populate();
+    function escapeLineBreaks(str) {
+      return String(str).replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+    }
     function escapeHeaderParam(str) {
-      return String(str).replace(/\r/g, "%0D").replace(/\n/g, "%0A").replace(/"/g, "%22");
+      return escapeLineBreaks(str).replace(/"/g, "%22");
     }
     function FormData2(options) {
       if (!(this instanceof FormData2)) {
@@ -255097,7 +255167,7 @@ var require_form_data = __commonJS({
             header = [header];
           }
           if (header.length) {
-            contents += prop + ": " + header.join("; ") + FormData2.LINE_BREAK;
+            contents += escapeLineBreaks(prop + ": " + header.join("; ")) + FormData2.LINE_BREAK;
           }
         }
       }
@@ -255291,9 +255361,9 @@ var require_form_data = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/ms/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/ms/index.js
 var require_ms = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/ms/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/ms/index.js"(exports2, module2) {
     var s = 1e3;
     var m = s * 60;
     var h = m * 60;
@@ -255407,9 +255477,9 @@ var require_ms = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/debug/src/common.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/debug/src/common.js
 var require_common = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/debug/src/common.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/debug/src/common.js"(exports2, module2) {
     function setup(env) {
       createDebug.debug = createDebug;
       createDebug.default = createDebug;
@@ -255584,9 +255654,9 @@ var require_common = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/debug/src/browser.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/debug/src/browser.js
 var require_browser = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/debug/src/browser.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/debug/src/browser.js"(exports2, module2) {
     exports2.formatArgs = formatArgs;
     exports2.save = save;
     exports2.load = load;
@@ -255754,118 +255824,9 @@ var require_browser = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/has-flag/index.js
-var require_has_flag = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/has-flag/index.js"(exports2, module2) {
-    "use strict";
-    module2.exports = (flag, argv) => {
-      argv = argv || process.argv;
-      const prefix = flag.startsWith("-") ? "" : flag.length === 1 ? "-" : "--";
-      const pos = argv.indexOf(prefix + flag);
-      const terminatorPos = argv.indexOf("--");
-      return pos !== -1 && (terminatorPos === -1 ? true : pos < terminatorPos);
-    };
-  }
-});
-
-// ../Rhine-Music-Database/MusicBridge/node_modules/supports-color/index.js
-var require_supports_color = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/supports-color/index.js"(exports2, module2) {
-    "use strict";
-    var os = require("os");
-    var hasFlag = require_has_flag();
-    var env = process.env;
-    var forceColor;
-    if (hasFlag("no-color") || hasFlag("no-colors") || hasFlag("color=false")) {
-      forceColor = false;
-    } else if (hasFlag("color") || hasFlag("colors") || hasFlag("color=true") || hasFlag("color=always")) {
-      forceColor = true;
-    }
-    if ("FORCE_COLOR" in env) {
-      forceColor = env.FORCE_COLOR.length === 0 || parseInt(env.FORCE_COLOR, 10) !== 0;
-    }
-    function translateLevel(level) {
-      if (level === 0) {
-        return false;
-      }
-      return {
-        level,
-        hasBasic: true,
-        has256: level >= 2,
-        has16m: level >= 3
-      };
-    }
-    function supportsColor(stream2) {
-      if (forceColor === false) {
-        return 0;
-      }
-      if (hasFlag("color=16m") || hasFlag("color=full") || hasFlag("color=truecolor")) {
-        return 3;
-      }
-      if (hasFlag("color=256")) {
-        return 2;
-      }
-      if (stream2 && !stream2.isTTY && forceColor !== true) {
-        return 0;
-      }
-      const min = forceColor ? 1 : 0;
-      if (process.platform === "win32") {
-        const osRelease = os.release().split(".");
-        if (Number(process.versions.node.split(".")[0]) >= 8 && Number(osRelease[0]) >= 10 && Number(osRelease[2]) >= 10586) {
-          return Number(osRelease[2]) >= 14931 ? 3 : 2;
-        }
-        return 1;
-      }
-      if ("CI" in env) {
-        if (["TRAVIS", "CIRCLECI", "APPVEYOR", "GITLAB_CI"].some((sign) => sign in env) || env.CI_NAME === "codeship") {
-          return 1;
-        }
-        return min;
-      }
-      if ("TEAMCITY_VERSION" in env) {
-        return /^(9\.(0*[1-9]\d*)\.|\d{2,}\.)/.test(env.TEAMCITY_VERSION) ? 1 : 0;
-      }
-      if (env.COLORTERM === "truecolor") {
-        return 3;
-      }
-      if ("TERM_PROGRAM" in env) {
-        const version = parseInt((env.TERM_PROGRAM_VERSION || "").split(".")[0], 10);
-        switch (env.TERM_PROGRAM) {
-          case "iTerm.app":
-            return version >= 3 ? 3 : 2;
-          case "Apple_Terminal":
-            return 2;
-        }
-      }
-      if (/-256(color)?$/i.test(env.TERM)) {
-        return 2;
-      }
-      if (/^screen|^xterm|^vt100|^vt220|^rxvt|color|ansi|cygwin|linux/i.test(env.TERM)) {
-        return 1;
-      }
-      if ("COLORTERM" in env) {
-        return 1;
-      }
-      if (env.TERM === "dumb") {
-        return min;
-      }
-      return min;
-    }
-    function getSupportLevel(stream2) {
-      const level = supportsColor(stream2);
-      return translateLevel(level);
-    }
-    module2.exports = {
-      supportsColor: getSupportLevel,
-      stdout: getSupportLevel(process.stdout),
-      stderr: getSupportLevel(process.stderr)
-    };
-  }
-});
-
-// ../Rhine-Music-Database/MusicBridge/node_modules/debug/src/node.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/debug/src/node.js
 var require_node = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/debug/src/node.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/debug/src/node.js"(exports2, module2) {
     var tty = require("tty");
     var util = require("util");
     exports2.init = init;
@@ -255881,7 +255842,7 @@ var require_node = __commonJS({
     );
     exports2.colors = [6, 2, 3, 4, 5, 1];
     try {
-      const supportsColor = require_supports_color();
+      const supportsColor = require("supports-color");
       if (supportsColor && (supportsColor.stderr || supportsColor).level >= 2) {
         exports2.colors = [
           20,
@@ -256037,9 +255998,9 @@ var require_node = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/debug/src/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/debug/src/index.js
 var require_src = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/debug/src/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/debug/src/index.js"(exports2, module2) {
     if (typeof process === "undefined" || process.type === "renderer" || process.browser === true || process.__nwjs) {
       module2.exports = require_browser();
     } else {
@@ -256048,9 +256009,9 @@ var require_src = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/agent-base/dist/src/promisify.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/agent-base/dist/src/promisify.js
 var require_promisify = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/agent-base/dist/src/promisify.js"(exports2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/agent-base/dist/src/promisify.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     function promisify(fn) {
@@ -256070,9 +256031,9 @@ var require_promisify = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/agent-base/dist/src/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/agent-base/dist/src/index.js
 var require_src2 = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/agent-base/dist/src/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/agent-base/dist/src/index.js"(exports2, module2) {
     "use strict";
     var __importDefault = exports2 && exports2.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -256253,9 +256214,9 @@ var require_src2 = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/https-proxy-agent/dist/parse-proxy-response.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/https-proxy-agent/dist/parse-proxy-response.js
 var require_parse_proxy_response = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/https-proxy-agent/dist/parse-proxy-response.js"(exports2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/https-proxy-agent/dist/parse-proxy-response.js"(exports2) {
     "use strict";
     var __importDefault = exports2 && exports2.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -256319,9 +256280,9 @@ var require_parse_proxy_response = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/https-proxy-agent/dist/agent.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/https-proxy-agent/dist/agent.js
 var require_agent = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/https-proxy-agent/dist/agent.js"(exports2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/https-proxy-agent/dist/agent.js"(exports2) {
     "use strict";
     var __awaiter = exports2 && exports2.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value) {
@@ -256479,9 +256440,9 @@ var require_agent = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/https-proxy-agent/dist/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/https-proxy-agent/dist/index.js
 var require_dist = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/https-proxy-agent/dist/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/https-proxy-agent/dist/index.js"(exports2, module2) {
     "use strict";
     var __importDefault = exports2 && exports2.__importDefault || function(mod) {
       return mod && mod.__esModule ? mod : { "default": mod };
@@ -256498,9 +256459,9 @@ var require_dist = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/follow-redirects/debug.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/follow-redirects/debug.js
 var require_debug = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/follow-redirects/debug.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/follow-redirects/debug.js"(exports2, module2) {
     var debug;
     module2.exports = function() {
       if (!debug) {
@@ -256518,9 +256479,9 @@ var require_debug = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/follow-redirects/index.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/follow-redirects/index.js
 var require_follow_redirects = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/follow-redirects/index.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/follow-redirects/index.js"(exports2, module2) {
     var url = require("url");
     var URL2 = url.URL;
     var http = require("http");
@@ -257032,9 +256993,9 @@ var require_follow_redirects = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/axios/dist/node/axios.cjs
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/axios/dist/node/axios.cjs
 var require_axios = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/axios/dist/node/axios.cjs"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/node_modules/axios/dist/node/axios.cjs"(exports2, module2) {
     "use strict";
     var FormData$1 = require_form_data();
     var crypto2 = require("crypto");
@@ -262875,9 +262836,9 @@ var require_axios = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/config.json
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/config.json
 var require_config = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/config.json"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/config.json"(exports2, module2) {
     module2.exports = {
       resourceTypeMap: {
         "0": "R_SO_4_",
@@ -262908,9 +262869,9 @@ var require_config = __commonJS({
   }
 });
 
-// ../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/ncbl.js
+// ../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/ncbl.js
 var require_ncbl = __commonJS({
-  "../Rhine-Music-Database/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/ncbl.js"(exports2, module2) {
+  "../RhineMusicPanel/MusicBridge/node_modules/@neteasecloudmusicapienhanced/api/util/ncbl.js"(exports2, module2) {
     var crypto2 = require("crypto");
     var zlib = require("zlib");
     var axios = require_axios();
@@ -264193,6 +264154,46 @@ __export(index_exports, {
   create: () => create
 });
 module.exports = __toCommonJS(index_exports);
+
+// sources/netease/playlist-order.mjs
+var import_song_order_update = __toESM(require_song_order_update(), 1);
+var import_playlist_order = __toESM(require_playlist_order(), 1);
+var validId = (id) => /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id));
+async function reorder(plugin, host, values, request) {
+  const { pid, uid } = values;
+  if (!host.manifest?.operations?.mutate || !host.manifest?.capabilities?.playlistManagement?.reorderPlaylistTracks || !host.cookies().MUSIC_U || !validId(pid) || !validId(uid)) {
+    throw new Error("\u8BF7\u767B\u5F55\u540E\u7F16\u8F91\u81EA\u5DF1\u7684\u6B4C\u5355");
+  }
+  const { code, playlist } = await plugin.dispatchRoute("/playlist/detail", { id: pid, n: 1 });
+  if (code !== 200 || String(playlist?.id) !== pid || String(playlist.userId ?? playlist.creator?.userId) !== uid || Number(playlist.specialType) === 5) {
+    throw new Error("\u65E0\u6CD5\u786E\u8BA4\u6B4C\u5355\u5F52\u5C5E\uFF0C\u8BF7\u5237\u65B0\u540E\u91CD\u8BD5");
+  }
+  const tracks = playlist.trackIds;
+  if (!Array.isArray(tracks) || tracks.length !== Number(playlist.trackCount) || !tracks.every((track) => validId(track.id))) {
+    throw new Error("\u7F51\u6613\u4E91\u672A\u8FD4\u56DE\u5B8C\u6574\u66F2\u76EE\uFF0C\u65E0\u6CD5\u6392\u5E8F");
+  }
+  const ids = (0, import_playlist_order.default)(
+    values,
+    tracks.map((track) => String(track.id))
+  );
+  const cookie = Object.fromEntries(
+    Object.entries(host.cookies()).filter(
+      ([key]) => !["__qqSessions", "__kugou", "qqmusic_session"].includes(key)
+    )
+  );
+  const response = await (0, import_song_order_update.default)({ pid, ids: JSON.stringify(ids.map(Number)), cookie }, request);
+  if (response.cookie?.length) {
+    host.acceptCookies(JSON.stringify(response.cookie));
+  }
+  if (response.status !== 200 || response.body?.code !== 200) {
+    throw Object.assign(new Error(response.body?.message || "\u7F51\u6613\u4E91\u672A\u786E\u8BA4\u6392\u5E8F"), {
+      writeAttempted: true
+    });
+  }
+  return { applied: true };
+}
+
+// sources/netease/index.mjs
 var import_legacy = __toESM(require_legacy(), 1);
 var import_artist_songs = __toESM(require_artist_songs(), 1);
 var import_dj_hot = __toESM(require_dj_hot(), 1);
@@ -264237,7 +264238,16 @@ var baseCreate = (0, import_artist_songs2.wrapCreate)(
   playbackReporter
 );
 var create = function create2(host, options) {
-  return (0, import_podcast.wrapDispatch)(baseCreate(host, options), host, podcast);
+  const plugin = (0, import_podcast.wrapDispatch)(baseCreate(host, options), host, podcast);
+  return {
+    ...plugin,
+    async dispatchNative(operation, args = []) {
+      if (operation === "mutate" && args[0] === "/playlist/tracks/order") {
+        return reorder(plugin, host, args[1], options?.orderRequest || import_legacy.default.__rhine.request);
+      }
+      return plugin.dispatchNative(operation, args);
+    }
+  };
 };
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {

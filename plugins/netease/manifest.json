@@ -2,15 +2,15 @@
     "schemaVersion": 2,
     "apiVersion": "2.0",
     "id": "netease",
-    "version": "2.1.8",
+    "version": "2.1.9",
     "kind": "official",
     "publisher": "Rhine Lab",
     "requiresHost": ">=2.0 <3.0",
     "requiresClient": ">=1.3.25",
     "entry": {
         "file": "plugin.cjs",
-        "sha256": "21668b8bf85983c361a0c1a955b1692d76ef1257fd0b48795c14d157789c403c",
-        "size": 12566006
+        "sha256": "15d3a7dfce375dbf41be6f892b4024ed9262d8938bac04e3c15598764985ffe4",
+        "size": 12573339
     },
     "files": [
         {
@@ -273,7 +273,8 @@
         "playlistManagement": {
             "createPlaylist": true,
             "renamePlaylist": true,
-            "deletePlaylist": true
+            "deletePlaylist": true,
+            "reorderPlaylistTracks": true
         },
         "comments": true
     },

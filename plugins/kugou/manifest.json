@@ -2,15 +2,15 @@
     "schemaVersion": 2,
     "apiVersion": "2.0",
     "id": "kugou",
-    "version": "2.1.0",
+    "version": "2.1.1",
     "kind": "official",
     "publisher": "Rhine Lab",
     "requiresHost": ">=2.0 <3.0",
     "requiresClient": ">=1.3.25",
     "entry": {
         "file": "plugin.cjs",
-        "sha256": "8b3dd170c5cc10e0177c1ca18bac46b743ab8b6e25d3a0bf73784b6aaa91a8e6",
-        "size": 1182651
+        "sha256": "7c9013d43735fe02a9c94eb66b29713bed304db3875cbe4214512611295e4f0f",
+        "size": 1182810
     },
     "files": [
         {
@@ -178,7 +178,8 @@
         "playlistManagement": {
             "createPlaylist": true,
             "renamePlaylist": true,
-            "deletePlaylist": true
+            "deletePlaylist": true,
+            "reorderPlaylistTracks": true
         },
         "comments": true
     },

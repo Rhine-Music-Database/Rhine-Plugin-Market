@@ -1,3 +1,4 @@
+import { reorder } from './playlist-order.mjs';
 import legacy from './legacy.cjs';
 import artistSongs from '@neteasecloudmusicapienhanced/api/module/artist_songs.js';
 import djHot from '@neteasecloudmusicapienhanced/api/module/dj_hot.js';
@@ -48,5 +49,14 @@ const baseCreate = wrapCreate(
 
 /** 播客页复用统一模型：电台是 playlist，节目是 song，播放与歌词走原有分派。 */
 export const create = function create(host, options) {
-    return wrapDispatch(baseCreate(host, options), host, podcast);
+    const plugin = wrapDispatch(baseCreate(host, options), host, podcast);
+    return {
+        ...plugin,
+        async dispatchNative(operation, args = []) {
+            if (operation === 'mutate' && args[0] === '/playlist/tracks/order') {
+                return reorder(plugin, host, args[1], options?.orderRequest || legacy.__rhine.request);
+            }
+            return plugin.dispatchNative(operation, args);
+        },
+    };
 };
