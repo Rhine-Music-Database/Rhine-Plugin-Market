@@ -14,7 +14,7 @@ const releaseTag = /^v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)$/;
 
 // 已核对这些发行产物中的可选分支。缺失时走包内回退，不进入安装包。
 const optionalPackages = {
-    netease: new Set(['canvas', 'bufferutil', 'utf-8-validate']),
+    netease: new Set(['canvas', 'bufferutil', 'utf-8-validate', 'supports-color']),
     qq: new Set(['supports-color', 'bufferutil', 'utf-8-validate']),
     kugou: new Set(['supports-color']),
 };

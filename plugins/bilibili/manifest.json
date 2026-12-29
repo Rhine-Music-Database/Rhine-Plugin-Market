@@ -2,15 +2,15 @@
     "schemaVersion": 2,
     "apiVersion": "2.0",
     "id": "bilibili",
-    "version": "1.9.1",
+    "version": "1.9.2",
     "kind": "third-party",
     "publisher": "Qoder local",
     "requiresHost": ">=2.0 <3.0",
     "requiresClient": ">=1.4.0",
     "entry": {
         "file": "plugin.cjs",
-        "sha256": "24d6334ff809383d197abee12b46bb4c09006c7386353c9c0d5bd2ac90a1c4aa",
-        "size": 105247
+        "sha256": "cb581187aa7f3f2b40d86e880b9b45eb1f73cf796c62cfd47748e7b6a46fc0d1",
+        "size": 107939
     },
     "runtime": {
         "hosting": [
@@ -314,7 +314,7 @@
     },
     "cache": {
         "namespace": "bilibili",
-        "version": "1.9.1-1",
+        "version": "1.9.2-1",
         "ttlByOperation": {
             "search": 300,
             "songs": 86400,
