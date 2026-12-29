@@ -1288,6 +1288,9 @@ function allowedCdn(hostname) {
     );
 }
 
+const PROXY_REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+const PROXY_MAX_REDIRECTS = 5;
+
 function handleProxy(token, request, response) {
     const prefix = `/stream/${token}/`;
     let url;
@@ -1324,6 +1327,7 @@ function handleProxy(token, request, response) {
         response.end();
         return;
     }
+    const method = request.method === 'HEAD' ? 'HEAD' : 'GET';
     const headers = {
         'User-Agent': UA,
         Referer: REFERER,
@@ -1331,40 +1335,112 @@ function handleProxy(token, request, response) {
         'Accept-Encoding': 'identity',
     };
     if (request.headers.range) headers.Range = request.headers.range;
-    const upstream = https.request(
-        target,
-        { method: request.method === 'HEAD' ? 'HEAD' : 'GET', headers, timeout: 20000 },
-        (remote) => {
-            const outgoing = {};
-            for (const key of [
-                'content-type',
-                'content-length',
-                'content-range',
-                'accept-ranges',
-                'etag',
-                'last-modified',
-                'cache-control',
-            ]) {
-                if (remote.headers[key]) outgoing[key] = remote.headers[key];
-            }
-            response.writeHead(remote.statusCode || 502, outgoing);
-            if (request.method === 'HEAD') {
-                remote.resume();
-                response.end();
-            } else {
-                remote.pipe(response);
-            }
-        },
-    );
-    upstream.on('timeout', () => upstream.destroy(new Error('timeout')));
-    upstream.on('error', () => {
+
+    let current = null;
+    let closed = false;
+
+    const fail = () => {
+        if (current) {
+            const doomed = current;
+            current = null;
+            doomed.destroy();
+        }
         if (!response.headersSent) response.writeHead(502);
-        response.end();
-    });
+        if (!response.writableEnded) response.end();
+    };
+
+    const requestHop = (targetUrl, redirectsUsed) => {
+        if (closed) return;
+        let upstream;
+        try {
+            upstream = https.request(
+                targetUrl,
+                { method, headers, timeout: 20000 },
+                (remote) => {
+                    if (closed || current !== upstream) {
+                        remote.resume();
+                        remote.destroy();
+                        return;
+                    }
+                    const status = remote.statusCode || 502;
+                    if (PROXY_REDIRECT_STATUSES.has(status)) {
+                        const location = remote.headers.location;
+                        current = null;
+                        remote.resume();
+                        remote.destroy();
+                        if (typeof location !== 'string' || !location.trim()) {
+                            fail();
+                            return;
+                        }
+                        if (redirectsUsed >= PROXY_MAX_REDIRECTS) {
+                            fail();
+                            return;
+                        }
+                        let next;
+                        try {
+                            next = new URL(location, targetUrl);
+                        } catch {
+                            fail();
+                            return;
+                        }
+                        if (next.protocol !== 'https:' || !allowedCdn(next.hostname)) {
+                            fail();
+                            return;
+                        }
+                        requestHop(next, redirectsUsed + 1);
+                        return;
+                    }
+                    if (status >= 300 && status < 400) {
+                        current = null;
+                        remote.resume();
+                        remote.destroy();
+                        fail();
+                        return;
+                    }
+                    const outgoing = {};
+                    for (const key of [
+                        'content-type',
+                        'content-length',
+                        'content-range',
+                        'accept-ranges',
+                        'etag',
+                        'last-modified',
+                        'cache-control',
+                    ]) {
+                        if (remote.headers[key]) outgoing[key] = remote.headers[key];
+                    }
+                    response.writeHead(status, outgoing);
+                    if (method === 'HEAD') {
+                        remote.resume();
+                        response.end();
+                    } else {
+                        remote.pipe(response);
+                    }
+                },
+            );
+        } catch {
+            fail();
+            return;
+        }
+        current = upstream;
+        upstream.on('timeout', () => {
+            if (current === upstream) upstream.destroy(new Error('timeout'));
+        });
+        upstream.on('error', () => {
+            if (current === upstream) fail();
+        });
+        upstream.end();
+    };
+
     request.on('close', () => {
-        if (!response.writableEnded) upstream.destroy();
+        closed = true;
+        if (!response.writableEnded && current) {
+            const doomed = current;
+            current = null;
+            doomed.destroy();
+        }
     });
-    upstream.end();
+    requestHop(target, 0);
 }
 
 async function proxyUrl(targetUrl, kind) {
